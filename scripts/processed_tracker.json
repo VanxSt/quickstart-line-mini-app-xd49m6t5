@@ -1483,9 +1483,11 @@
     "name": "ไวไว หมูสับต้มยำ 1x30",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790397741347-5873691921.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850100126016/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790397741347-5873691921.jpg",
     "processedAt": "2026-11-02T09:01:42.997Z",
-    "fileSizeKb": 11
+    "fileSizeKb": 11,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850100127013": {
     "name": "ไวไว หอยลายผัดฉ่า 1x30",
@@ -1906,10 +1908,12 @@
   "8850144214601": {
     "name": "คนอร์ มะนาวผง 400 กรัม 1X15",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1752311750644-9215493681.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850144214601/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795551588159-85941761035.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795551588159-85941761035.jpg",
     "processedAt": "2026-11-02T09:04:38.762Z",
-    "fileSizeKb": 13
+    "fileSizeKb": 13,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850144229513": {
     "name": "คนอร์ อร่อยชัวร์ ผงปรุงอาหาร รสหมู 800 กรัม 1X10",
@@ -2075,9 +2079,11 @@
     "name": "แป้งโกกิ 150 กรัม 1x12x72",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1752312591157-4805196183.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850180040011/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1752312591157-4805196183.jpg",
     "processedAt": "2026-11-02T09:05:43.836Z",
-    "fileSizeKb": 14
+    "fileSizeKb": 14,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850180060019": {
     "name": "ตราชู ตราชั่ง กะปิแท้ 90 กรัม 1X6",
@@ -3091,9 +3097,11 @@
     "name": "อิมพีเรียล ฟรุตแฟนซี 1,000 กรัม 1X6",
     "category": "วัตถุดิบเบเกอร์รี่",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779080758939-4297171654.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850332195156/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779080758939-4297171654.jpg",
     "processedAt": "2026-11-02T09:12:52.986Z",
-    "fileSizeKb": 7
+    "fileSizeKb": 7,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850332201130": {
     "name": "อิมพีเรียล ครีมมี่คัส ผงคัสตาร์ดสำเร็จรูป 750 กรัม",
@@ -3531,9 +3539,11 @@
     "name": "KCC โหลเซฟตี้ซิล พร้อมฝา 450 มล. รุ่น RW1656",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779334781315-51030791318.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850421165602/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779334781315-51030791318.jpg",
     "processedAt": "2026-11-02T09:15:52.037Z",
-    "fileSizeKb": 7
+    "fileSizeKb": 7,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850421200402": {
     "name": "ถ้วยตวงใหญ่ พลาสติก มีสเกล 12.5 * 9.6 ซม.",
@@ -3563,9 +3573,11 @@
     "name": "นกอินทรี แป้งขนมปัง 1,000 กรัม 1X10",
     "category": "วัตถุดิบเบเกอร์รี่",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1782368757618-51053501465.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850448002041/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1782368757618-51053501465.jpg",
     "processedAt": "2026-11-02T09:16:02.784Z",
-    "fileSizeKb": 12
+    "fileSizeKb": 12,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850448002348": {
     "name": "กิเลนเหลือง แป้งสาลี 1 กก. 1X10",
@@ -3771,9 +3783,11 @@
     "name": "เมรี่ย์ เงาะในน้ำเชื่อม 226 กรัม 1X24",
     "category": "วัตถุดิบทำเครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792564341087-91101746575.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8850525111017/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792564341087-91101746575.jpg",
     "processedAt": "2026-11-02T09:17:31.249Z",
-    "fileSizeKb": 21
+    "fileSizeKb": 21,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8850525141014": {
     "name": "เมรี ลิ้นจี่ ในน้ำเชื่อม 226 กรัม 1X24",
@@ -4682,10 +4696,12 @@
   "8851130050012": {
     "name": "กีวี่ มีดคว้าน มีดแกะสลัก",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779333796638-5715672177.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851130050012/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795548977873-8445852611.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795548977873-8445852611.jpg",
     "processedAt": "2026-11-02T09:23:52.699Z",
-    "fileSizeKb": 12
+    "fileSizeKb": 12,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851130050128": {
     "name": "กีวี่ มีดปอกผลไม้ รุ่น195",
@@ -4803,9 +4819,11 @@
     "name": "S&S กระทงกระดาษ NO.3219 สีขาว 800 ใบ 1X25",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790924962399-5476826447.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851484800035/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790924962399-5476826447.jpg",
     "processedAt": "2026-11-02T09:24:42.545Z",
-    "fileSizeKb": 17
+    "fileSizeKb": 17,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851484800042": {
     "name": "S&S กระทงกระดาษ NO.3218 สีขาว 800 ใบ 1X25",
@@ -4819,9 +4837,11 @@
     "name": "S&S กระทงกระดาษ NO.2816 สีขาว 800 ใบ 1X25",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790925034486-710361045114.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851484800073/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790925034486-710361045114.jpg",
     "processedAt": "2026-11-02T09:24:48.767Z",
-    "fileSizeKb": 18
+    "fileSizeKb": 18,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851484800080": {
     "name": "S&S กระทงกระดาษ NO.2616 800 ใบ 1X25",
@@ -4867,9 +4887,11 @@
     "name": "S&S กระทงกระดาษ NO.2416 Flower 800 ใบ 1X25",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790494107001-8297358541.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851484800318/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790494107001-8297358541.jpg",
     "processedAt": "2026-11-02T09:25:08.941Z",
-    "fileSizeKb": 17
+    "fileSizeKb": 17,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851484900049": {
     "name": "S&S ฟอยล์กลม+ฝา NO.3004 10 ชุด 1X60",
@@ -5643,9 +5665,11 @@
     "name": "คอมฟอร์ท อัลตร้าเฟรช ฟ้า 18มล. 1X24",
     "category": "ของใช้ในบ้านและส่วนตัว",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1783231244213-44386410676.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851932363730/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1783231244213-44386410676.jpg",
     "processedAt": "2026-11-02T09:30:48.727Z",
-    "fileSizeKb": 17
+    "fileSizeKb": 17,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851932368544": {
     "name": "ซันไลต์ น้ำยาล้างจาน ถุงเติม 300 มล. 1X3x36",
@@ -5754,10 +5778,12 @@
   "8851932444057": {
     "name": "บรีส เอกเซล ผงซักฟอก 670 มล. ชนิดน้ำ ถุงเขียว (แพ็ค2+1)",
     "category": "ของใช้ในบ้านและส่วนตัว",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1761384952453-25825106102.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851932444057/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795449200662-7183771355.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795449200662-7183771355.jpg",
     "processedAt": "2026-11-02T09:31:34.319Z",
-    "fileSizeKb": 9
+    "fileSizeKb": 9,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851932460231": {
     "name": "ซันซิล แชมพู 90 มล สีม่วง ติด29.- 1X6",
@@ -6051,9 +6077,11 @@
     "name": "สไปรท์ 1.25 ลิตร (ติด 30.-) 1X12",
     "category": "เครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791360703167-4879839993.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8851959144367/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791360703167-4879839993.jpg",
     "processedAt": "2026-11-02T09:33:26.937Z",
-    "fileSizeKb": 14
+    "fileSizeKb": 14,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8851959158012": {
     "name": "โค๊ก 500 มล. ดั้งเดิม (ติด 17.-) 1X12",
@@ -6203,9 +6231,11 @@
     "name": "PFP ชิกูว่าคลุกเกล็ดขนมปังสอด 500 กรัม ไส้ชีส",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1761383091392-5121551739.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8852014011167/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1761383091392-5121551739.jpg",
     "processedAt": "2026-11-02T09:34:36.821Z",
-    "fileSizeKb": 22
+    "fileSizeKb": 22,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8852014085144": {
     "name": "PFP เต้าหู้ชีส 500 กรัม",
@@ -6307,9 +6337,11 @@
     "name": "เบทาโกร ไข่ไก่ เบอร์ 2 (แผง30ฟอง)",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1752475401060-9911314121.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8852043355119/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1752475401060-9911314121.jpg",
     "processedAt": "2026-11-02T09:35:19.177Z",
-    "fileSizeKb": 9
+    "fileSizeKb": 9,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8852071151011": {
     "name": "หมีคู่ดาว แป้งทอดกรอบ 1000 กรัม 1X10",
@@ -6395,17 +6427,21 @@
     "name": "มายด์ด้า นม UHT รสจืด 180 มล. 1X36",
     "category": "วัตถุดิบทำเครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1781260030275-8282601190.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8852371400109/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1781260030275-8282601190.jpg",
     "processedAt": "2026-11-02T09:36:14.506Z",
-    "fileSizeKb": 12
+    "fileSizeKb": 12,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8852371400116": {
     "name": "มายด์ด้า นม UHT รสหวาน 180 มล. 1X36",
     "category": "วัตถุดิบทำเครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1781259918914-2456371144.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8852371400116/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1781259918914-2456371144.jpg",
     "processedAt": "2026-11-02T09:36:17.060Z",
-    "fileSizeKb": 7
+    "fileSizeKb": 7,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8852375100029": {
     "name": "มะนาว กะปิ 90 กรัม 1X96",
@@ -6699,9 +6735,11 @@
     "name": "เพียวฟู้ดส์ น้ำสลัดครีม 1X10",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791628060035-431610810962.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8853165000871/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791628060035-431610810962.jpg",
     "processedAt": "2026-11-02T09:38:21.492Z",
-    "fileSizeKb": 8
+    "fileSizeKb": 8,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8853165001144": {
     "name": "เพียวฟู้ดส์ มายองเนส 850 กรัม 1X10",
@@ -7387,9 +7425,11 @@
     "name": "EPP ถ้วย 4oz ใส @75 50ใบ 1X40",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792735446779-5976288411.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8855051002143/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792735446779-5976288411.jpg",
     "processedAt": "2026-11-02T09:43:41.525Z",
-    "fileSizeKb": 20
+    "fileSizeKb": 20,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8855051002150": {
     "name": "EPP ถ้วย 5oz ใส @75 50ใบ 1x40",
@@ -7891,9 +7931,11 @@
     "name": "บัวบุญ ผ้าขาวบางอเนกประสงค์ เบอร์ 1 1x12",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792046443281-1356387547.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8857125340083/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792046443281-1356387547.jpg",
     "processedAt": "2026-11-02T09:47:06.890Z",
-    "fileSizeKb": 16
+    "fileSizeKb": 16,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8857125340120": {
     "name": "บัวบุญ ถุงชงชา - กาแฟ เบอร์ L 1X12",
@@ -8107,9 +8149,11 @@
     "name": "ลัคกี้คลีน ถุงขยะม้วน เกรด A 20×25 20 ใบ 1X12X120",
     "category": "ของใช้ในบ้านและส่วนตัว",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779931811369-8393553654.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8857127479675/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779931811369-8393553654.jpg",
     "processedAt": "2026-11-02T09:48:54.705Z",
-    "fileSizeKb": 15
+    "fileSizeKb": 15,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8857127479699": {
     "name": "ลัคกี้คลีน ถุงขยะม้วน เกรด A 26×34 12 ใบ 1X12X120",
@@ -8427,9 +8471,11 @@
     "name": "พืช น้ำมันพืชถุง 1x12",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791611114566-0747094624.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858658005012/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791611114566-0747094624.jpg",
     "processedAt": "2026-11-02T09:51:34.595Z",
-    "fileSizeKb": 23
+    "fileSizeKb": 23,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858667400044": {
     "name": "กุญแจแดง ถุงร้อนใส 2.5*4 (100 กรัม) 1x50",
@@ -8850,10 +8896,12 @@
   "8858667404264": {
     "name": "กุญแจ ถุงไฮเดน 10*15 1X10",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791442729631-51041050552.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858667404264/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795679075500-7248998357.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795679075500-7248998357.jpg",
     "processedAt": "2026-11-02T09:54:45.725Z",
-    "fileSizeKb": 12
+    "fileSizeKb": 12,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858667404271": {
     "name": "กุญแจ ถุงไฮเดน 12*18 1X10",
@@ -8866,10 +8914,12 @@
   "8858667404318": {
     "name": "กุญแจ ถุงไฮเดน 20*30 1X10",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1759022976841-6227411716.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858667404318/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795679437890-1841931579.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795679437890-1841931579.jpg",
     "processedAt": "2026-11-02T09:54:50.911Z",
-    "fileSizeKb": 18
+    "fileSizeKb": 18,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858667404417": {
     "name": "กุญแจม่วง ถุงหิ้วบาง 6*11 1X10",
@@ -9339,9 +9389,11 @@
     "name": "ติ่งฟง ผงชาเขียวญี่ปุ่น 150 กรัม 1X12",
     "category": "วัตถุดิบทำเครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791449636671-4091005577.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858732811164/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791449636671-4091005577.jpg",
     "processedAt": "2026-11-02T09:58:26.922Z",
-    "fileSizeKb": 7
+    "fileSizeKb": 7,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858732820470": {
     "name": "ติ่งฟง น้ำเชื่อม กีวี่ 1X12",
@@ -9483,9 +9535,11 @@
     "name": "ใบเฟิร์น วุ้นมะพร้าวในน้ำเชื่อม เขียว 1 กก. 1X20",
     "category": "วัตถุดิบทำเครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791628887595-6781058353.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858762500229/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791628887595-6781058353.jpg",
     "processedAt": "2026-11-02T09:59:16.933Z",
-    "fileSizeKb": 12
+    "fileSizeKb": 12,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858762501035": {
     "name": "ลามอนเต้ ท็อปปิ้ง 500 กรัม รสสตรอเบอร์รี่ 1X12",
@@ -9531,9 +9585,11 @@
     "name": "Sitex แก้ว 10oz ลอนใส 50 ใบ 1x20",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791430182099-473100051015.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858802802030/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791430182099-473100051015.jpg",
     "processedAt": "2026-11-02T09:59:34.550Z",
-    "fileSizeKb": 25
+    "fileSizeKb": 25,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858802802481": {
     "name": "Sitex แก้ว 12oz @95 ลอนใส 100 ใบ 1X20",
@@ -9658,10 +9714,12 @@
   "8858805232001": {
     "name": "ก้านกาแฟปลายช้อน 100 ชิ้น 1X10",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790326317116-1533937681.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858805232001/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795545779774-69101593428.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795545779774-69101593428.jpg",
     "processedAt": "2026-11-02T10:00:18.123Z",
-    "fileSizeKb": 23
+    "fileSizeKb": 23,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858805232377": {
     "name": "ดอกบัว ช้อนยาว ใส 100 คัน 1X20",
@@ -9699,17 +9757,21 @@
     "name": "พลาสติกรองโฟม JT-99 1x10",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791105815491-51236851021.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858805242017/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791105815491-51236851021.jpg",
     "processedAt": "2026-11-02T10:00:34.154Z",
-    "fileSizeKb": 11
+    "fileSizeKb": 11,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858805297154": {
     "name": "ตราผึ้ง ถ้วย 1oz จีบ 100 ใบ 1x60",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791801586871-2992355228.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858805297154/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791801586871-2992355228.jpg",
     "processedAt": "2026-11-02T10:00:36.610Z",
-    "fileSizeKb": 11
+    "fileSizeKb": 11,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858805299714": {
     "name": "ต้นไผ่ จานกระดาษ 7 นิ้ว 50 ใบ 1X20",
@@ -9883,9 +9945,11 @@
     "name": "เรือใบ เกล็ดขนมปัง 500 กรัม 1x20",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791801356690-39110236560.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8858870307130/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791801356690-39110236560.jpg",
     "processedAt": "2026-11-02T10:02:19.778Z",
-    "fileSizeKb": 34
+    "fileSizeKb": 34,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8858870307147": {
     "name": "เรือใบ เกล็ดขนมปัง 1กก 1X10",
@@ -10362,10 +10426,12 @@
   "8859024600039": {
     "name": "กระดาษ ตราพระอาทิตย์ 9*9 1x15",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791100169644-69246052103.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859024600039/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795543018338-6726973976.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795543018338-6726973976.jpg",
     "processedAt": "2026-11-02T10:05:33.361Z",
-    "fileSizeKb": 20
+    "fileSizeKb": 20,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859024600244": {
     "name": "SUNPAC กระดาษห่อของ 32*43 นิ้ว 1 กก. 1X30",
@@ -10427,9 +10493,11 @@
     "name": "SUNPAC ชามคราฟท์ พร้อมฝา 25 ชุด 500 ml 1X8",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1757067533457-1184489389.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859024608196/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1757067533457-1184489389.jpg",
     "processedAt": "2026-11-02T10:05:57.689Z",
-    "fileSizeKb": 13
+    "fileSizeKb": 13,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859024608202": {
     "name": "SUNPAC ชามคราฟท์ พร้อมฝา 25 ชุด 750 ml 1X8",
@@ -10467,9 +10535,11 @@
     "name": "SUNPAC กระดาษห่อทุเรียนยูโร(เล็ก)ขนาด 8*10 นิ้ว 500 แผ่น 1X8",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1769080519508-1999887440.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859024613152/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1769080519508-1999887440.jpg",
     "processedAt": "2026-11-02T10:06:09.552Z",
-    "fileSizeKb": 21
+    "fileSizeKb": 21,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859024616528": {
     "name": "SUNPAC กระดาษรองหม้อทอด ขนาด 20*4.5 ซม. 50 แผ่น 1X48",
@@ -10779,9 +10849,11 @@
     "name": "TP กล่องใส 30 OPS ฝาไม่ล็อก 100ใบ 1x40",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791440907306-11063371071.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859205100303/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791440907306-11063371071.jpg",
     "processedAt": "2026-11-02T10:08:24.248Z",
-    "fileSizeKb": 11
+    "fileSizeKb": 11,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859205100396": {
     "name": "TP กล่องใส 39 OPS ฝาไม่ล็อก 100 ชิ้น 1X12",
@@ -11075,9 +11147,11 @@
     "name": "แม่น้อย พริกหม่าล่า 50 กรัม",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791800437977-6191556848.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859318820211/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791800437977-6191556848.jpg",
     "processedAt": "2026-11-02T10:10:37.469Z",
-    "fileSizeKb": 23
+    "fileSizeKb": 23,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859318820228": {
     "name": "แม่น้อย พริกหม่าล่า 250 กรัม",
@@ -11355,9 +11429,11 @@
     "name": "ถุงแก้ว 5*8 1 กก",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791091832497-2316701879.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859405457351/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791091832497-2316701879.jpg",
     "processedAt": "2026-11-02T10:12:33.724Z",
-    "fileSizeKb": 15
+    "fileSizeKb": 15,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859405457764": {
     "name": "ถุงแก้ว 6*7 1 กก 1X30",
@@ -11499,9 +11575,11 @@
     "name": "TCL แก้ว 10oz @85 ลอนใส 50 ใบ 1X20",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1780562411356-3428678650.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859420007586/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1780562411356-3428678650.jpg",
     "processedAt": "2026-11-02T10:13:43.152Z",
-    "fileSizeKb": 7
+    "fileSizeKb": 7,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859420008460": {
     "name": "TCL จานพลาสติกใส PP-61 50 ใบ สีใส 1X20",
@@ -11595,9 +11673,11 @@
     "name": "ลองบีช ผงปั่นสมูทตี้ 400 กรัม 1x20",
     "category": "วัตถุดิบทำเครื่องดื่ม",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792043544684-7724276345.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859479402639/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792043544684-7724276345.jpg",
     "processedAt": "2026-11-02T10:14:21.041Z",
-    "fileSizeKb": 18
+    "fileSizeKb": 18,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859479402752": {
     "name": "ลองบีช คลาสสิคคาราเมล 740 มล 1X12",
@@ -11643,9 +11723,11 @@
     "name": "BP กล่องใส 00 ฝาไม่ล็อค 100ใบ 1X50",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791440784204-71451610144.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859504200018/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791440784204-71451610144.jpg",
     "processedAt": "2026-11-02T10:14:40.713Z",
-    "fileSizeKb": 19
+    "fileSizeKb": 19,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859504200049": {
     "name": "BP กล่องใส 02 ฝาไม่ล็อก 100ใบ 1X40",
@@ -11747,9 +11829,11 @@
     "name": "ดอกดาวเรือง ข้าวหอมมะลิคุ้มค่า 14 กก.",
     "category": "ข้าวสาร",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790838855642-9249558129.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859538303228/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790838855642-9249558129.jpg",
     "processedAt": "2026-11-02T10:15:24.791Z",
-    "fileSizeKb": 18
+    "fileSizeKb": 18,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859538308193": {
     "name": "ดอกดาวเรือง ข้าวหอมมะลิจัสมิน 5 กก.แดง",
@@ -12131,9 +12215,11 @@
     "name": "ทีซีพี ช้อนยาว สีขาว C155 100 คัน 1x20x80",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791799576454-1590393316.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/8859706700064/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791799576454-1590393316.jpg",
     "processedAt": "2026-11-02T10:18:02.075Z",
-    "fileSizeKb": 15
+    "fileSizeKb": 15,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "8859706700095": {
     "name": "ทีซีพี ส้อมยาวพิเศษ S156 100 ชิ้น สีขาว 1X20",
@@ -12546,10 +12632,12 @@
   "99938800519": {
     "name": "กระดาษไขห่อขนม พิมพ์ลาย 28*38 ซม.",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1786078202939-11521108276.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/99938800519/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795543904291-3905174617.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795543904291-3905174617.jpg",
     "processedAt": "2026-11-02T10:21:03.535Z",
-    "fileSizeKb": 20
+    "fileSizeKb": 20,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "99938800612": {
     "name": "กระดาษไขห่อขนม พิมพ์ลาย 22*22 ซม.",
@@ -12635,9 +12723,11 @@
     "name": "KK ถั่วล้าง แบบตัก 0.5 กก.",
     "category": "ธัญพืช",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792739754439-8136754078.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/A000015/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792739754439-8136754078.jpg",
     "processedAt": "2026-11-02T10:21:35.962Z",
-    "fileSizeKb": 11
+    "fileSizeKb": 11,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "A000016": {
     "name": "น้ำตาลกรวดแดง 1x20",
@@ -12723,9 +12813,11 @@
     "name": "KK ถั่วล้าง แบบตัก 1 กก",
     "category": "ธัญพืช",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1727402709498_f07143f6f16542298a8273f8b9c48928.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/A000067/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1727402709498_f07143f6f16542298a8273f8b9c48928.jpg",
     "processedAt": "2026-11-02T10:22:08.980Z",
-    "fileSizeKb": 13
+    "fileSizeKb": 13,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "A000070": {
     "name": "KK น้ำตาลทรายแดง 0.5 กก.",
@@ -12738,10 +12830,12 @@
   "A000072": {
     "name": "เกลือเม็ด 1X10",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792060023763-84391910725.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/A000072/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795692725599-7215966771.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795692725599-7215966771.jpg",
     "processedAt": "2026-11-02T10:22:13.601Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "A000082": {
     "name": "กระเทียมเจียวเล็ก 1X10",
@@ -13051,9 +13145,11 @@
     "name": "ถุงซิป 6*8",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734456475-13341331056.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/ID0000012/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734456475-13341331056.jpg",
     "processedAt": "2026-11-02T10:24:17.680Z",
-    "fileSizeKb": 11
+    "fileSizeKb": 11,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "ID0000037": {
     "name": "KK ถั่วทอด 80 กรัม",
@@ -13091,9 +13187,11 @@
     "name": "KK ถั่วเหลืองซีก น้ำเต้าหู้ แบบตัก 1 กก 1X30",
     "category": "ธัญพืช",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1727402913603_3a260b6ce5d44d36b2ed9576e4ff67ba.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/ID0000100/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1727402913603_3a260b6ce5d44d36b2ed9576e4ff67ba.jpg",
     "processedAt": "2026-11-02T10:24:32.819Z",
-    "fileSizeKb": 14
+    "fileSizeKb": 14,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "ID0000111": {
     "name": "KK พริกไทยขาวเม็ด 5.-",
@@ -13123,9 +13221,11 @@
     "name": "หมูบด 500 กรัม 1X40",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1729328145781_1ebe741f334147edbd72f7431f90be91.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/ID0000151/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1729328145781_1ebe741f334147edbd72f7431f90be91.jpg",
     "processedAt": "2026-11-02T10:24:43.434Z",
-    "fileSizeKb": 9
+    "fileSizeKb": 9,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "J100029": {
     "name": "KK ถุงแบ่งขาย 4*6",
@@ -13139,9 +13239,11 @@
     "name": "KK ถุงแบ่งขาย 5*8",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734848620-2432943897.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/J100030/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734848620-2432943897.jpg",
     "processedAt": "2026-11-02T10:24:48.421Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "J100031": {
     "name": "KK ถุงแบ่งขาย 5*9",
@@ -13155,17 +13257,21 @@
     "name": "KK ถุงแบ่งขาย 6*9",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734981678-9548883465.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/J100032/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734981678-9548883465.jpg",
     "processedAt": "2026-11-02T10:24:54.147Z",
-    "fileSizeKb": 9
+    "fileSizeKb": 9,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "J100033": {
     "name": "KK ถุงแบ่งขาย 6*10",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792735041634-46100271962.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/J100033/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792735041634-46100271962.jpg",
     "processedAt": "2026-11-02T10:24:56.369Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "J100034": {
     "name": "KK ถุงแบ่งขาย 7*11",
@@ -13179,9 +13285,11 @@
     "name": "KK ถุงแบ่งขาย 4.5*7",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792737662611-9184406212.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/J100035/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792737662611-9184406212.jpg",
     "processedAt": "2026-11-02T10:25:01.697Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "J20000143": {
     "name": "ถุงซิป 5*7 1X10",
@@ -13211,17 +13319,21 @@
     "name": "KK ถุงแบ่งขาย 6*11",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734685938-3545875163.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/J2000146/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792734685938-3545875163.jpg",
     "processedAt": "2026-11-02T10:25:12.654Z",
-    "fileSizeKb": 8
+    "fileSizeKb": 8,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "J200046": {
     "name": "KK ไก่ป๊อป 250 กรัม ดั้งเดิม",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1729328451463_bd71ce7ede0c4d97b239ec3860bb0600.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/J200046/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1729328451463_bd71ce7ede0c4d97b239ec3860bb0600.jpg",
     "processedAt": "2026-11-02T10:25:15.703Z",
-    "fileSizeKb": 23
+    "fileSizeKb": 23,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "K000009": {
     "name": "เจดีย์ สบู่ขิง",
@@ -13243,9 +13355,11 @@
     "name": "KK ถุงแบ่งขาย 4*7",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792737820264-6766465279.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD65000110/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1792737820264-6766465279.jpg",
     "processedAt": "2026-11-02T10:25:24.851Z",
-    "fileSizeKb": 9
+    "fileSizeKb": 9,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD65000129": {
     "name": "KW ยางวงใหญ่ 500 กรัม 1X20",
@@ -13291,9 +13405,11 @@
     "name": "KK รสดีตัก 1 กก",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791629361884-5383501422.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD66000220/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791629361884-5383501422.jpg",
     "processedAt": "2026-11-02T10:25:46.330Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD66000225": {
     "name": "KK ผงชูรส แบบตัก 1 กก",
@@ -13307,9 +13423,11 @@
     "name": "KK เม็ดมะม่วงหิมะพาน 100 กรัม หักซีก",
     "category": "ธัญพืช",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791800501746-1953777361.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD66000240/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791800501746-1953777361.jpg",
     "processedAt": "2026-11-02T10:25:52.687Z",
-    "fileSizeKb": 15
+    "fileSizeKb": 15,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD66000243": {
     "name": "ไอคิวเอฟ สตรอเบอร์รี่แช่แข็ง 1000 กรัม 1x10",
@@ -13339,9 +13457,11 @@
     "name": "KK กล่องเค้ก 1 ปอนด์ สีขาว 10 ชิ้น",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791610790078-72746010132.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD66000270/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791610790078-72746010132.jpg",
     "processedAt": "2026-11-02T10:26:04.477Z",
-    "fileSizeKb": 8
+    "fileSizeKb": 8,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD66000301": {
     "name": "นิตยา หมูหยอง 500 กรัม ถุงแดง 1X50",
@@ -13355,9 +13475,11 @@
     "name": "หนวดหมึกเรดาร์ 1000 กรัม 1X10",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791957044496-9902739719.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD66000311/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1791957044496-9902739719.jpg",
     "processedAt": "2026-11-02T10:26:10.893Z",
-    "fileSizeKb": 14
+    "fileSizeKb": 14,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD66000331": {
     "name": "KK เกล็ดน้ำตาล 200 กรัม ช็อกโกแลตเม็ดเล็ก",
@@ -13395,9 +13517,11 @@
     "name": "ไทเกอร์พลาส พลาสเตอร์ PE ปิดแผล ชนิดพลาสติกใส 1X100",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1753533228713-2555578745.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD66000387/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1753533228713-2555578745.jpg",
     "processedAt": "2026-11-02T10:26:23.148Z",
-    "fileSizeKb": 14
+    "fileSizeKb": 14,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD6665006541": {
     "name": "ไดโนเสาร์ ข้าวหอมมะลิ 15 กก.",
@@ -13835,9 +13959,11 @@
     "name": "MASTER ถุงบีบครีม เบอร์ l 23*35*38 cm 100 แผ่น",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790318349908-99214236810.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD68006724/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1790318349908-99214236810.jpg",
     "processedAt": "2026-11-02T10:29:21.308Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD68006725": {
     "name": "MASTER ถุงบีบครีม เบอร์ M 21*31*35 cm 100 แผ่น",
@@ -13923,9 +14049,11 @@
     "name": "ตุ๊กตา น้ำตาล",
     "category": "วัตถุดิบเบเกอร์รี่",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1780561429393-82510197946.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD69000697/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1780561429393-82510197946.jpg",
     "processedAt": "2026-11-02T10:29:55.748Z",
-    "fileSizeKb": 15
+    "fileSizeKb": 15,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD69000700": {
     "name": "ฮันนี่โกลด์ น้ำผึ้งเกสรดอกไม้ป่า 1 ลิตร ขวดกลม 1X12",
@@ -13962,18 +14090,22 @@
   "PD69000710": {
     "name": "กระทิงทอง เต้าหู้ยี้ 2.6 กก. 1X6",
     "category": "วัตถุดิบอาหาร เครื่องปรุง",
-    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1783167112508-84681081392.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD69000710/image",
+    "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795544663772-9647989279.jpg",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1795544663772-9647989279.jpg",
     "processedAt": "2026-11-02T10:30:10.619Z",
-    "fileSizeKb": 9
+    "fileSizeKb": 9,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD69000716": {
     "name": "ช้อนน้ำปั่นด้ามยาว S10",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1784774498956-71082994375.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD69000716/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1784774498956-71082994375.jpg",
     "processedAt": "2026-11-02T10:30:12.917Z",
-    "fileSizeKb": 10
+    "fileSizeKb": 10,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD69006789": {
     "name": "ไส้สับปะรดกวน 1 กก. 1X20",
@@ -14019,9 +14151,11 @@
     "name": "แผ่นยางกันลื่นแผ่นรองเคาน์เตอร์บาร์ 15*30 ซม.",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1781179105956-54010132323.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD69006816/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1781179105956-54010132323.jpg",
     "processedAt": "2026-11-02T10:30:33.409Z",
-    "fileSizeKb": 18
+    "fileSizeKb": 18,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD69006821": {
     "name": "กระบอกวิปครีม อลูมิเนียม ขนาด 500 มล. สีเงิน",
@@ -14083,9 +14217,11 @@
     "name": "TYT ข้าวเหนียว 500 กรัม 1X20",
     "category": "ข้าวสาร",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1784534509551-50725610192.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD69006828/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1784534509551-50725610192.jpg",
     "processedAt": "2026-11-02T10:30:55.501Z",
-    "fileSizeKb": 7
+    "fileSizeKb": 7,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD6965007502": {
     "name": "สามใบเถา น้ำจิ้มซีฟู้ดมะนาวแท้ 100%",
@@ -14267,9 +14403,11 @@
     "name": "KCC ที่ตัดวุ้น 5 นิ้ว",
     "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779333937815-6917767286.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD6965007687/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779333937815-6917767286.jpg",
     "processedAt": "2026-11-02T10:32:08.808Z",
-    "fileSizeKb": 13
+    "fileSizeKb": 13,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD6965007689": {
     "name": "KCC ไม้จิ้มค็อกเทลแฟนซีคละแบบ",
@@ -14283,9 +14421,11 @@
     "name": "KCC กระบอกเชคพลาสติก 350 มล.",
     "category": "ถุง โฟมและบรรจุภัณฑ์",
     "originalImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779334520872-391054361040.jpg",
-    "newImg": "https://kuekoonkan-api.noperfecf.workers.dev/api/products/PD6965007691/image",
+    "newImg": "https://go.pospos.co/api/v1/images/1667224712787/product/1779334520872-391054361040.jpg",
     "processedAt": "2026-11-02T10:32:18.575Z",
-    "fileSizeKb": 8
+    "fileSizeKb": 8,
+    "skipAi": true,
+    "revertedToOriginalAt": "2026-11-28T12:00:00Z"
   },
   "PD6965007692": {
     "name": "KCC ลวดเงาตัด คละสี 8 ซม 1000 ชิ้น",
