@@ -3510,25 +3510,41 @@
   <div id="productDetailModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 620px;">
       <header class="modal-header">
-        <h2>รายละเอียดสินค้า</h2>
+        <h2>รายละเอียดและแก้ไขข้อมูลสินค้า</h2>
         <button class="close-btn" onclick="closeProductModal()">&times;</button>
       </header>
       <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
-        <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap;">
           <img id="detailProductImg" src="" alt="Product Image"
-            style="width: 140px; height: 140px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); flex-shrink: 0;"
+            style="width: 140px; height: 140px; object-fit: contain; background: #ffffff; padding: 6px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); flex-shrink: 0;"
             onerror="this.onerror=null; this.src='https://placehold.co/400x400/f3f0ec/a88b62?text=No+Image';">
-          <div style="flex: 1; min-width: 220px;">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
               <span id="detailProductCategory" class="category-badge"></span>
               <span id="detailProductTag" class="tag-badge"></span>
             </div>
-            <h3 id="detailProductName"
-              style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; line-height: 1.4;">
-            </h3>
-            <div style="font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">
-              ฿<span id="detailProductPrice">0</span>
+
+            <!-- ช่องแก้ไขชื่อสินค้า -->
+            <div style="margin-bottom: 10px;">
+              <label for="detailProductNameInput" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">✏️ ชื่อสินค้า (แก้ไขได้):</label>
+              <input type="text" id="detailProductNameInput" placeholder="ระบุชื่อสินค้า..."
+                style="width: 100%; padding: 9px 12px; font-size: 15px; font-weight: 700; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #ffffff; box-sizing: border-box;" />
+              <h3 id="detailProductName" style="display: none;"></h3>
             </div>
+
+            <!-- ช่องแก้ไขราคาขาย -->
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 150px;">
+                <label for="detailProductPriceInput" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">💰 ราคาขาย (บาท):</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                  <span style="position: absolute; left: 12px; font-size: 16px; font-weight: 800; color: var(--primary);">฿</span>
+                  <input type="number" id="detailProductPriceInput" min="0" step="1" placeholder="0"
+                    style="width: 100%; padding: 8px 12px 8px 30px; font-size: 18px; font-weight: 800; color: var(--primary); border: 1.5px solid #93c5fd; border-radius: 10px; background: #eff6ff; box-sizing: border-box;" />
+                </div>
+                <span id="detailProductPrice" style="display: none;">0</span>
+              </div>
+            </div>
+
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <span style="font-size: 13px; color: var(--text-muted);">รหัสสินค้า (SKU):</span>
               <code id="detailProductSku"
@@ -3537,22 +3553,32 @@
             </div>
           </div>
         </div>
-        <!-- Stock Quantity Box inside Modal -->
+
+        <!-- Stock Quantity Box inside Modal (แก้ไขจำนวนสต็อกได้) -->
         <div style="margin-bottom: 16px; padding: 14px 18px; border-radius: 12px; background: #f0fdf4; border: 1.5px solid #bbf7d0; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
           <div>
             <div style="font-size: 13.5px; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 6px;">
-              <span>📦</span> สต็อกคงเหลือในร้าน (POSPOS)
+              <span>📦</span> จำนวนสต็อกคงเหลือ (แก้ไขจำนวนได้)
             </div>
             <div style="font-size: 12px; color: #15803d; margin-top: 2px;">
-              จำนวนคงเหลือจริงสำหรับขายหน้าร้านและออนไลน์
+              ปรับจำนวนคงเหลือสำหรับขายหน้าร้านและออนไลน์ (ใส่ 0 = สินค้าหมด)
+            </div>
+            <div style="margin-top: 6px;">
+              <span id="detailProductStockBadge" style="font-size: 12px; font-weight: 700; color: #15803d; background: white; padding: 3px 10px; border-radius: 8px; border: 1px solid #86efac; display: inline-block;">
+                0 ชิ้น
+              </span>
             </div>
           </div>
-          <div>
-            <span id="detailProductStockBadge" style="font-size: 17px; font-weight: 800; color: #15803d; background: white; padding: 5px 14px; border-radius: 10px; border: 1px solid #86efac; display: inline-block;">
-              0 ชิ้น
-            </span>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button type="button" onclick="adjustDetailProductStock(-1)"
+              style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #86efac; background: #ffffff; color: #166534; font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;">−</button>
+            <input type="number" id="detailProductStockInput" min="0" step="1" value="0"
+              style="width: 90px; padding: 7px 10px; font-size: 17px; font-weight: 800; color: #15803d; text-align: center; border: 1.5px solid #86efac; border-radius: 10px; background: #ffffff;" />
+            <button type="button" onclick="adjustDetailProductStock(1)"
+              style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #86efac; background: #ffffff; color: #166534; font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;">+</button>
           </div>
         </div>
+
         <!-- Status Visibility Box inside Modal -->
         <div class="detail-status-box" style="margin-bottom: 16px; padding: 14px 18px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
           <div>
@@ -3571,17 +3597,19 @@
             </label>
           </div>
         </div>
-        <div style="border-top: 1px solid var(--border); padding-top: 16px;">
-          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--text-main);">📌 รายละเอียด /
-            คำอธิบายสินค้า</h4>
-          <div id="detailProductDesc"
-            style="font-size: 13px; color: #475569; line-height: 1.6; white-space: pre-line; background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid var(--border); max-height: 240px; overflow-y: auto;">
-          </div>
+        <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+          <h4 style="font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">📌 รายละเอียด / คำอธิบายสินค้า (แก้ไขได้)</h4>
+          <textarea id="detailProductDescInput" rows="3" placeholder="ระบุคำอธิบายสินค้าเพิ่มเติม (ถ้ามี)..."
+            style="width: 100%; font-size: 13px; color: #334155; line-height: 1.5; background: #ffffff; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; resize: vertical; box-sizing: border-box; font-family: inherit;"></textarea>
+          <div id="detailProductDesc" style="display: none;"></div>
         </div>
       </div>
-      <footer class="modal-footer" style="justify-content: space-between;">
+      <footer class="modal-footer" style="justify-content: space-between; gap: 10px; flex-wrap: wrap;">
         <button class="btn-sound-toggle" onclick="copySkuFromModal()">📋 คัดลอกรหัสสินค้านี้</button>
-        <button class="btn-primary" onclick="closeProductModal()">ปิดหน้าต่าง</button>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn-secondary" onclick="closeProductModal()">ปิดหน้าต่าง</button>
+          <button type="button" id="btnSaveProductDetails" class="btn-success" onclick="saveProductDetailChanges()" style="padding: 10px 18px; font-weight: 700;">💾 บันทึกการแก้ไขสินค้า</button>
+        </div>
       </footer>
     </div>
   </div>
@@ -3798,10 +3826,10 @@
 
     function isValidThaiPhone(p) {
       const clean = cleanPhoneNumber(p);
-      if (!/^0[0-9]{8,9}$/.test(clean)) {
+      if (!/^0[689][0-9]{8}$/.test(clean)) {
         return false;
       }
-      if (/^0([0-9])\1{7,8}$/.test(clean)) {
+      if (/^0([0-9])\1{8}$/.test(clean)) {
         return false;
       }
       return true;
@@ -7285,14 +7313,19 @@
       const modal = document.getElementById('productDetailModal');
       const imgEl = document.getElementById('detailProductImg');
       const nameEl = document.getElementById('detailProductName');
+      const nameInput = document.getElementById('detailProductNameInput');
       const catEl = document.getElementById('detailProductCategory');
       const tagEl = document.getElementById('detailProductTag');
       const priceEl = document.getElementById('detailProductPrice');
+      const priceInput = document.getElementById('detailProductPriceInput');
+      const stockInput = document.getElementById('detailProductStockInput');
       const skuEl = document.getElementById('detailProductSku');
       const descEl = document.getElementById('detailProductDesc');
+      const descInput = document.getElementById('detailProductDescInput');
 
       if (imgEl) imgEl.src = getOptimizedImageUrl(product.img);
       if (nameEl) nameEl.textContent = product.name || '-';
+      if (nameInput) nameInput.value = product.name || '';
       if (catEl) catEl.textContent = product.category || 'ทั่วไป';
       if (tagEl) {
         if (product.tag) {
@@ -7303,8 +7336,10 @@
         }
       }
       if (priceEl) priceEl.textContent = (Number(product.price) || 0).toLocaleString();
+      if (priceInput) priceInput.value = Number(product.price) || 0;
       if (skuEl) skuEl.textContent = product.id;
       if (descEl) descEl.textContent = product.desc || 'ไม่มีคำอธิบายสินค้าเพิ่มเติม';
+      if (descInput) descInput.value = product.desc || '';
 
       // Status Switch in Detail Modal
       const isInactive = (product.status && String(product.status).toLowerCase() === 'inactive');
@@ -7321,32 +7356,154 @@
         hint.textContent = isActive ? 'เปิดให้ลูกค้าเห็นและสั่งซื้อได้ตามปกติ' : 'สินค้านี้ถูกซ่อนอยู่ ลูกค้าจะไม่เห็นในหน้าร้าน';
       }
 
-      // Stock Badge in Detail Modal
-      const stockBadge = document.getElementById('detailProductStockBadge');
-      if (stockBadge) {
-        const rawStock = Number(product.stock !== undefined && product.stock !== null ? product.stock : 0);
-        const stockQty = rawStock >= 1 ? Math.floor(rawStock) : 0;
-        const unitInfo = getProductUnitInfo(product);
-        if (stockQty < 1 || product.status === 'out_of_stock') {
-          stockBadge.textContent = '❌ สินค้าหมดสต็อก (0 ' + unitInfo.unit + ')';
-          stockBadge.style.color = '#dc2626';
-          stockBadge.style.borderColor = '#fca5a5';
-          stockBadge.style.background = '#fef2f2';
-        } else if (stockQty <= 5) {
-          stockBadge.textContent = '⚠️ เหลือ ' + stockQty.toLocaleString() + ' ' + unitInfo.unit + ' (ใกล้หมด)';
-          stockBadge.style.color = '#d97706';
-          stockBadge.style.borderColor = '#fde68a';
-          stockBadge.style.background = '#fffbeb';
-        } else {
-          stockBadge.textContent = '📦 ' + stockQty.toLocaleString() + ' ' + unitInfo.unit;
-          stockBadge.style.color = '#15803d';
-          stockBadge.style.borderColor = '#86efac';
-          stockBadge.style.background = '#ffffff';
-        }
-      }
+      // Stock Badge & Input in Detail Modal
+      const rawStock = Number(product.stock !== undefined && product.stock !== null ? product.stock : 0);
+      const stockQty = rawStock >= 1 ? Math.floor(rawStock) : 0;
+      if (stockInput) stockInput.value = stockQty;
+      updateDetailStockBadgeUI(stockQty, product);
 
       if (modal) modal.classList.add('active');
     }
+
+    function updateDetailStockBadgeUI(stockQty, productObj) {
+      const stockBadge = document.getElementById('detailProductStockBadge');
+      if (!stockBadge) return;
+      const p = productObj || currentViewingProduct || {};
+      const unitInfo = getProductUnitInfo(p);
+      if (stockQty < 1) {
+        stockBadge.textContent = '❌ สถานะ: สินค้าหมดสต็อก (0 ' + unitInfo.unit + ')';
+        stockBadge.style.color = '#dc2626';
+        stockBadge.style.borderColor = '#fca5a5';
+        stockBadge.style.background = '#fef2f2';
+      } else if (stockQty <= 5) {
+        stockBadge.textContent = '⚠️ สถานะ: เหลือ ' + stockQty.toLocaleString() + ' ' + unitInfo.unit + ' (ใกล้หมด)';
+        stockBadge.style.color = '#d97706';
+        stockBadge.style.borderColor = '#fde68a';
+        stockBadge.style.background = '#fffbeb';
+      } else {
+        stockBadge.textContent = '📦 สถานะ: พร้อมขาย ' + stockQty.toLocaleString() + ' ' + unitInfo.unit;
+        stockBadge.style.color = '#15803d';
+        stockBadge.style.borderColor = '#86efac';
+        stockBadge.style.background = '#ffffff';
+      }
+    }
+
+    function adjustDetailProductStock(delta) {
+      const stockInput = document.getElementById('detailProductStockInput');
+      if (!stockInput) return;
+      const cur = Math.max(0, Math.floor(Number(stockInput.value) || 0));
+      const next = Math.max(0, cur + delta);
+      stockInput.value = next;
+      updateDetailStockBadgeUI(next);
+    }
+    window.adjustDetailProductStock = adjustDetailProductStock;
+
+    async function saveProductDetailChanges() {
+      if (!currentViewingProduct || !currentViewingProduct.id) return;
+      const productId = currentViewingProduct.id;
+
+      const nameInput = document.getElementById('detailProductNameInput');
+      const priceInput = document.getElementById('detailProductPriceInput');
+      const stockInput = document.getElementById('detailProductStockInput');
+      const descInput = document.getElementById('detailProductDescInput');
+      const statusCb = document.getElementById('detailProductStatusCheckbox');
+
+      const newName = (nameInput ? nameInput.value : currentViewingProduct.name || '').trim();
+      if (!newName) {
+        alert('⚠️ กรุณาระบุชื่อสินค้า');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      const newPrice = Math.max(0, Number(priceInput ? priceInput.value : currentViewingProduct.price) || 0);
+      const rawNewStock = Number(stockInput ? stockInput.value : currentViewingProduct.stock) || 0;
+      const newStock = rawNewStock >= 1 ? Math.floor(rawNewStock) : 0;
+      const newDesc = (descInput ? descInput.value : currentViewingProduct.desc || '').trim();
+      const isChecked = statusCb ? statusCb.checked : (String(currentViewingProduct.status).toLowerCase() !== 'inactive');
+      const newStatus = !isChecked ? 'inactive' : (newStock < 1 ? 'out_of_stock' : 'active');
+
+      // อัปเดตใน Memory ของ Admin
+      currentViewingProduct.name = newName;
+      currentViewingProduct.price = newPrice;
+      currentViewingProduct.stock = newStock;
+      currentViewingProduct.desc = newDesc;
+      currentViewingProduct.status = newStatus;
+
+      const prodInAll = allProducts.find(p => String(p.id) === String(productId));
+      if (prodInAll) {
+        prodInAll.name = newName;
+        prodInAll.price = newPrice;
+        prodInAll.stock = newStock;
+        prodInAll.desc = newDesc;
+        prodInAll.status = newStatus;
+      }
+
+      // อัปเดต LocalStorage Cache ทั้งฝั่ง Admin และฝั่งลูกค้า
+      try {
+        LS.setItem('cached_admin_products', JSON.stringify(allProducts));
+      } catch (e) {}
+
+      try {
+        const custRaw = LS.getItem('cached_products_v2');
+        if (custRaw) {
+          const custObj = JSON.parse(custRaw);
+          if (Array.isArray(custObj.products)) {
+            const cp = custObj.products.find(p => String(p.id) === String(productId));
+            if (cp) {
+              cp.name = newName;
+              cp.price = newPrice;
+              cp.stock = newStock;
+              cp.desc = newDesc;
+              cp.status = newStatus;
+              LS.setItem('cached_products_v2', JSON.stringify(custObj));
+            }
+          }
+        }
+      } catch (e) {}
+
+      updateDetailStockBadgeUI(newStock, currentViewingProduct);
+      applyProductFilters();
+      updateProductStats();
+      renderOverviewDashboard();
+
+      const btnSave = document.getElementById('btnSaveProductDetails');
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.textContent = '⏳ กำลังบันทึก...';
+      }
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateProductDetails',
+            id: productId,
+            name: newName,
+            price: newPrice,
+            stock: newStock,
+            desc: newDesc,
+            status: newStatus
+          })
+        });
+        const result = await res.json();
+        if (result && result.status === 'success') {
+          showToast('บันทึกข้อมูลสินค้า "' + newName.substring(0, 22) + '" สำเร็จ! ✅', 'success');
+          closeProductModal();
+        } else {
+          showToast('บันทึกข้อมูลสินค้าในเครื่องแล้ว (' + (result?.message || '') + ')', 'info');
+        }
+      } catch (err) {
+        console.error('Save product details error:', err);
+        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์', 'error');
+      } finally {
+        if (btnSave) {
+          btnSave.disabled = false;
+          btnSave.textContent = '💾 บันทึกการแก้ไขสินค้า';
+        }
+      }
+    }
+    window.saveProductDetailChanges = saveProductDetailChanges;
 
     function closeProductModal() {
       const modal = document.getElementById('productDetailModal');

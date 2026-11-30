@@ -14,10 +14,10 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
 
     function isValidThaiPhone(p) {
       const clean = cleanPhoneNumber(p);
-      if (!/^0[0-9]{8,9}$/.test(clean)) {
+      if (!/^0[689][0-9]{8}$/.test(clean)) {
         return false;
       }
-      if (/^0([0-9])\1{7,8}$/.test(clean)) {
+      if (/^0([0-9])\1{8}$/.test(clean)) {
         return false;
       }
       return true;
@@ -3501,14 +3501,19 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
       const modal = document.getElementById('productDetailModal');
       const imgEl = document.getElementById('detailProductImg');
       const nameEl = document.getElementById('detailProductName');
+      const nameInput = document.getElementById('detailProductNameInput');
       const catEl = document.getElementById('detailProductCategory');
       const tagEl = document.getElementById('detailProductTag');
       const priceEl = document.getElementById('detailProductPrice');
+      const priceInput = document.getElementById('detailProductPriceInput');
+      const stockInput = document.getElementById('detailProductStockInput');
       const skuEl = document.getElementById('detailProductSku');
       const descEl = document.getElementById('detailProductDesc');
+      const descInput = document.getElementById('detailProductDescInput');
 
       if (imgEl) imgEl.src = getOptimizedImageUrl(product.img);
       if (nameEl) nameEl.textContent = product.name || '-';
+      if (nameInput) nameInput.value = product.name || '';
       if (catEl) catEl.textContent = product.category || 'ทั่วไป';
       if (tagEl) {
         if (product.tag) {
@@ -3519,8 +3524,10 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
         }
       }
       if (priceEl) priceEl.textContent = (Number(product.price) || 0).toLocaleString();
+      if (priceInput) priceInput.value = Number(product.price) || 0;
       if (skuEl) skuEl.textContent = product.id;
       if (descEl) descEl.textContent = product.desc || 'ไม่มีคำอธิบายสินค้าเพิ่มเติม';
+      if (descInput) descInput.value = product.desc || '';
 
       // Status Switch in Detail Modal
       const isInactive = (product.status && String(product.status).toLowerCase() === 'inactive');
@@ -3537,32 +3544,154 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
         hint.textContent = isActive ? 'เปิดให้ลูกค้าเห็นและสั่งซื้อได้ตามปกติ' : 'สินค้านี้ถูกซ่อนอยู่ ลูกค้าจะไม่เห็นในหน้าร้าน';
       }
 
-      // Stock Badge in Detail Modal
-      const stockBadge = document.getElementById('detailProductStockBadge');
-      if (stockBadge) {
-        const rawStock = Number(product.stock !== undefined && product.stock !== null ? product.stock : 0);
-        const stockQty = rawStock >= 1 ? Math.floor(rawStock) : 0;
-        const unitInfo = getProductUnitInfo(product);
-        if (stockQty < 1 || product.status === 'out_of_stock') {
-          stockBadge.textContent = '❌ สินค้าหมดสต็อก (0 ' + unitInfo.unit + ')';
-          stockBadge.style.color = '#dc2626';
-          stockBadge.style.borderColor = '#fca5a5';
-          stockBadge.style.background = '#fef2f2';
-        } else if (stockQty <= 5) {
-          stockBadge.textContent = '⚠️ เหลือ ' + stockQty.toLocaleString() + ' ' + unitInfo.unit + ' (ใกล้หมด)';
-          stockBadge.style.color = '#d97706';
-          stockBadge.style.borderColor = '#fde68a';
-          stockBadge.style.background = '#fffbeb';
-        } else {
-          stockBadge.textContent = '📦 ' + stockQty.toLocaleString() + ' ' + unitInfo.unit;
-          stockBadge.style.color = '#15803d';
-          stockBadge.style.borderColor = '#86efac';
-          stockBadge.style.background = '#ffffff';
-        }
-      }
+      // Stock Badge & Input in Detail Modal
+      const rawStock = Number(product.stock !== undefined && product.stock !== null ? product.stock : 0);
+      const stockQty = rawStock >= 1 ? Math.floor(rawStock) : 0;
+      if (stockInput) stockInput.value = stockQty;
+      updateDetailStockBadgeUI(stockQty, product);
 
       if (modal) modal.classList.add('active');
     }
+
+    function updateDetailStockBadgeUI(stockQty, productObj) {
+      const stockBadge = document.getElementById('detailProductStockBadge');
+      if (!stockBadge) return;
+      const p = productObj || currentViewingProduct || {};
+      const unitInfo = getProductUnitInfo(p);
+      if (stockQty < 1) {
+        stockBadge.textContent = '❌ สถานะ: สินค้าหมดสต็อก (0 ' + unitInfo.unit + ')';
+        stockBadge.style.color = '#dc2626';
+        stockBadge.style.borderColor = '#fca5a5';
+        stockBadge.style.background = '#fef2f2';
+      } else if (stockQty <= 5) {
+        stockBadge.textContent = '⚠️ สถานะ: เหลือ ' + stockQty.toLocaleString() + ' ' + unitInfo.unit + ' (ใกล้หมด)';
+        stockBadge.style.color = '#d97706';
+        stockBadge.style.borderColor = '#fde68a';
+        stockBadge.style.background = '#fffbeb';
+      } else {
+        stockBadge.textContent = '📦 สถานะ: พร้อมขาย ' + stockQty.toLocaleString() + ' ' + unitInfo.unit;
+        stockBadge.style.color = '#15803d';
+        stockBadge.style.borderColor = '#86efac';
+        stockBadge.style.background = '#ffffff';
+      }
+    }
+
+    function adjustDetailProductStock(delta) {
+      const stockInput = document.getElementById('detailProductStockInput');
+      if (!stockInput) return;
+      const cur = Math.max(0, Math.floor(Number(stockInput.value) || 0));
+      const next = Math.max(0, cur + delta);
+      stockInput.value = next;
+      updateDetailStockBadgeUI(next);
+    }
+    window.adjustDetailProductStock = adjustDetailProductStock;
+
+    async function saveProductDetailChanges() {
+      if (!currentViewingProduct || !currentViewingProduct.id) return;
+      const productId = currentViewingProduct.id;
+
+      const nameInput = document.getElementById('detailProductNameInput');
+      const priceInput = document.getElementById('detailProductPriceInput');
+      const stockInput = document.getElementById('detailProductStockInput');
+      const descInput = document.getElementById('detailProductDescInput');
+      const statusCb = document.getElementById('detailProductStatusCheckbox');
+
+      const newName = (nameInput ? nameInput.value : currentViewingProduct.name || '').trim();
+      if (!newName) {
+        alert('⚠️ กรุณาระบุชื่อสินค้า');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      const newPrice = Math.max(0, Number(priceInput ? priceInput.value : currentViewingProduct.price) || 0);
+      const rawNewStock = Number(stockInput ? stockInput.value : currentViewingProduct.stock) || 0;
+      const newStock = rawNewStock >= 1 ? Math.floor(rawNewStock) : 0;
+      const newDesc = (descInput ? descInput.value : currentViewingProduct.desc || '').trim();
+      const isChecked = statusCb ? statusCb.checked : (String(currentViewingProduct.status).toLowerCase() !== 'inactive');
+      const newStatus = !isChecked ? 'inactive' : (newStock < 1 ? 'out_of_stock' : 'active');
+
+      // อัปเดตใน Memory ของ Admin
+      currentViewingProduct.name = newName;
+      currentViewingProduct.price = newPrice;
+      currentViewingProduct.stock = newStock;
+      currentViewingProduct.desc = newDesc;
+      currentViewingProduct.status = newStatus;
+
+      const prodInAll = allProducts.find(p => String(p.id) === String(productId));
+      if (prodInAll) {
+        prodInAll.name = newName;
+        prodInAll.price = newPrice;
+        prodInAll.stock = newStock;
+        prodInAll.desc = newDesc;
+        prodInAll.status = newStatus;
+      }
+
+      // อัปเดต LocalStorage Cache ทั้งฝั่ง Admin และฝั่งลูกค้า
+      try {
+        LS.setItem('cached_admin_products', JSON.stringify(allProducts));
+      } catch (e) {}
+
+      try {
+        const custRaw = LS.getItem('cached_products_v2');
+        if (custRaw) {
+          const custObj = JSON.parse(custRaw);
+          if (Array.isArray(custObj.products)) {
+            const cp = custObj.products.find(p => String(p.id) === String(productId));
+            if (cp) {
+              cp.name = newName;
+              cp.price = newPrice;
+              cp.stock = newStock;
+              cp.desc = newDesc;
+              cp.status = newStatus;
+              LS.setItem('cached_products_v2', JSON.stringify(custObj));
+            }
+          }
+        }
+      } catch (e) {}
+
+      updateDetailStockBadgeUI(newStock, currentViewingProduct);
+      applyProductFilters();
+      updateProductStats();
+      renderOverviewDashboard();
+
+      const btnSave = document.getElementById('btnSaveProductDetails');
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.textContent = '⏳ กำลังบันทึก...';
+      }
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateProductDetails',
+            id: productId,
+            name: newName,
+            price: newPrice,
+            stock: newStock,
+            desc: newDesc,
+            status: newStatus
+          })
+        });
+        const result = await res.json();
+        if (result && result.status === 'success') {
+          showToast('บันทึกข้อมูลสินค้า "' + newName.substring(0, 22) + '" สำเร็จ! ✅', 'success');
+          closeProductModal();
+        } else {
+          showToast('บันทึกข้อมูลสินค้าในเครื่องแล้ว (' + (result?.message || '') + ')', 'info');
+        }
+      } catch (err) {
+        console.error('Save product details error:', err);
+        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์', 'error');
+      } finally {
+        if (btnSave) {
+          btnSave.disabled = false;
+          btnSave.textContent = '💾 บันทึกการแก้ไขสินค้า';
+        }
+      }
+    }
+    window.saveProductDetailChanges = saveProductDetailChanges;
 
     function closeProductModal() {
       const modal = document.getElementById('productDetailModal');

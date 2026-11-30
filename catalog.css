@@ -253,7 +253,7 @@ body.no-scroll {
   padding-top: 100%;
   /* Square Aspect Ratio */
   overflow: hidden;
-  background-color: #f0f0f0;
+  background-color: #ffffff;
 }
 
 .product-img {
@@ -262,7 +262,9 @@ body.no-scroll {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background-color: #ffffff;
   transition: transform 0.5s ease;
 }
 
@@ -540,8 +542,12 @@ body.no-scroll {
 
 .modal-img {
   width: 100%;
-  height: 250px;
-  object-fit: cover;
+  height: 260px;
+  object-fit: contain;
+  object-position: center;
+  background-color: #ffffff;
+  padding: 8px;
+  border: 1px solid #f1f5f9;
   border-radius: 16px;
   margin-bottom: 20px;
   box-shadow: var(--shadow-sm);
@@ -706,8 +712,8 @@ body.no-scroll {
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1200;
-  /* Higher than normal modal (1000) */
+  z-index: 20000;
+  /* Higher than normal modal (10000) */
   background-color: rgba(10, 17, 26, 0.95);
   /* Sleek dark tone matching palette */
   backdrop-filter: blur(8px);
@@ -783,7 +789,7 @@ body.no-scroll {
   cursor: pointer;
   color: #ffffff;
   transition: all 0.3s ease;
-  z-index: 1210;
+  z-index: 20010;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }

@@ -17,12 +17,12 @@ function cleanPhoneNumber(p) {
 
 function isValidThaiPhone(p) {
   const clean = cleanPhoneNumber(p);
-  // ต้องเป็นตัวเลข 9 หรือ 10 หลัก ขึ้นต้นด้วย 0
-  if (!/^0[0-9]{8,9}$/.test(clean)) {
+  // เบอร์มือถือไทยต้องมี 10 หลัก และขึ้นต้นด้วย 06, 08 หรือ 09 เท่านั้น
+  if (!/^0[689][0-9]{8}$/.test(clean)) {
     return false;
   }
-  // ป้องกันเลขซ้ำปลอม เช่น 0000000000 หรือ 0111111111 หรือ 001
-  if (/^0([0-9])\1{7,8}$/.test(clean)) {
+  // ป้องกันเลขซ้ำปลอม เช่น 0888888888 หรือ 0999999999
+  if (/^0([0-9])\1{8}$/.test(clean)) {
     return false;
   }
   return true;
@@ -674,10 +674,68 @@ function isPointRedemptionProduct(product) {
   return price >= 50000 || name.includes('แลกแต้ม') || name.includes('สะสมแต้ม') || name.includes('แลกของรางวัล') || cat.includes('แลกแต้ม');
 }
 
+// รายการรหัสสินค้าขายดี / สินค้าแนะนำ 50 อันดับแรก (เรียงตามลำดับที่ร้านกำหนด)
+const PINNED_BEST_SELLER_SKUS = [
+  '8850124070999',
+  '8859693600415',
+  'A000019',
+  '8858705601679',
+  'C00153',
+  '8854570000227',
+  '8858658005012',
+  '8854729550542',
+  '8859693700023',
+  '8857045000081',
+  '8854729550344',
+  '8859693710022',
+  '8859760877993',
+  '1885015400386',
+  'A000018',
+  '8859709201032',
+  '8850448002348',
+  '8854729500028',
+  '8850310001226',
+  '8858667402185',
+  '8850298110002',
+  '8850448004717',
+  '8850720616003',
+  '8853820000123',
+  '3020332466',
+  '8850206212040',
+  '8850100101013',
+  '8850206015030',
+  '8850091210114',
+  '8853991001240',
+  '8851683000380',
+  '8850188804547',
+  '8855790000011',
+  '8850256100106',
+  '8858877505010',
+  'A000020',
+  '8858667402239',
+  '8850987128301',
+  '8858718765504',
+  '8850016880699',
+  '8850496153221',
+  '8859760877191',
+  '8850423000093',
+  'PD66000225',
+  '8858705614785',
+  '8858667401461',
+  '8859706700026',
+  '8850987101021',
+  '8850496159827',
+  '8850310000724'
+];
+const PINNED_BEST_SELLER_RANK = new Map(
+  PINNED_BEST_SELLER_SKUS.map((sku, idx) => [String(sku).trim(), idx])
+);
+
 // Helper: คำนวณคะแนนความนิยม / สินค้าขายดี & วัตถุดิบหลัก เพื่อให้แสดงผลก่อนสินค้าเบ็ดเตล็ดราคาถูก
 function getProductPopularityScore(product) {
   if (!product) return 0;
   let score = 0;
+  const sku = String(product.id || '').trim();
   const name = String(product.name || '').toLowerCase();
   const cat = String(product._parsedParent || product.category || '').toLowerCase();
   const tag = String(product.tag || '').toLowerCase();
@@ -686,9 +744,15 @@ function getProductPopularityScore(product) {
   const isOut = rawStock < 1 || product.status === 'out_of_stock';
 
   // สินค้าพร้อมขายต้องขึ้นก่อนสินค้าหมดเสมอ
-  if (!isOut) score += 1000;
+  if (!isOut) score += 100000;
 
-  // สินค้าที่ลูกค้าเคยสั่งซื้อในประวัติออเดอร์ หรือรายการโปรด ให้ขึ้นมาบนสุด
+  // ลำดับที่ 1: สินค้าขายดี / สินค้าแนะนำ 50 รายการที่ร้านกำหนด ให้ขึ้นนำเป็นชุดแรกสุดตามลำดับในลิสต์
+  if (PINNED_BEST_SELLER_RANK.has(sku)) {
+    const rankIdx = PINNED_BEST_SELLER_RANK.get(sku);
+    score += 50000 - (rankIdx * 100);
+  }
+
+  // ลำดับที่ 2: สินค้าที่ลูกค้าเคยสั่งซื้อในประวัติออเดอร์
   try {
     const myOrdersRaw = localStorage.getItem('myOrdersCache');
     if (myOrdersRaw && myOrdersRaw.includes(product.name)) {
@@ -752,8 +816,12 @@ function renderProducts() {
     const matchesSub = currentSubCategory === 'all' || product._parsedSub === currentSubCategory;
     const matchesCategory = matchesParent && matchesSub;
 
-    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.desc.toLowerCase().includes(searchQuery.toLowerCase());
+    const qLower = searchQuery.trim().toLowerCase();
+    const matchesSearch = !qLower ||
+      String(product.id || '').toLowerCase().includes(qLower) ||
+      String(product.name || '').toLowerCase().includes(qLower) ||
+      String(product.desc || '').toLowerCase().includes(qLower) ||
+      String(product.category || '').toLowerCase().includes(qLower);
     const hasValidPrice = Number(product.price) > 0;
     return matchesCategory && matchesSearch && hasValidPrice;
   });
@@ -876,12 +944,15 @@ window.getProductUnitInfo = getProductUnitInfo;
     const isLowStock = !isOutOfStock && cleanStock !== null && cleanStock >= 1 && cleanStock <= 5;
     const unitInfo = getProductUnitInfo(product);
 
+    const isPinnedBestSeller = PINNED_BEST_SELLER_RANK.has(String(product.id || '').trim());
+    const displayTag = product.tag || (isPinnedBestSeller ? '⭐ ขายดี' : '');
+
     const card = document.createElement('div');
     card.className = `product-card animate-fade-in ${isOutOfStock ? 'is-out-of-stock' : ''}`;
     card.innerHTML = `
       <div class="product-img-wrapper">
         <img class="product-img" src="${productImg}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/600x600/f3f0ec/a88b62?text=No+Image';">
-        ${isOutOfStock ? `<span class="product-tag tag-out-of-stock" style="background:#ef4444; color:#fff; font-weight:700;">สินค้าหมด</span>` : (product.tag ? `<span class="product-tag">${product.tag}</span>` : '')}
+        ${isOutOfStock ? `<span class="product-tag tag-out-of-stock" style="background:#ef4444; color:#fff; font-weight:700;">สินค้าหมด</span>` : (displayTag ? `<span class="product-tag">${displayTag}</span>` : '')}
         ${isLowStock ? `<span class="product-tag tag-low-stock" style="background:#f59e0b; color:#fff; font-weight:700; top:auto; bottom:8px;">เหลือ ${cleanStock} ${unitInfo.unit}</span>` : ''}
       </div>
       <div class="product-info">
@@ -3097,6 +3168,204 @@ if (btnGetLocation) {
   });
 }
 
+// ========================================================
+// ระบบพิมพ์ค้นหาสถานที่เพื่อปักหมุดบนแผนที่ (Map Place Search)
+// ========================================================
+const mapPlaceSearchInput = document.getElementById('mapPlaceSearchInput');
+const btnMapPlaceSearch = document.getElementById('btnMapPlaceSearch');
+const btnClearMapSearch = document.getElementById('btnClearMapSearch');
+const mapPlaceSearchResults = document.getElementById('mapPlaceSearchResults');
+let mapPlaceSearchTimer = null;
+let lastMapSearchResults = [];
+
+function selectSearchedPlace(index) {
+  const item = lastMapSearchResults[index];
+  if (!item) return;
+
+  const lat = parseFloat(item.lat);
+  const lng = parseFloat(item.lon);
+  if (isNaN(lat) || isNaN(lng)) return;
+
+  // เลื่อนแผนที่และปักหมุดไปยังสถานที่ที่เลือกทันที
+  if (!mapInstance) {
+    initMapPicker();
+  }
+  updateMapPin(lat, lng, true);
+
+  const placeName = item.display_name || item.name || '';
+  const shortName = item.name || (placeName.split(',')[0] || '').trim();
+
+  const statusBadge = document.getElementById('locationStatus');
+  if (statusBadge && shortName) {
+    const distVal = document.getElementById('deliveryDistance')?.value || '0';
+    statusBadge.textContent = `📍 ปักหมุด: ${shortName} • ระยะทาง ~${distVal} กม. จากร้าน`;
+    statusBadge.className = 'location-status-badge success';
+  }
+
+  // หากช่องรายละเอียดที่อยู่ยังว่างอยู่ ให้ช่วยเติมชื่อสถานที่เบื้องต้นให้ลูกค้าแก้ไขต่อได้ง่ายขึ้น
+  const addrInput = document.getElementById('checkoutAddressDetails');
+  if (addrInput && !addrInput.value.trim() && shortName) {
+    addrInput.value = shortName + ' ';
+  }
+
+  if (mapPlaceSearchInput && shortName) {
+    mapPlaceSearchInput.value = shortName;
+  }
+  if (mapPlaceSearchResults) {
+    mapPlaceSearchResults.style.display = 'none';
+  }
+  validateCheckoutForm();
+}
+window.selectSearchedPlace = selectSearchedPlace;
+
+async function performMapPlaceSearch(rawQuery) {
+  const query = (rawQuery || '').trim();
+  if (!mapPlaceSearchResults) return;
+
+  if (!query) {
+    mapPlaceSearchResults.style.display = 'none';
+    mapPlaceSearchResults.innerHTML = '';
+    return;
+  }
+
+  // 1. ตรวจสอบก่อนว่าลูกค้าวางพิกัด Lat, Lng หรือลิงก์ Google Maps โดยตรงหรือไม่
+  const directCoords = parseCoords(query);
+  if (directCoords && !isNaN(directCoords.lat) && !isNaN(directCoords.lng)) {
+    if (!mapInstance) initMapPicker();
+    updateMapPin(directCoords.lat, directCoords.lng, true);
+    mapPlaceSearchResults.style.display = 'none';
+    return;
+  }
+
+  mapPlaceSearchResults.style.display = 'block';
+  mapPlaceSearchResults.innerHTML = `
+    <div style="padding: 12px 14px; font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 8px;">
+      <span>⏳</span> กำลังค้นหาสถานที่ "${query}"...
+    </div>
+  `;
+
+  try {
+    // ค้นหาโดยให้ความสำคัญกับพื้นที่ใกล้ร้านเกื้อกูลกัน (จ.นครสวรรค์) ก่อน และรองรับทั่วประเทศไทย
+    const viewbox = `${STORE_LOCATION.lng - 0.35},${STORE_LOCATION.lat + 0.35},${STORE_LOCATION.lng + 0.35},${STORE_LOCATION.lat - 0.35}`;
+    const urlNear = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=th&accept-language=th&viewbox=${viewbox}&q=${encodeURIComponent(query)}`;
+
+    const res = await fetch(urlNear, {
+      headers: { 'Accept': 'application/json' }
+    });
+    let data = await res.json();
+
+    // หากไม่พบ และคำค้นยังไม่มีคำว่า นครสวรรค์ ให้ลองค้นหาพ่วงจังหวัดนครสวรรค์ให้อัตโนมัติ
+    if ((!Array.isArray(data) || data.length === 0) && !query.includes('นครสวรรค์')) {
+      const urlLocalFallback = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=th&accept-language=th&q=${encodeURIComponent(query + ' นครสวรรค์')}`;
+      const res2 = await fetch(urlLocalFallback, { headers: { 'Accept': 'application/json' } });
+      data = await res2.json();
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      mapPlaceSearchResults.innerHTML = `
+        <div style="padding: 14px; font-size: 13px; color: #dc2626; text-align: center;">
+          ไม่พบสถานที่ "${query}"<br>
+          <span style="font-size: 12px; color: #64748b;">ลองพิมพ์ชื่อตำบล/ถนน/สถานที่สำคัญใกล้เคียง หรือแตะปักหมุดบนแผนที่</span>
+        </div>
+      `;
+      return;
+    }
+
+    // เรียงผลลัพธ์โดยเอาสถานที่ที่อยู่ใกล้ร้านเกื้อกูลกันขึ้นก่อน
+    data.forEach(item => {
+      item._distKm = calculateHaversineDistance(
+        STORE_LOCATION.lat,
+        STORE_LOCATION.lng,
+        parseFloat(item.lat),
+        parseFloat(item.lon)
+      );
+    });
+    data.sort((a, b) => a._distKm - b._distKm);
+
+    lastMapSearchResults = data;
+
+    mapPlaceSearchResults.innerHTML = data.map((item, idx) => {
+      const fullTitle = item.display_name || '';
+      const parts = fullTitle.split(',').map(s => s.trim()).filter(Boolean);
+      const mainTitle = item.name || parts[0] || 'สถานที่';
+      const subTitle = parts.slice(1, 5).join(', ');
+      const distTxt = item._distKm < 0.1 ? '0.1' : (Math.round(item._distKm * 10) / 10);
+
+      return `
+        <div onclick="selectSearchedPlace(${idx})"
+          style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; transition: background 0.15s;"
+          onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#ffffff'">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 5px;">
+              <span>📍</span>
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${mainTitle}</span>
+            </div>
+            <div style="font-size: 11.5px; color: #64748b; margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              ${subTitle || fullTitle}
+            </div>
+          </div>
+          <span style="font-size: 11px; font-weight: 700; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 3px 7px; border-radius: 99px; white-space: nowrap; flex-shrink: 0;">
+            ~${distTxt} กม.
+          </span>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    console.error('Map place search error:', err);
+    mapPlaceSearchResults.innerHTML = `
+      <div style="padding: 12px 14px; font-size: 13px; color: #dc2626;">
+        ⚠️ ไม่สามารถค้นหาสถานที่ได้ในขณะนี้ กรุณาลองใหม่หรือแตะปักหมุดบนแผนที่
+      </div>
+    `;
+  }
+}
+
+if (mapPlaceSearchInput) {
+  mapPlaceSearchInput.addEventListener('input', (e) => {
+    const val = e.target.value;
+    if (btnClearMapSearch) {
+      btnClearMapSearch.style.display = val.trim().length > 0 ? 'block' : 'none';
+    }
+    if (mapPlaceSearchTimer) clearTimeout(mapPlaceSearchTimer);
+    if (val.trim().length >= 2) {
+      mapPlaceSearchTimer = setTimeout(() => {
+        performMapPlaceSearch(val);
+      }, 450);
+    } else if (mapPlaceSearchResults) {
+      mapPlaceSearchResults.style.display = 'none';
+    }
+  });
+
+  mapPlaceSearchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (mapPlaceSearchTimer) clearTimeout(mapPlaceSearchTimer);
+      performMapPlaceSearch(mapPlaceSearchInput.value);
+    }
+  });
+}
+
+if (btnMapPlaceSearch) {
+  btnMapPlaceSearch.addEventListener('click', () => {
+    if (mapPlaceSearchTimer) clearTimeout(mapPlaceSearchTimer);
+    performMapPlaceSearch(mapPlaceSearchInput ? mapPlaceSearchInput.value : '');
+  });
+}
+
+if (btnClearMapSearch) {
+  btnClearMapSearch.addEventListener('click', () => {
+    if (mapPlaceSearchInput) {
+      mapPlaceSearchInput.value = '';
+      mapPlaceSearchInput.focus();
+    }
+    btnClearMapSearch.style.display = 'none';
+    if (mapPlaceSearchResults) {
+      mapPlaceSearchResults.style.display = 'none';
+      mapPlaceSearchResults.innerHTML = '';
+    }
+  });
+}
+
 
 // Checkout input validations
 const checkoutName = document.getElementById('checkoutName');
@@ -3618,21 +3887,117 @@ function initCategoryFilters() {
   const iconGrid = document.createElement('div');
   iconGrid.className = 'category-icon-grid';
 
+  const getCategoryIconHtml = (val) => {
+    if (val === 'all') {
+      // ทั้งหมด (ถุงช้อปปิ้ง / ตะกร้าสินค้า)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="12" width="18" height="19" rx="3" fill="#8B5CF6" stroke="#1E293B" stroke-width="2"/>
+          <path d="M11 12V9C11 6.79086 12.7909 5 15 5C17.2091 5 19 6.79086 19 9V12" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="16" y="17" width="14" height="14" rx="2.5" fill="#10B981" stroke="#1E293B" stroke-width="2"/>
+          <path d="M20 17V15C20 13.3431 21.3431 12 23 12C24.6569 12 26 13.3431 26 15V17" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+    } else if (val.includes('เครื่องดื่มสำเร็จรูป')) {
+      // เครื่องดื่มสำเร็จรูป (กล่องน้ำผลไม้ / ขวดน้ำพร้อมดื่ม)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 9V5L25 3" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="10" y="11" width="16" height="20" rx="2.5" fill="#22C55E" stroke="#1E293B" stroke-width="2"/>
+          <path d="M10 15H26" stroke="#1E293B" stroke-width="1.8"/>
+          <circle cx="18" cy="22" r="3.5" fill="#EF4444"/>
+          <path d="M18 17.5C18.8 17.5 19.8 18 19.8 18.8" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>`;
+    } else if (val.includes('เครื่องดื่ม')) {
+      // วัตถุดิบทำเครื่องดื่ม (แก้วชานมไข่มุก / ไซรัป / นมข้น / ผงชงเครื่องดื่ม)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 4L17 13" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M10 13C10 9.5 13.5 7 18 7C22.5 7 26 9.5 26 13H10Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>
+          <path d="M11 13H25L23.2 30C23.1 31.1 22.1 32 21 32H15C13.9 32 12.9 31.1 12.8 30L11 13Z" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+          <path d="M8.5 13H27.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="15" cy="28" r="1.7" fill="#451A03"/>
+          <circle cx="18.5" cy="29" r="1.7" fill="#451A03"/>
+          <circle cx="21" cy="27.5" r="1.7" fill="#451A03"/>
+          <circle cx="16.5" cy="25.5" r="1.6" fill="#451A03"/>
+        </svg>`;
+    } else if (val.includes('อุปกรณ์') || val.includes('เบ็ดเตล็ด')) {
+      // อุปกรณ์และสินค้าเบ็ดเตล็ด (เครื่องมืออุปกรณ์ครัว/เบเกอรี่ ตะกร้อมือ & พาย/กรรไกร)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="15" width="24" height="15" rx="3" fill="#38BDF8" stroke="#1E293B" stroke-width="2"/>
+          <path d="M13 15V12C13 10.8954 13.8954 10 15 10H21C22.1046 10 23 10.8954 23 12V15" stroke="#1E293B" stroke-width="2"/>
+          <path d="M6 21H30" stroke="#1E293B" stroke-width="1.8"/>
+          <rect x="15.5" y="19" width="5" height="4" rx="1" fill="#FBBF24" stroke="#1E293B" stroke-width="1.6"/>
+        </svg>`;
+    } else if (val.includes('อาหาร') || val.includes('ปรุง')) {
+      // วัตถุดิบอาหาร เครื่องปรุง (ขวดซอสปรุงรส & เครื่องเทศ)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="5" width="7" height="4" rx="1" fill="#EF4444" stroke="#1E293B" stroke-width="1.8"/>
+          <path d="M10 9H15L16.5 14V29C16.5 30.1 15.6 31 14.5 31H10.5C9.4 31 8.5 30.1 8.5 29V14L10 9Z" fill="#B45309" stroke="#1E293B" stroke-width="2"/>
+          <rect x="8.5" y="18" width="8" height="7" fill="#FEF3C7" stroke="#1E293B" stroke-width="1.5"/>
+          <rect x="21" y="12" width="7" height="4" rx="1" fill="#3B82F6" stroke="#1E293B" stroke-width="1.8"/>
+          <rect x="19.5" y="16" width="10" height="15" rx="2.5" fill="#FBBF24" stroke="#1E293B" stroke-width="2"/>
+          <circle cx="24.5" cy="23.5" r="2.5" fill="#EF4444"/>
+        </svg>`;
+    } else if (val.includes('เบเกอ') || val.includes('ขนม')) {
+      // วัตถุดิบเบเกอร์รี่ (ถุงแป้ง/เนย/อุปกรณ์ทำขนม)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 22C8 15 12 10 18 10C24 10 28 15 28 22C28 25 26 28 23 28C21 28 20 26 18 26C16 26 15 28 13 28C10 28 8 25 8 22Z" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+          <path d="M13 11.5C14 14 14 18 12.5 22" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M23 11.5C22 14 22 18 23.5 22" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`;
+    } else if (val.includes('บรรจุภัณฑ์') || val.includes('ถุง')) {
+      // ถุง โฟมและบรรจุภัณฑ์ (กล่องพัสดุ / ถุงบรรจุภัณฑ์)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 12L18 6L30 12V25L18 31L6 25V12Z" fill="#D97706" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M6 12L18 18L30 12" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M18 18V31" stroke="#1E293B" stroke-width="2"/>
+          <path d="M12 9L24 15V20L12 14V9Z" fill="#FDE68A" stroke="#1E293B" stroke-width="1.5"/>
+        </svg>`;
+    } else if (val.includes('ของใช้')) {
+      // ของใช้ในบ้านและส่วนตัว (ขวดผลิตภัณฑ์ทำความสะอาด / สบู่ / แชมพู)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 6H21V10H15V6Z" fill="#38BDF8" stroke="#1E293B" stroke-width="1.8"/>
+          <path d="M18 4V6M18 4H23" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="11" y="10" width="14" height="21" rx="4" fill="#FBBF24" stroke="#1E293B" stroke-width="2"/>
+          <rect x="13.5" y="16" width="9" height="9" rx="1.5" fill="#EFF6FF" stroke="#1E293B" stroke-width="1.5"/>
+          <path d="M18 18.5C18 18.5 16 20.8 16 22C16 23.1 16.9 24 18 24C19.1 24 20 23.1 20 22C20 20.8 18 18.5 18 18.5Z" fill="#38BDF8"/>
+        </svg>`;
+    } else if (val.includes('ข้าว')) {
+      // ข้าวสาร (กระสอบข้าวสาร & รวงข้าว)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 7L14 11H22L24 7" fill="#D97706"/>
+          <path d="M12 7L14 11H22L24 7" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="9" y="11" width="18" height="20" rx="5" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>
+          <path d="M13 11H23" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="18" cy="21" rx="5" ry="3.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+          <path d="M16 21H20M18 19V23" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>`;
+    } else if (val.includes('ธัญพืช')) {
+      // ธัญพืช (เมล็ดถั่ว / งา / ธัญพืชอบแห้ง)
+      return `
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="13" cy="15" rx="6" ry="4.2" transform="rotate(-30 13 15)" fill="#B45309" stroke="#1E293B" stroke-width="2"/>
+          <path d="M10.5 13.5C12 14.5 13.5 15.5 15 16.5" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="23" cy="14" rx="5.5" ry="4" transform="rotate(25 23 14)" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+          <ellipse cx="18" cy="24" rx="6.5" ry="4.5" transform="rotate(-10 18 24)" fill="#84CC16" stroke="#1E293B" stroke-width="2"/>
+          <path d="M14.5 24C17 23.2 19.5 23.5 21.5 24.5" stroke="#ECFCCB" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>`;
+    }
+    return `<span class="icon-emoji">🏪</span>`;
+  };
+
   const renderIconItem = (val, text) => {
     const item = document.createElement('div');
     item.className = `category-icon-item ${currentParentCategory === val ? 'active' : ''}`;
     const iconContainer = document.createElement('div');
     iconContainer.className = 'icon-container';
-    let iconEmoji = '✨';
-    if (val === 'all') iconEmoji = '🛍️';
-    else if (val.includes('เครื่องดื่มสำเร็จรูป')) iconEmoji = '🧃';
-    else if (val.includes('เครื่องดื่ม')) iconEmoji = '🧋';
-    else if (val.includes('อาหาร') || val.includes('ปรุง')) iconEmoji = '🥘';
-    else if (val.includes('ธัญพืช') || val.includes('ข้าว')) iconEmoji = '🌾';
-    else if (val.includes('เบเกอ') || val.includes('ขนม')) iconEmoji = '🥐';
-    else if (val.includes('บรรจุภัณฑ์') || val.includes('ถุง')) iconEmoji = '📦';
-    else if (val.includes('ของใช้')) iconEmoji = '🧴';
-    iconContainer.innerHTML = `<span class="icon-emoji">${iconEmoji}</span>`;
+    iconContainer.innerHTML = getCategoryIconHtml(val);
     const label = document.createElement('span');
     label.className = 'icon-label';
     label.textContent = text;

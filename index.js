@@ -53,15 +53,24 @@ function cleanPhoneNumber(p) {
 
 function isValidThaiPhone(p) {
   const clean = cleanPhoneNumber(p);
-  // ต้องเป็นตัวเลข 9 หรือ 10 หลัก ขึ้นต้นด้วย 0
-  if (!/^0[0-9]{8,9}$/.test(clean)) {
+  // เบอร์มือถือไทยต้องมี 10 หลัก และขึ้นต้นด้วย 06, 08 หรือ 09 เท่านั้น
+  if (!/^0[689][0-9]{8}$/.test(clean)) {
     return false;
   }
-  // ป้องกันเลขซ้ำปลอม เช่น 0000000000 หรือ 0111111111 หรือ 001
-  if (/^0([0-9])\1{7,8}$/.test(clean)) {
+  // ป้องกันเลขซ้ำปลอม เช่น 0888888888 หรือ 0999999999
+  if (/^0([0-9])\1{8}$/.test(clean)) {
     return false;
   }
   return true;
+}
+
+function isFakeCachedMember(data) {
+  if (!data) return true;
+  const uid = String(data.userId || '').trim();
+  if (!uid || uid === 'web-user' || uid === 'guest' || uid === 'MEMBER-LINE' || uid === 'web-test-user') {
+    return true;
+  }
+  return false;
 }
 
 function formatThaiPhoneNumber(raw) {
@@ -88,6 +97,15 @@ function restoreCachedProfile() {
 
     if (cached) {
       const data = JSON.parse(cached);
+      // ถ้าแคชเดิมเป็นข้อมูลจำลอง 'web-user' ให้ล้างทิ้งเพื่อไม่ให้ไปทับข้อมูลจริงจาก LINE
+      if (isFakeCachedMember(data)) {
+        localStorage.removeItem('kuekoonkan_member_profile');
+        localStorage.removeItem('member_info_cache');
+        if (data && data.phone && !isValidThaiPhone(data.phone)) {
+          localStorage.removeItem('user_phone_default');
+        }
+        return false;
+      }
       if (data) {
         if (data.displayName && displayName) {
           displayName.textContent = data.displayName;
@@ -272,8 +290,11 @@ function ensureValidPhoneBeforeNavigate() {
     userProfileData.phone = clean;
     localStorage.setItem('user_phone_' + (userProfileData.userId || 'default'), clean);
     localStorage.setItem('user_phone_default', clean);
-    localStorage.setItem('kuekoonkan_member_profile', JSON.stringify(userProfileData));
-    localStorage.setItem('member_info_cache', JSON.stringify(userProfileData));
+    // บันทึกลงแคชโปรไฟล์เฉพาะกรณีที่มีข้อมูลโปรไฟล์ LINE จริงแล้วเท่านั้น (ไม่เซฟ web-user ทับแคช)
+    if (!isFakeCachedMember(userProfileData)) {
+      localStorage.setItem('kuekoonkan_member_profile', JSON.stringify(userProfileData));
+      localStorage.setItem('member_info_cache', JSON.stringify(userProfileData));
+    }
     if (isChanged || !phone.readOnly) {
       setPhoneInputState(true);
       saveDataAutomatically();
@@ -293,50 +314,58 @@ async function main() {
       return;
     }
 
-    // กำหนด Timeout 3.5 วินาที ป้องกันกรณีเครือข่ายช้าแล้วค้างที่หน้าโหลด
-    const initPromise = liff.init({ liffId: '2010951634-lg8G4wUA' });
+    // เชื่อมต่อ LIFF SDK (ให้เวลารอสูงสุด 10 วินาที และแม้จะช้ากว่านั้นเมื่อ initPromise เสร็จก็จะอัปเดตโปรไฟล์ LINE จริงให้ทันที)
+    let isProfileLoaded = false;
+    const initPromise = liff.init({ liffId: '2010951634-lg8G4wUA' }).then(async () => {
+      isProfileLoaded = true;
+      await getUserProfile();
+    });
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('LIFF Init Timeout')), 3500)
+      setTimeout(() => reject(new Error('LIFF Init Timeout')), 10000)
     );
 
     await Promise.race([initPromise, timeoutPromise]);
-    await getUserProfile();
   } catch (err) {
     console.warn('LIFF Init Warning:', err);
     fallbackStandalone();
   }
 }
 
-// Fallback เมื่อเปิดผ่าน Browser ทั่วไปหรือเชื่อมต่อ LIFF ช้า
+// Fallback เมื่อเปิดผ่าน Browser ทั่วไปนอกแอป LINE
 function fallbackStandalone() {
+  // ถ้ากำลังเปิดอยู่ในแอป LINE หรือโหลดโปรไฟล์ LINE จริงมาแล้ว ห้ามเขียนทับด้วย web-user เด็ดขาด
+  if (userProfileData && !isFakeCachedMember(userProfileData)) {
+    return;
+  }
   if (!userProfileData) {
     if (displayName && (!displayName.textContent || displayName.textContent === 'กำลังโหลด...')) {
-      displayName.textContent = 'ลูกค้าเกื้อกูลกัน';
+      displayName.textContent = 'สมาชิกเกื้อกูลกัน';
     }
     if (statusMessage && (!statusMessage.textContent || statusMessage.textContent === 'กำลังโหลด...')) {
       statusMessage.textContent = 'ยินดีต้อนรับคุณลูกค้าทุกท่าน';
     }
     if (email && (!email.textContent || email.textContent === 'กำลังโหลด...')) {
-      email.textContent = 'ลูกค้าทั่วไป';
+      email.textContent = 'เชื่อมต่อผ่าน LINE';
     }
-    if (userId && (!userId.textContent || userId.textContent.includes('---'))) {
+    if (userId && (!userId.textContent || userId.textContent.includes('---') || userId.textContent === 'web-user')) {
       userId.textContent = 'MEMBER-LINE';
     }
 
     const savedPhone = localStorage.getItem('user_phone_default') || '';
-    if (phone && !phone.value && savedPhone) {
-      phone.value = savedPhone;
+    if (phone && !phone.value && savedPhone && isValidThaiPhone(savedPhone)) {
+      phone.value = formatThaiPhoneNumber(savedPhone);
       setPhoneInputState(true);
-    } else {
+    } else if (phone) {
+      if (!isValidThaiPhone(phone.value)) phone.value = '';
       setPhoneInputState(false);
     }
 
     userProfileData = {
       userId: 'web-user',
-      displayName: displayName ? displayName.textContent : 'ลูกค้าเกื้อกูลกัน',
+      displayName: displayName ? displayName.textContent : 'สมาชิกเกื้อกูลกัน',
       statusMessage: statusMessage ? statusMessage.textContent : '',
       email: email ? email.textContent : '',
-      phone: phone ? phone.value : '',
+      phone: (phone && isValidThaiPhone(phone.value)) ? cleanPhoneNumber(phone.value) : '',
       pictureUrl: pictureUrl ? pictureUrl.src : ''
     };
   }
@@ -392,8 +421,8 @@ async function getUserProfile() {
       email.textContent = userEmail;
     }
 
-    // ดึงเบอร์โทรจากแคชท้องถิ่นก่อน (กรองเบอร์ปลอม เช่น 001 ทิ้ง)
-    const cachedPhone = localStorage.getItem('user_phone_' + profile.userId);
+    // ดึงเบอร์โทรจากแคชท้องถิ่นก่อน (กรองเบอร์ปลอม เช่น 001 หรือ 9 หลักทิ้ง)
+    const cachedPhone = localStorage.getItem('user_phone_' + profile.userId) || localStorage.getItem('user_phone_default');
     let initialPhone = phone.value || cachedPhone || userPhone || '';
     if (!isValidThaiPhone(initialPhone)) {
       initialPhone = '';
@@ -416,6 +445,16 @@ async function getUserProfile() {
       phone: initialPhone ? cleanPhoneNumber(initialPhone) : '',
       pictureUrl: profile.pictureUrl || ''
     };
+
+    // ซิงค์ข้อมูลเข้า window.currentMemberInfo ของ catalog.js ทันทีด้วย
+    if (typeof window !== 'undefined') {
+      window.currentMemberInfo = {
+        ...(window.currentMemberInfo || {}),
+        userId: profile.userId,
+        displayName: profile.displayName || '',
+        phone: userProfileData.phone || ''
+      };
+    }
 
     // บันทึกแคชทันทีเพื่อให้การเปิดครั้งต่อไปไม่ต้องรอ
     const cachePayload = JSON.stringify(userProfileData);
@@ -476,7 +515,7 @@ main();
 // 4. บันทึกข้อมูลอัตโนมัติไปยัง Cloudflare Worker D1
 // ========================================================
 async function saveDataAutomatically() {
-  if (!userProfileData || !userProfileData.userId) return;
+  if (!userProfileData || !userProfileData.userId || isFakeCachedMember(userProfileData)) return;
 
   try {
     const payload = {
@@ -735,8 +774,10 @@ if (btnSavePhoneInline) {
         showToast('บันทึกเบอร์โทรศัพท์สำเร็จ!', true);
         localStorage.setItem('user_phone_' + (userProfileData.userId || 'default'), clean);
         localStorage.setItem('user_phone_default', clean);
-        localStorage.setItem('kuekoonkan_member_profile', JSON.stringify(userProfileData));
-        localStorage.setItem('member_info_cache', JSON.stringify(userProfileData));
+        if (!isFakeCachedMember(userProfileData)) {
+          localStorage.setItem('kuekoonkan_member_profile', JSON.stringify(userProfileData));
+          localStorage.setItem('member_info_cache', JSON.stringify(userProfileData));
+        }
         setPhoneInputState(true);
       } else {
         showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + (result.message || ''), false);

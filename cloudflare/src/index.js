@@ -707,9 +707,9 @@ export default {
               bindings.push(category);
             }
             if (search) {
-              conditions.push('(name LIKE ? OR desc LIKE ? OR tag LIKE ?)');
+              conditions.push('(id LIKE ? OR name LIKE ? OR desc LIKE ? OR tag LIKE ?)');
               const term = `%${search}%`;
-              bindings.push(term, term, term);
+              bindings.push(term, term, term, term);
             }
 
             if (conditions.length > 0) {
@@ -2013,6 +2013,70 @@ export default {
               message: `Product ${targetId} status updated to ${newStatus}`,
               id: targetId,
               productStatus: newStatus
+            });
+          }
+
+          // 4.2 Action: updateProductDetails OR POST /api/products/update (แอดมินแก้ไขชื่อ ราคา จำนวนสต็อก และคำอธิบายสินค้า)
+          if (postAction === 'updateProductDetails' || url.pathname === '/api/products/update') {
+            const targetId = String(postData.id || postData.productId || '').trim();
+            if (!targetId) {
+              return jsonResponse({ status: 'error', message: 'Missing product id' }, 400);
+            }
+
+            const newName = String(postData.name || '').trim();
+            const newPrice = Math.max(0, Number(postData.price ?? 0) || 0);
+            const rawStock = Number(postData.stock ?? 0) || 0;
+            const newStock = rawStock >= 1 ? Math.floor(rawStock) : 0;
+            const newDesc = postData.desc !== undefined ? String(postData.desc).trim() : null;
+            const rawStatus = postData.status;
+            const newStatus = (rawStatus === 'inactive')
+              ? 'inactive'
+              : (newStock < 1 ? 'out_of_stock' : 'active');
+
+            try {
+              await db.prepare('ALTER TABLE products ADD COLUMN stock INTEGER DEFAULT 0').run();
+            } catch (e) {}
+
+            await db
+              .prepare(`
+                UPDATE products
+                SET name = COALESCE(NULLIF(?, ''), name),
+                    price = ?,
+                    stock = ?,
+                    desc = COALESCE(?, desc),
+                    status = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+              `)
+              .bind(newName, newPrice, newStock, newDesc, newStatus, targetId)
+              .run();
+
+            try {
+              await db.prepare(`
+                CREATE TABLE IF NOT EXISTS product_statuses (
+                  id TEXT PRIMARY KEY,
+                  status TEXT DEFAULT 'active',
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+              `).run();
+              await db.prepare(`
+                INSERT INTO product_statuses (id, status, updated_at)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(id) DO UPDATE SET status = excluded.status, updated_at = CURRENT_TIMESTAMP
+              `).bind(targetId, newStatus === 'inactive' ? 'inactive' : 'active').run();
+            } catch (e) {}
+
+            return jsonResponse({
+              status: 'success',
+              message: `อัปเดตข้อมูลสินค้า ${targetId} เรียบร้อยแล้ว`,
+              product: {
+                id: targetId,
+                name: newName,
+                price: newPrice,
+                stock: newStock,
+                desc: newDesc,
+                status: newStatus
+              }
             });
           }
 

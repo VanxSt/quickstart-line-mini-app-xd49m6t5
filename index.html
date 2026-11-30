@@ -9,7 +9,7 @@
   
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="style.css?v=30" />
-  <link rel="stylesheet" href="catalog.css?v=11" />
+  <link rel="stylesheet" href="catalog.css?v=14" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
@@ -50,7 +50,14 @@
       try {
         var raw = localStorage.getItem('kuekoonkan_member_profile') || localStorage.getItem('member_info_cache');
         if (raw) {
-          window.__CACHED_MEMBER__ = JSON.parse(raw);
+          var parsed = JSON.parse(raw);
+          // ข้ามแคชจำลอง web-user หรือเบอร์โทรที่ยังไม่ครบ 10 หลัก (06/08/09)
+          if (parsed && parsed.userId && parsed.userId !== 'web-user' && parsed.userId !== 'guest' && parsed.userId !== 'MEMBER-LINE') {
+            window.__CACHED_MEMBER__ = parsed;
+          } else {
+            localStorage.removeItem('kuekoonkan_member_profile');
+            localStorage.removeItem('member_info_cache');
+          }
         }
       } catch(e){}
     })();
@@ -59,7 +66,7 @@
   <!-- Leaflet & LINE LIFF SDKs -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <script type="module" src="index.js?v=30"></script>
+  <script type="module" src="index.js?v=31"></script>
 </head>
 
 <body id="body" class="is-profile-view">
@@ -169,7 +176,9 @@
             if (uid && m.userId) {
               uid.textContent = m.userId.length > 8 ? m.userId.substring(0, 5) + '*****' + m.userId.substring(m.userId.length - 4) : m.userId;
             }
-            if (ph && m.phone) ph.value = m.phone;
+            if (ph && m.phone && /^0[689][0-9]{8}$/.test(String(m.phone).replace(/[^0-9]/g, ''))) {
+              ph.value = m.phone;
+            }
           }
         })();
       </script>
@@ -595,7 +604,7 @@
           <!-- Location Geolocation Pinning Section -->
           <div class="checkout-section" id="newAddressSection">
             <h3>📍 ที่อยู่สำหรับจัดส่ง</h3>
-            <p class="section-tip">กดปุ่ม GPS หรือแตะบนแผนที่เพื่อปักหมุดตำแหน่งจัดส่ง</p>
+            <p class="section-tip">กดปุ่มดึงพิกัด GPS, พิมพ์ค้นหาชื่อสถานที่ หรือแตะบนแผนที่เพื่อปักหมุด</p>
             <button type="button" class="btn-location-gps" id="btnGetLocation">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -604,6 +613,29 @@
               </svg>
               📡 ดึงตำแหน่งปัจจุบันผ่าน GPS
             </button>
+
+            <!-- Map Place Search Box (พิมพ์ค้นหาสถานที่บนแผนที่) -->
+            <div class="map-place-search-wrap" style="position: relative; margin-top: 10px; margin-bottom: 10px;">
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <div style="position: relative; flex: 1; display: flex; align-items: center;">
+                  <span style="position: absolute; left: 11px; font-size: 15px; pointer-events: none;">🔍</span>
+                  <input type="text" id="mapPlaceSearchInput"
+                    placeholder="พิมพ์ชื่อสถานที่, หมู่บ้าน, ซอย, ถนน หรือวางพิกัด..."
+                    autocomplete="off"
+                    style="width: 100%; padding: 11px 34px 11px 36px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #ffffff; outline: none; box-sizing: border-box;" />
+                  <button type="button" id="btnClearMapSearch"
+                    style="display: none; position: absolute; right: 8px; background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; padding: 4px; line-height: 1;"
+                    title="ล้างคำค้นหา">✕</button>
+                </div>
+                <button type="button" id="btnMapPlaceSearch"
+                  style="background: var(--primary-color, #388BC2); color: #ffffff; border: none; border-radius: 10px; padding: 11px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(56, 139, 194, 0.25);">
+                  ค้นหา
+                </button>
+              </div>
+              <div id="mapPlaceSearchResults"
+                style="display: none; margin-top: 6px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); max-height: 220px; overflow-y: auto; z-index: 1200; position: relative;">
+              </div>
+            </div>
 
             <!-- Interactive Map for Pin Dropping -->
             <div id="mapPickerContainer" class="map-picker-container">
@@ -847,7 +879,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=31"></script>
+  <script src="catalog.js?v=36"></script>
 </body>
 
 </html>
