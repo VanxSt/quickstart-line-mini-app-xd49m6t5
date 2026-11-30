@@ -18,7 +18,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="catalog.css?v=16" />
+  <link rel="stylesheet" href="catalog.css?v=17" />
   <style>
     /* เว้นที่ด้านล่างให้สินค้าแถวล่างสุดเลื่อนพ้นแถบตะกร้าลอย (สูงแถบ ~52px + ระยะห่างล่าง 30px + เผื่อ) */
     body {
@@ -530,9 +530,9 @@
               <span style="color: #cbd5e1;">ค่าสินค้า (<span id="checkoutItemCountText">0 ชิ้น</span>):</span>
               <strong id="checkoutSubtotalText" style="color: #ffffff;">0 บาท</strong>
             </div>
-            <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;">
-              <span style="color: #38bdf8;">🚚 ค่าจัดส่ง (<span id="checkoutDistanceLabel">ยังไม่ปักหมุด</span>):</span>
-              <strong id="checkoutShippingFeeText" style="color: #fbbf24; font-size: 13px;">รอคำนวณค่าจัดส่ง กรุณาปักหมุด</strong>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; margin-bottom: 6px;">
+              <span style="color: #38bdf8; white-space: nowrap;">🚚 ค่าจัดส่ง (<span id="checkoutDistanceLabel">ยังไม่ปักหมุด</span>):</span>
+              <strong id="checkoutShippingFeeText" style="color: #fbbf24; font-size: 12.5px; text-align: right;">รอคำนวณค่าจัดส่ง กรุณาปักหมุด</strong>
             </div>
             <div id="checkoutCouponRow" style="display: none; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #4ade80;">
               <span>🎟️ ส่วนลดคูปอง (<span id="checkoutCouponCodeLabel"></span>):</span>
@@ -591,7 +591,7 @@
     </div>
   </div>
 
-  <script src="catalog.js?v=38"></script>
+  <script src="catalog.js?v=40"></script>
 </body>
 
 </html>

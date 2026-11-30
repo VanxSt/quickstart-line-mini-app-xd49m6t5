@@ -329,17 +329,41 @@ function renderUpsellSection(container) {
   if (!container || cart.length === 0 || !PRODUCTS || PRODUCTS.length === 0) return;
 
   const cartIds = new Set(cart.map(c => String(c.id)));
-  let candidates = PRODUCTS.filter(p => !cartIds.has(String(p.id)) && (!p.status || String(p.status).toLowerCase() !== 'inactive'));
+  let candidates = PRODUCTS.filter(p => {
+    if (cartIds.has(String(p.id))) return false;
+    if (p.status && (String(p.status).toLowerCase() === 'inactive' || p.status === 'out_of_stock')) return false;
+    if (isPointRedemptionProduct(p)) return false;
+    if ((Number(p.price) || 0) <= 0) return false;
+    const rawStockNum = p.stock !== undefined && p.stock !== null ? Math.floor(Number(p.stock) || 0) : 1;
+    if (rawStockNum < 1) return false;
+    return true;
+  });
   if (candidates.length === 0) return;
 
-  // จัดลำดับความน่าสนใจ: หมวดวัตถุดิบเบเกอรี่, ขนมขบเคี้ยว, ของใช้ประจำวัน หรือสินค้าแนะนำ
-  const prioritized = candidates.filter(p => {
-    const cat = String(p.category || '').toLowerCase();
-    const name = String(p.name || '').toLowerCase();
-    return cat.includes('วัตถุดิบ') || cat.includes('เบเกอรี่') || cat.includes('bakery') || cat.includes('ขนม') || cat.includes('แป้ง') || cat.includes('เนย') || cat.includes('นม') || cat.includes('ช็อกโกแลต') || cat.includes('เครื่องปรุง') || cat.includes('ของใช้');
+  // จัดลำดับโดยคัดเฉพาะ "สินค้าขายดี" (PINNED_BEST_SELLER_SKUS และสินค้าป้ายขายดี/ยอดนิยม) ขึ้นมาแนะนำก่อนเสมอ
+  const bestSellerCandidates = candidates.filter(p => {
+    const sku = String(p.id || '').trim();
+    const tag = String(p.tag || '').toLowerCase();
+    return PINNED_BEST_SELLER_RANK.has(sku) || tag.includes('ขายดี') || tag.includes('ยอดนิยม');
   });
 
-  const upsellItems = (prioritized.length >= 3 ? prioritized : candidates).slice(0, 4);
+  // เรียงตามอันดับสินค้าขายดี (50 อันดับแรกของร้าน -> ป้ายขายดี -> คะแนนความนิยม) และให้ความสำคัญกับรายการที่มีรูปสินค้าจริง
+  const poolToSort = bestSellerCandidates.length >= 4 ? bestSellerCandidates : candidates;
+  const sortedBestSellers = poolToSort.slice().sort((a, b) => {
+    const skuA = String(a.id || '').trim();
+    const skuB = String(b.id || '').trim();
+    const hasImgA = a.img && String(a.img).startsWith('http') && !String(a.img).includes('placehold.co') ? 1 : 0;
+    const hasImgB = b.img && String(b.img).startsWith('http') && !String(b.img).includes('placehold.co') ? 1 : 0;
+    if (hasImgB !== hasImgA) return hasImgB - hasImgA;
+
+    const rankA = PINNED_BEST_SELLER_RANK.has(skuA) ? PINNED_BEST_SELLER_RANK.get(skuA) : 9999;
+    const rankB = PINNED_BEST_SELLER_RANK.has(skuB) ? PINNED_BEST_SELLER_RANK.get(skuB) : 9999;
+    if (rankA !== rankB) return rankA - rankB;
+
+    return getProductPopularityScore(b) - getProductPopularityScore(a);
+  });
+
+  const upsellItems = sortedBestSellers.slice(0, 6);
   if (upsellItems.length === 0) return;
 
   const upsellWrapper = document.createElement('div');
@@ -347,21 +371,25 @@ function renderUpsellSection(container) {
   upsellWrapper.innerHTML = `
     <div style="font-weight: 700; font-size: 13.5px; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
       <span style="display: flex; align-items: center; gap: 6px;">
-        <span>✨</span> สินค้าแนะนำซื้อเพิ่มสุดคุ้ม (ของใช้/วัตถุดิบยอดนิยม)
+        <span>⭐</span> สินค้าขายดีแนะนำซื้อคู่กัน (วัตถุดิบยอดนิยม)
       </span>
-      <span style="font-size: 11px; color: #64748b; font-weight: 500;">แตะเพื่อเพิ่ม</span>
+      <span style="font-size: 11px; color: #64748b; font-weight: 500;">เลื่อนดู · แตะเพื่อเพิ่ม</span>
     </div>
     <div class="upsell-items-scroll">
-      ${upsellItems.map(item => `
-        <div class="upsell-card">
+      ${upsellItems.map(item => {
+        const unitInfo = getProductUnitInfo(item);
+        return `
+        <div class="upsell-card" style="position: relative;">
+          <span style="position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);">⭐ ขายดี</span>
           <img src="${getOptimizedImageUrl(item.img)}" alt="${item.name}" class="upsell-img" onerror="this.onerror=null; this.src='https://placehold.co/200x200/f3f0ec/a88b62?text=Item';" />
           <div class="upsell-title" title="${item.name}">${item.name}</div>
-          <div class="upsell-price">${(Number(item.price) || 0).toLocaleString()} บาท</div>
+          <div class="upsell-price">${(Number(item.price) || 0).toLocaleString()} บาท <span style="font-size: 10.5px; color: #64748b; font-weight: 500;">/ ${unitInfo.unit}</span></div>
           <button type="button" class="btn-upsell-add" onclick="addUpsellToCart('${item.id}')">
             <span>+</span> เพิ่ม
           </button>
         </div>
-      `).join('')}
+      `;
+      }).join('')}
     </div>
   `;
   container.appendChild(upsellWrapper);
@@ -969,7 +997,7 @@ window.getProductUnitInfo = getProductUnitInfo;
           ${isOutOfStock ? `
             <span class="badge-out-of-stock-label" style="font-size:11px; color:#ef4444; font-weight:700; background:#fee2e2; padding:3px 8px; border-radius:8px;">หมด</span>
           ` : `
-            <button class="btn-action-sm btn-view-detail" data-id="${product.id}" title="ดูรายละเอียด">
+            <button type="button" class="btn-action-sm btn-quick-add" data-id="${product.id}" title="หยิบใส่ตะกร้าทันที (+1 ${unitInfo.unit})">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -979,6 +1007,14 @@ window.getProductUnitInfo = getProductUnitInfo;
         </div>
       </div>
     `;
+
+    const quickAddBtn = card.querySelector('.btn-quick-add');
+    if (quickAddBtn) {
+      quickAddBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addToCart(product, 1);
+      });
+    }
 
     const imgWrapper = card.querySelector('.product-img-wrapper');
     if (imgWrapper) {
@@ -1531,7 +1567,7 @@ function updateCartBadge() {
     qtySpan.textContent = totalQty;
     priceSpan.textContent = totalPrice.toLocaleString();
   } else {
-    floatingCartContainer.style.cssText = 'display: block; position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border-color); box-shadow: 0 -4px 20px rgba(0,0,0,0.06);';
+    floatingCartContainer.style.cssText = 'position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border-color); box-shadow: 0 -4px 20px rgba(0,0,0,0.06);';
     floatingCartContainer.innerHTML = `
       <div style="background-color: var(--primary-color); color: white; border-radius: 16px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(56, 139, 194, 0.3); cursor: pointer; transition: transform 0.2s ease;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -1548,16 +1584,14 @@ function updateCartBadge() {
       </div>
     `;
   }
+  // ซ่อนแถบตะกร้าลอยด้านล่างเมื่อยังไม่มีสินค้าในตะกร้า (0 ชิ้น) เพื่อไม่ให้เกะกะพื้นที่แสดงสินค้า
+  floatingCartContainer.style.display = totalQty > 0 ? 'block' : 'none';
   if (cartBadge) {
     cartBadge.textContent = totalQty;
     cartBadge.style.display = totalQty > 0 ? 'flex' : 'none';
   }
-
-
-
-
-
 }
+window.updateCartBadge = updateCartBadge;
 
 function renderCartItems() {
   const cartBody = document.getElementById('cartModalBody');
@@ -1628,6 +1662,8 @@ window.removeCartItem = function (id) {
 };
 
 function openCartModal() {
+  const snackbar = document.getElementById('cartActionSnackbar');
+  if (snackbar) snackbar.classList.remove('show');
   renderCartItems();
   cartModal.classList.add('show');
   lockBodyScroll();
@@ -2226,12 +2262,12 @@ function calculateCheckoutTotal() {
       cart.forEach(item => {
         const itemTotal = item.price * item.qty;
         checkoutItemsList.innerHTML += `
-          <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px;">
-            <div style="color: #e2e8f0; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 13.5px; margin-bottom: 8px; line-height: 1.35;">
+            <div style="color: #e2e8f0; flex: 1; min-width: 0; word-break: break-word;">
               <span style="font-weight: 500;">${item.name}</span>
-              <span style="color: #94a3b8; font-size: 13px; margin-left: 6px;">x${item.qty}</span>
+              <span style="color: #94a3b8; font-size: 12.5px; margin-left: 5px; white-space: nowrap;">x${item.qty}</span>
             </div>
-            <div style="color: #ffffff; font-weight: 500;">${itemTotal.toLocaleString()} บาท</div>
+            <div style="color: #ffffff; font-weight: 600; white-space: nowrap; flex-shrink: 0;">${itemTotal.toLocaleString()} บาท</div>
           </div>
         `;
       });
@@ -2265,6 +2301,8 @@ function calculateCheckoutTotal() {
 }
 
 function openCheckoutModal() {
+  const snackbar = document.getElementById('cartActionSnackbar');
+  if (snackbar) snackbar.classList.remove('show');
   const checkoutModal = document.getElementById('checkoutModal');
   renderQuickCouponChips();
   syncActivePromoCodes();
@@ -2277,9 +2315,11 @@ function openCheckoutModal() {
   const initGpsLink = document.getElementById('gpsLocationLink');
   if (initGpsLink) initGpsLink.value = '';
 
-  // Prefill default info from member profile (กรองเบอร์ปลอม เช่น 001 ทิ้ง)
-  document.getElementById('checkoutName').value = currentMemberInfo.displayName || '';
-  const initialCheckoutPhone = currentMemberInfo.phone && isValidThaiPhone(currentMemberInfo.phone) ? formatThaiPhoneNumber(currentMemberInfo.phone) : '';
+  // Prefill default info from member profile (กรองเบอร์ปลอม เช่น 001 ทิ้ง และดึงจากหน้าโปรไฟล์หรือแคชสำรองหากยังว่าง)
+  const fallbackName = currentMemberInfo.displayName || document.getElementById('displayName')?.textContent?.trim() || '';
+  const fallbackPhoneRaw = currentMemberInfo.phone || document.getElementById('phone')?.value?.trim() || localStorage.getItem('user_phone_default') || '';
+  document.getElementById('checkoutName').value = (fallbackName && fallbackName !== 'กำลังโหลด...') ? fallbackName : '';
+  const initialCheckoutPhone = fallbackPhoneRaw && isValidThaiPhone(fallbackPhoneRaw) ? formatThaiPhoneNumber(fallbackPhoneRaw) : '';
   document.getElementById('checkoutPhone').value = initialCheckoutPhone;
 
   // รีเซ็ตตัวเลือกช่องทางการรับสินค้า

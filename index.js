@@ -290,6 +290,11 @@ function ensureValidPhoneBeforeNavigate() {
     userProfileData.phone = clean;
     localStorage.setItem('user_phone_' + (userProfileData.userId || 'default'), clean);
     localStorage.setItem('user_phone_default', clean);
+    // ซิงค์เข้า currentMemberInfo ของหน้าแค็ตตาล็อกทันที เพื่อให้หน้าชำระเงินดึงเบอร์โทรและชื่อไปเติมอัตโนมัติได้ทันทีแม้เปิดบนเบราว์เซอร์ทั่วไป
+    if (typeof currentMemberInfo !== 'undefined' && currentMemberInfo) {
+      currentMemberInfo.displayName = userProfileData.displayName || currentMemberInfo.displayName || '';
+      currentMemberInfo.phone = clean;
+    }
     // บันทึกลงแคชโปรไฟล์เฉพาะกรณีที่มีข้อมูลโปรไฟล์ LINE จริงแล้วเท่านั้น (ไม่เซฟ web-user ทับแคช)
     if (!isFakeCachedMember(userProfileData)) {
       localStorage.setItem('kuekoonkan_member_profile', JSON.stringify(userProfileData));
@@ -820,7 +825,12 @@ window.showCatalogView = function (mode) {
     catalogView.style.display = 'block';
     document.body.classList.remove('is-profile-view');
     document.body.classList.add('is-catalog-view');
-    if (floatingCart) floatingCart.style.display = 'block';
+    if (typeof window.updateCartBadge === 'function') {
+      window.updateCartBadge();
+    } else if (floatingCart) {
+      const qtyVal = parseInt(document.getElementById('floatCartQty')?.textContent || '0', 10) || 0;
+      floatingCart.style.display = qtyVal > 0 ? 'block' : 'none';
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     // โหลดสินค้าทันทีถ้ายังไม่ได้โหลด
