@@ -1690,45 +1690,72 @@ export default {
                   } catch (e) { }
                 }
 
-                if (data.shippingOption !== 'รับหน้าร้าน' && data.gpsLocation) {
-                  const exists = savedAddresses.some(
-                    (a) => a.gpsLocation === data.gpsLocation && a.addressDetails === data.addressDetails
-                  );
+                const normalizeGpsKey = (raw) => {
+                  const m = String(raw || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                  if (!m) return String(raw || '').trim().toLowerCase();
+                  return `${parseFloat(m[1]).toFixed(4)},${parseFloat(m[2]).toFixed(4)}`;
+                };
+                const normalizeAddrKey = (raw) => String(raw || '').trim().toLowerCase().replace(/[\s,\.\-\/]/g, '');
+
+                const newGpsKey = normalizeGpsKey(data.gpsLocation);
+                const newAddrKey = normalizeAddrKey(data.addressDetails);
+
+                if (data.shippingOption !== 'รับหน้าร้าน' && (data.gpsLocation || data.addressDetails)) {
+                  const exists = savedAddresses.some((a) => {
+                    const aGpsKey = normalizeGpsKey(a.gpsLocation);
+                    const aAddrKey = normalizeAddrKey(a.addressDetails);
+                    if (newGpsKey && aGpsKey && newGpsKey === aGpsKey && (!newAddrKey || !aAddrKey || newAddrKey === aAddrKey)) return true;
+                    if (newAddrKey && aAddrKey && newAddrKey === aAddrKey && (!newGpsKey || !aGpsKey || newGpsKey === aGpsKey)) return true;
+                    return false;
+                  });
                   if (!exists) {
                     savedAddresses.unshift({
                       label: data.addressLabel || 'ที่อยู่ของฉัน',
-                      gpsLocation: data.gpsLocation,
-                      addressDetails: data.addressDetails,
+                      gpsLocation: data.gpsLocation || '',
+                      addressDetails: data.addressDetails || '',
                     });
                     if (savedAddresses.length > 5) savedAddresses.pop();
                   }
                 }
 
-                const memberQuery = `
-                INSERT INTO members (user_id, display_name, phone, gps_location, address_details, address_label, saved_addresses_json, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                ON CONFLICT(user_id) DO UPDATE SET
-                  display_name = COALESCE(NULLIF(excluded.display_name, ''), members.display_name),
-                  phone = COALESCE(NULLIF(excluded.phone, ''), members.phone),
-                  gps_location = excluded.gps_location,
-                  address_details = excluded.address_details,
-                  address_label = excluded.address_label,
-                  saved_addresses_json = excluded.saved_addresses_json,
-                  updated_at = CURRENT_TIMESTAMP
-              `;
+                // ตรวจสอบว่าข้อมูลสมาชิกหรือที่อยู่มีการเปลี่ยนแปลงจริงหรือไม่ ถ้าเหมือนเดิมไม่ต้องเขียนซ้ำลง D1
+                const curGpsKey = member ? normalizeGpsKey(member.gps_location) : '';
+                const curAddrKey = member ? normalizeAddrKey(member.address_details) : '';
+                const curSavedStr = member ? (member.saved_addresses_json || '[]') : '';
+                const nextSavedStr = JSON.stringify(savedAddresses);
+                const isSameAddress = member &&
+                  curGpsKey === newGpsKey &&
+                  curAddrKey === newAddrKey &&
+                  curSavedStr === nextSavedStr &&
+                  (!cleanPhone || member.phone === cleanPhone);
 
-                await db
-                  .prepare(memberQuery)
-                  .bind(
-                    data.userId,
-                    data.displayName || '',
-                    cleanPhone,
-                    data.gpsLocation || '',
-                    data.addressDetails || '',
-                    data.addressLabel || '',
-                    JSON.stringify(savedAddresses)
-                  )
-                  .run();
+                if (!isSameAddress) {
+                  const memberQuery = `
+                  INSERT INTO members (user_id, display_name, phone, gps_location, address_details, address_label, saved_addresses_json, updated_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                  ON CONFLICT(user_id) DO UPDATE SET
+                    display_name = COALESCE(NULLIF(excluded.display_name, ''), members.display_name),
+                    phone = COALESCE(NULLIF(excluded.phone, ''), members.phone),
+                    gps_location = COALESCE(NULLIF(excluded.gps_location, ''), members.gps_location),
+                    address_details = COALESCE(NULLIF(excluded.address_details, ''), members.address_details),
+                    address_label = COALESCE(NULLIF(excluded.address_label, ''), members.address_label),
+                    saved_addresses_json = excluded.saved_addresses_json,
+                    updated_at = CURRENT_TIMESTAMP
+                `;
+
+                  await db
+                    .prepare(memberQuery)
+                    .bind(
+                      data.userId,
+                      data.displayName || '',
+                      cleanPhone,
+                      data.gpsLocation || '',
+                      data.addressDetails || '',
+                      data.addressLabel || '',
+                      nextSavedStr
+                    )
+                    .run();
+                }
               } catch (e) {
                 console.error('Member address update error:', e);
               }
@@ -2371,8 +2398,148 @@ export default {
             return jsonResponse({ status: 'success', message: 'ลบโค้ดส่วนลดแล้ว', code: rawCode });
           }
 
+          // 4.10 Action: sendRestockReminder OR POST /api/members/restock-reminder (ส่ง LINE Flex Message แจ้งเตือนลูกค้าเมื่อสินค้าที่ซื้อประจำใกล้หมด)
+          if (postAction === 'sendRestockReminder' || url.pathname === '/api/members/restock-reminder') {
+            const userId = String(postData.userId || '').trim();
+            const customerName = String(postData.customerName || 'คุณลูกค้า').trim();
+            const items = Array.isArray(postData.items) ? postData.items : [];
+            const customNote = String(postData.customNote || '').trim();
+
+            if (!userId || userId.startsWith('PHONE_') || userId === 'unknown' || userId === 'web-test-user') {
+              return jsonResponse({
+                status: 'error',
+                message: 'ลูกค้ารายนี้ยังไม่มีรหัส LINE User ID ที่เชื่อมต่อกับ LINE OA (อาจสั่งซื้อผ่านเว็บโดยไม่ได้ล็อกอิน LINE)'
+              }, 400);
+            }
+            if (items.length === 0) {
+              return jsonResponse({ status: 'error', message: 'กรุณาระบุรายการสินค้าที่ต้องการแจ้งเตือน' }, 400);
+            }
+
+            const itemRows = items.slice(0, 6).map((it) => ({
+              type: 'box',
+              layout: 'horizontal',
+              margin: 'sm',
+              spacing: 'sm',
+              contents: [
+                {
+                  type: 'text',
+                  text: `• ${String(it.name || 'สินค้า')}`,
+                  size: 'xs',
+                  weight: 'bold',
+                  color: '#1e293b',
+                  wrap: true,
+                  flex: 4
+                },
+                {
+                  type: 'text',
+                  text: String(it.statusText || 'ใกล้หมดแล้ว'),
+                  size: 'xxs',
+                  weight: 'bold',
+                  color: '#dc2626',
+                  align: 'end',
+                  flex: 2
+                }
+              ]
+            }));
+
+            const flexMsg = {
+              type: 'flex',
+              altText: `🏪 ร้านเกื้อกูลกัน: แจ้งเตือนสินค้าที่คุณ${customerName}ซื้อประจำใกล้หมดหรือยังครับ?`,
+              contents: {
+                type: 'bubble',
+                header: {
+                  type: 'box',
+                  layout: 'vertical',
+                  backgroundColor: '#0284c7',
+                  paddingAll: '16px',
+                  contents: [
+                    {
+                      type: 'text',
+                      text: '🏪 ร้านเกื้อกูลกัน • บริการดูแลลูกค้า',
+                      size: 'xs',
+                      color: '#e0f2fe',
+                      weight: 'bold'
+                    },
+                    {
+                      type: 'text',
+                      text: '📦 สินค้าที่ใช้ประจำใกล้หมดหรือยังครับ?',
+                      size: 'md',
+                      color: '#ffffff',
+                      weight: 'bold',
+                      margin: 'xs',
+                      wrap: true
+                    }
+                  ]
+                },
+                body: {
+                  type: 'box',
+                  layout: 'vertical',
+                  paddingAll: '16px',
+                  spacing: 'md',
+                  contents: [
+                    {
+                      type: 'text',
+                      text: `สวัสดีครับคุณ ${customerName} 🙏 ทางร้านตรวจพบว่าวัตถุดิบ/สินค้าที่คุณลูกค้าสั่งซื้อไปรอบก่อน น่าจะใกล้ครบกำหนดใช้งานหมดแล้วครับ:`,
+                      size: 'xs',
+                      color: '#334155',
+                      wrap: true
+                    },
+                    {
+                      type: 'box',
+                      layout: 'vertical',
+                      backgroundColor: '#f8fafc',
+                      cornerRadius: 'md',
+                      paddingAll: '12px',
+                      contents: itemRows
+                    },
+                    ...(customNote ? [{
+                      type: 'text',
+                      text: `💬 ${customNote}`,
+                      size: 'xs',
+                      color: '#0369a1',
+                      weight: 'bold',
+                      wrap: true
+                    }] : []),
+                    {
+                      type: 'text',
+                      text: '🚚 รอบจัดส่งของร้าน: 09:00 น. / 13:00 น. / 16:30 น.\nกดปุ่มด้านล่างเพื่อเข้าหน้าร้านและกด + สั่งซื้อซ้ำจากแถบ "สินค้าที่คุณซื้อประจำ" ได้ในคลิกเดียวเลยครับ ✨',
+                      size: 'xxs',
+                      color: '#64748b',
+                      wrap: true
+                    }
+                  ]
+                },
+                footer: {
+                  type: 'box',
+                  layout: 'vertical',
+                  paddingAll: '12px',
+                  contents: [
+                    {
+                      type: 'button',
+                      style: 'primary',
+                      color: '#16a34a',
+                      height: 'sm',
+                      action: {
+                        type: 'uri',
+                        label: '🛒 เปิดร้านเกื้อกูลกัน & สั่งซื้อซ้ำ',
+                        uri: 'https://liff.line.me/2010951634-lg8G4wUA'
+                      }
+                    }
+                  ]
+                }
+              }
+            };
+
+            const pushRes = await sendLinePush(env, userId, [flexMsg]);
+            return jsonResponse({
+              status: 'success',
+              message: `ส่งข้อความ LINE แจ้งเตือนคุณ "${customerName}" เรียบร้อยแล้ว`,
+              pushResult: pushRes
+            });
+          }
+
           // 5. Action: register (หรือ Default Member Upsert) OR POST /api/members
-          if (postAction === 'register' || url.pathname === '/api/members' || postData.userId) {
+          if (postAction === 'register' || postAction === 'updateMemberProfile' || url.pathname === '/api/members' || postData.userId) {
             const userId = postData.userId;
             if (!userId) {
               return jsonResponse({ status: 'error', message: 'Missing userId' }, 400);
@@ -2388,16 +2555,26 @@ export default {
               }, 400);
             }
             const validPhoneToSave = isValidThaiPhone(cleanPhone) ? cleanPhone : '';
+            const addressLabelToSave = postData.addressLabel !== undefined ? String(postData.addressLabel).trim() : (postData.shopName !== undefined ? String(postData.shopName).trim() : null);
+            const addressDetailsToSave = postData.addressDetails !== undefined ? String(postData.addressDetails).trim() : null;
+            const gpsLocationToSave = postData.gpsLocation !== undefined ? String(postData.gpsLocation).trim() : null;
+            const savedAddressesToSave = postData.savedAddresses !== undefined
+              ? (typeof postData.savedAddresses === 'string' ? postData.savedAddresses : JSON.stringify(postData.savedAddresses))
+              : null;
 
             const query = `
-            INSERT INTO members (user_id, display_name, status_message, email, picture_url, phone, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            INSERT INTO members (user_id, display_name, status_message, email, picture_url, phone, address_label, address_details, gps_location, saved_addresses_json, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, ''), COALESCE(?, ''), COALESCE(?, ''), COALESCE(?, '[]'), CURRENT_TIMESTAMP)
             ON CONFLICT(user_id) DO UPDATE SET
-              display_name = excluded.display_name,
-              status_message = excluded.status_message,
-              email = excluded.email,
-              picture_url = excluded.picture_url,
+              display_name = COALESCE(NULLIF(excluded.display_name, ''), members.display_name),
+              status_message = COALESCE(NULLIF(excluded.status_message, ''), members.status_message),
+              email = COALESCE(NULLIF(excluded.email, ''), members.email),
+              picture_url = COALESCE(NULLIF(excluded.picture_url, ''), members.picture_url),
               phone = COALESCE(NULLIF(excluded.phone, ''), members.phone),
+              address_label = CASE WHEN ? IS NOT NULL THEN ? ELSE members.address_label END,
+              address_details = COALESCE(NULLIF(?, ''), members.address_details),
+              gps_location = COALESCE(NULLIF(?, ''), members.gps_location),
+              saved_addresses_json = COALESCE(NULLIF(?, ''), members.saved_addresses_json),
               updated_at = CURRENT_TIMESTAMP
           `;
 
@@ -2409,11 +2586,20 @@ export default {
                 postData.statusMessage || '',
                 postData.email || '',
                 postData.pictureUrl || '',
-                validPhoneToSave
+                validPhoneToSave,
+                addressLabelToSave,
+                addressDetailsToSave,
+                gpsLocationToSave,
+                savedAddressesToSave,
+                addressLabelToSave,
+                addressLabelToSave,
+                addressDetailsToSave,
+                gpsLocationToSave,
+                savedAddressesToSave
               )
               .run();
 
-            return jsonResponse({ status: 'success' });
+            return jsonResponse({ status: 'success', userId, addressLabel: addressLabelToSave });
           }
         }
 

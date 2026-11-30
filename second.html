@@ -18,7 +18,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="catalog.css?v=17" />
+  <link rel="stylesheet" href="catalog.css?v=18" />
   <style>
     /* เว้นที่ด้านล่างให้สินค้าแถวล่างสุดเลื่อนพ้นแถบตะกร้าลอย (สูงแถบ ~52px + ระยะห่างล่าง 30px + เผื่อ) */
     body {
@@ -147,6 +147,20 @@
       <!-- Dynamic Sub Categories will be rendered here -->
     </nav>
   </div>
+
+  <!-- Frequent Purchases / Quick Reorder Bar (สำหรับลูกค้าที่เคยสั่งซื้อแล้ว) -->
+  <section id="frequentPurchasesSection" class="frequent-purchases-section" style="display: none;">
+    <div class="frequent-purchases-header">
+      <div class="frequent-purchases-title">
+        <span>🔄</span>
+        <span>สินค้าที่คุณซื้อประจำ (กด + ซื้อซ้ำทันที)</span>
+      </div>
+      <button type="button" class="btn-frequent-view-orders" onclick="if(typeof openOrdersModal==='function') openOrdersModal();">
+        ดูบิลเก่าทั้งหมด ›
+      </button>
+    </div>
+    <div id="frequentPurchasesScroll" class="frequent-purchases-scroll"></div>
+  </section>
 
   <!-- Products Grid -->
   <main class="products-grid" id="productsGrid">

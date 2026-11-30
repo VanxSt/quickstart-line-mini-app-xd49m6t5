@@ -101,7 +101,7 @@ async function syncActivePromoCodes() {
         updatePromoCodesMap(parsed);
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 
   // 2. ดึงข้อมูลล่าสุดจาก Cloudflare D1 Backend
   try {
@@ -111,7 +111,7 @@ async function syncActivePromoCodes() {
       if (data && data.status === 'success' && Array.isArray(data.promos)) {
         try {
           localStorage.setItem('cached_active_promos', JSON.stringify(data.promos));
-        } catch (e) {}
+        } catch (e) { }
         updatePromoCodesMap(data.promos);
       }
     }
@@ -226,7 +226,7 @@ async function applyPromoCode(inputCode) {
           promo = PROMO_CODES[code];
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   if (!promo) {
@@ -316,7 +316,7 @@ function removePromoCode() {
   calculateCheckoutTotal();
 }
 
-window.applyPromoChip = function(code) {
+window.applyPromoChip = function (code) {
   const inputEl = document.getElementById('couponCodeInput');
   if (inputEl) inputEl.value = code;
   applyPromoCode(code);
@@ -377,8 +377,8 @@ function renderUpsellSection(container) {
     </div>
     <div class="upsell-items-scroll">
       ${upsellItems.map(item => {
-        const unitInfo = getProductUnitInfo(item);
-        return `
+    const unitInfo = getProductUnitInfo(item);
+    return `
         <div class="upsell-card" style="position: relative;">
           <span style="position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);">⭐ ขายดี</span>
           <img src="${getOptimizedImageUrl(item.img)}" alt="${item.name}" class="upsell-img" onerror="this.onerror=null; this.src='https://placehold.co/200x200/f3f0ec/a88b62?text=Item';" />
@@ -389,13 +389,13 @@ function renderUpsellSection(container) {
           </button>
         </div>
       `;
-      }).join('')}
+  }).join('')}
     </div>
   `;
   container.appendChild(upsellWrapper);
 }
 
-window.addUpsellToCart = function(productId) {
+window.addUpsellToCart = function (productId) {
   const product = PRODUCTS.find(p => String(p.id) === String(productId));
   if (!product) return;
   addToCart(product, 1);
@@ -484,10 +484,10 @@ function renderOrderTimeline(status) {
         <div class="timeline-track-base"></div>
         <div class="timeline-track-progress" style="width: calc(${progressPercent}% - 24px);"></div>
         ${steps.map(s => {
-          let stateClass = '';
-          if (s.num < currentStep) stateClass = 'completed';
-          else if (s.num === currentStep) stateClass = 'active';
-          return `
+    let stateClass = '';
+    if (s.num < currentStep) stateClass = 'completed';
+    else if (s.num === currentStep) stateClass = 'active';
+    return `
             <div class="timeline-step ${stateClass}">
               <div class="step-dot">
                 ${s.num < currentStep ? '✓' : s.icon}
@@ -495,7 +495,7 @@ function renderOrderTimeline(status) {
               <span class="step-label" style="font-size: 10.5px;">${s.label}</span>
             </div>
           `;
-        }).join('')}
+  }).join('')}
       </div>
       <div class="timeline-desc-box">
         💡 <strong>สถานะล่าสุด:</strong> ${activeDesc}
@@ -786,7 +786,7 @@ function getProductPopularityScore(product) {
     if (myOrdersRaw && myOrdersRaw.includes(product.name)) {
       score += 500;
     }
-  } catch (e) {}
+  } catch (e) { }
 
   // สินค้าที่มีป้ายแนะนำ / ขายดี / ยอดนิยม
   if (tag.includes('ขายดี') || tag.includes('ยอดนิยม') || tag.includes('แนะนำ')) {
@@ -827,8 +827,249 @@ function getProductPopularityScore(product) {
   return score;
 }
 
+// ========================================================
+// 2.5 FREQUENT PURCHASES / QUICK REORDER BAR ("สินค้าที่คุณซื้อประจำ")
+// ========================================================
+// Helper: ดึงหน่วยสินค้า (เช่น ใบ, แพ็ค, ลัง, หิ้ว, มัด, ขวด, หลอด, ชิ้น) จากชื่อสินค้าโดยอัตโนมัติ
+function getProductUnitInfo(productOrName) {
+  const rawName = typeof productOrName === 'object' ? (productOrName?.name || '') : String(productOrName || '');
+  const str = rawName.trim();
+  if (!str) return { unit: 'ชิ้น', badge: 'ชิ้น' };
+
+  const parenMatch = str.match(/\(\s*(ลัง|แพ็ค|แพค|หิ้ว|มัด|กระสอบ|ถาด|แผง|กล่อง|แถว|โหล|ถุง|ลูก)\s*([0-9xX\*]*)\s*\)/i);
+  const multMatch = str.match(/\b1[xX\*](\d+)\b/);
+  const innerMatch = str.match(/(?<!เบอร์\s*)(?<!รุ่น\s*)(\d+)\s*(ใบ|ชุด|เส้น|ชิ้น|ซอง|คัน|ก้าน|ม้วน|แผ่น|ดวง|หลอด|ก้อน|ขวด|กระป๋อง|กระปุก|กล่อง|ถ้วย|ถุง|เล่ม|คู่|อัน|ด้าม|ลูก|เม็ด|ฟอง)(?!\s*ละ)/);
+
+  if (parenMatch) {
+    const u = parenMatch[1] === 'แพค' ? 'แพ็ค' : parenMatch[1];
+    const q = parenMatch[2] ? ' ' + parenMatch[2] : '';
+    const innerTxt = innerMatch ? ' (' + innerMatch[1] + ' ' + innerMatch[2] + ')' : '';
+    return { unit: u, badge: u + q + innerTxt };
+  }
+
+  const perUnitMatch = str.match(/(ฟอง|ใบ|ชิ้น|อัน|ซอง|ขวด|ก้อน|แผ่น|ม้วน|แพ็ค|แพค|ถุง|กล่อง|ลูก|เส้น|หลอด|กระปุก|กระป๋อง|แกลลอน)ละ/);
+  if (perUnitMatch) {
+    const u = perUnitMatch[1] === 'แพค' ? 'แพ็ค' : perUnitMatch[1];
+    return { unit: u, badge: u };
+  }
+
+  if (innerMatch) {
+    return { unit: innerMatch[2], badge: innerMatch[1] + ' ' + innerMatch[2] };
+  }
+
+  const weightOrVolMatch = str.match(/(\d+(?:[\.,]\d+)?\s*(?:กรัม|ก\.|กก\.|กิโลกรัม|มล\.|มิลลิลิตร|ลิตร|ออนซ์|oz|ml|g|kg|L))/i);
+  const weightBadgeSuffix = weightOrVolMatch ? ` (${weightOrVolMatch[1].trim()})` : '';
+
+  if (/ไข่ไก่|ไข่เป็ด|ไข่เยี่ยวม้า|ไข่เค็ม/.test(str)) return { unit: 'ฟอง', badge: 'ฟอง' };
+  if (/หลอดบีบ|แบบหลอด|^หลอด/.test(str)) return { unit: 'หลอด', badge: 'หลอด' + weightBadgeSuffix };
+  if (/หลอด/.test(str) && !/หอยหลอด|หลอดไฟ/.test(str)) return { unit: 'แพ็ค', badge: 'แพ็ค (หลอด)' };
+  if (/แกลลอน|แกลอน/.test(str)) return { unit: 'แกลลอน', badge: 'แกลลอน' + weightBadgeSuffix };
+  if (/กระปุก/.test(str)) return { unit: 'กระปุก', badge: 'กระปุก' + weightBadgeSuffix };
+  if (/กระป๋อง|หมีแคน/.test(str)) return { unit: 'กระป๋อง', badge: 'กระป๋อง' + weightBadgeSuffix };
+  if (/ขวด|กลม|แบน/.test(str)) return { unit: 'ขวด', badge: 'ขวด' + weightBadgeSuffix };
+  if (/กล่อง|ยูเอชที|UHT/i.test(str)) return { unit: 'กล่อง', badge: 'กล่อง' + weightBadgeSuffix };
+  if (/ถ้วย/.test(str)) return { unit: 'ถ้วย', badge: 'ถ้วย' + weightBadgeSuffix };
+  if (/ถาด/.test(str)) return { unit: 'ถาด', badge: 'ถาด' + weightBadgeSuffix };
+  if (/กระสอบ/.test(str)) return { unit: 'กระสอบ', badge: 'กระสอบ' + weightBadgeSuffix };
+  if (/ลัง/.test(str)) return { unit: 'ลัง', badge: 'ลัง' };
+  if (/แพ็ค|แพค/.test(str)) return { unit: 'แพ็ค', badge: 'แพ็ค' };
+  if (/หิ้ว/.test(str) && !/ถุงหิ้ว/.test(str)) return { unit: 'หิ้ว', badge: 'หิ้ว' };
+  if (/มัด/.test(str)) return { unit: 'มัด', badge: 'มัด' };
+  if (/แผง/.test(str)) return { unit: 'แผง', badge: 'แผง' };
+  if (/ซอง/.test(str)) return { unit: 'ซอง', badge: 'ซอง' + weightBadgeSuffix };
+  if (/ม้วน/.test(str)) return { unit: 'ม้วน', badge: 'ม้วน' };
+  if (/แผ่น/.test(str)) return { unit: 'แผ่น', badge: 'แผ่น' };
+  if (/ก้อน/.test(str)) return { unit: 'ก้อน', badge: 'ก้อน' + weightBadgeSuffix };
+  if (/เล่ม|สมุด/.test(str)) return { unit: 'เล่ม', badge: 'เล่ม' };
+  if (/ด้าม/.test(str)) return { unit: 'ด้าม', badge: 'ด้าม' };
+  if (/ถุง/.test(str)) return { unit: 'ถุง', badge: 'ถุง' + weightBadgeSuffix };
+  if (/ใบ/.test(str) && !/ชาใบ|ใบชา|ใบเตย|ใบหยก|เรือใบ|ใบไม้/.test(str)) return { unit: 'ใบ', badge: 'ใบ' };
+
+  if (weightOrVolMatch) {
+    if (/มล\.|มิลลิลิตร|ลิตร|ml|L/i.test(weightOrVolMatch[1])) {
+      return { unit: 'ขวด', badge: 'ขวด' + weightBadgeSuffix };
+    }
+    return { unit: 'ถุง', badge: 'ถุง' + weightBadgeSuffix };
+  }
+
+  if (multMatch) {
+    return { unit: 'แพ็ค', badge: `แพ็ค (1×${multMatch[1]})` };
+  }
+
+  return { unit: 'ชิ้น', badge: 'ชิ้น' };
+}
+window.getProductUnitInfo = getProductUnitInfo;
+
+let _hasSyncedMyOrdersBackground = false;
+
+async function syncCustomerOrdersInBackground() {
+  if (_hasSyncedMyOrdersBackground) return;
+  _hasSyncedMyOrdersBackground = true;
+
+  let userId = '';
+  try {
+    if (typeof liff !== 'undefined' && liff.isLoggedIn()) {
+      const profile = await liff.getProfile();
+      if (profile && profile.userId) userId = profile.userId;
+    }
+  } catch (e) { }
+
+  if (!userId) {
+    try {
+      const cachedMem = JSON.parse(localStorage.getItem('member_info_cache') || '{}');
+      if (cachedMem && cachedMem.userId) userId = cachedMem.userId;
+    } catch (e) { }
+  }
+  if (!userId) {
+    userId = localStorage.getItem('line_user_id') || '';
+  }
+  if (!userId || userId === 'web-test-user' || userId === 'guest') return;
+
+  try {
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getMyOrders&userId=${encodeURIComponent(userId)}&_t=${Date.now()}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.status === 'success' && Array.isArray(data.orders)) {
+        if (data.orders.length > 0 || !localStorage.getItem('myOrdersCache')) {
+          localStorage.setItem('myOrdersCache', JSON.stringify(data.orders));
+        }
+        renderFrequentPurchasesBar();
+      }
+    }
+  } catch (e) { }
+}
+
+function renderFrequentPurchasesBar() {
+  let sectionEl = document.getElementById('frequentPurchasesSection');
+  let scrollEl = document.getElementById('frequentPurchasesScroll');
+
+  // ถ้ายังไม่มี DOM element (เช่น กรณีแคช HTML เก่า) ให้สร้างแทรกเหนือ productsGrid อัตโนมัติ
+  if (!sectionEl && productsGrid && productsGrid.parentNode) {
+    sectionEl = document.createElement('section');
+    sectionEl.id = 'frequentPurchasesSection';
+    sectionEl.className = 'frequent-purchases-section';
+    sectionEl.style.display = 'none';
+    sectionEl.innerHTML = `
+      <div class="frequent-purchases-header">
+        <div class="frequent-purchases-title">
+          <span>🔄</span>
+          <span>สินค้าที่คุณซื้อประจำ (กด + ซื้อซ้ำทันที)</span>
+        </div>
+        <button type="button" class="btn-frequent-view-orders" onclick="if(typeof openOrdersModal==='function') openOrdersModal();">
+          ดูบิลเก่าทั้งหมด ›
+        </button>
+      </div>
+      <div id="frequentPurchasesScroll" class="frequent-purchases-scroll"></div>
+    `;
+    productsGrid.parentNode.insertBefore(sectionEl, productsGrid);
+    scrollEl = document.getElementById('frequentPurchasesScroll');
+  }
+  if (!sectionEl || !scrollEl) return;
+
+  // ซ่อนแถบนี้เมื่อลูกค้ากำลังพิมพ์ค้นหาสินค้าหรือเลือกหมวดหมู่เฉพาะ เพื่อไม่ให้เกะกะผลการค้นหา
+  if ((searchQuery && searchQuery.trim() !== '') || currentParentCategory !== 'all' || !PRODUCTS || PRODUCTS.length === 0) {
+    sectionEl.style.display = 'none';
+    return;
+  }
+
+  let orders = [];
+  try {
+    const raw = localStorage.getItem('myOrdersCache');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) orders = parsed;
+    }
+  } catch (e) { }
+
+  if (orders.length === 0) {
+    sectionEl.style.display = 'none';
+    return;
+  }
+
+  // นับความถี่และปริมาณของสินค้าที่ลูกค้าเคยสั่งซื้อ (ไม่รวมออเดอร์ที่ยกเลิก และไม่รวมสินค้าแลกแต้ม/ราคา 0 บาท)
+  const freqMap = new Map();
+  orders.forEach((ord) => {
+    if (!ord || ord.status === 'ยกเลิก') return;
+    const ts = ord.timestamp ? new Date(ord.timestamp).getTime() : 0;
+    const items = Array.isArray(ord.items) ? ord.items : [];
+    items.forEach((it) => {
+      const rawId = String(it.id || '').trim();
+      const rawName = String(it.name || '').trim();
+      if (!rawId && !rawName) return;
+
+      const matchedProd = PRODUCTS.find(p =>
+        (rawId && String(p.id).trim() === rawId) ||
+        (rawName && String(p.name).trim() === rawName)
+      );
+      if (!matchedProd) return;
+      if (matchedProd.status && (String(matchedProd.status).toLowerCase() === 'inactive' || matchedProd.status === 'out_of_stock')) return;
+      if (isPointRedemptionProduct(matchedProd)) return;
+      if ((Number(matchedProd.price) || 0) <= 0) return;
+      const stockNum = matchedProd.stock !== undefined && matchedProd.stock !== null ? Math.floor(Number(matchedProd.stock) || 0) : 1;
+      if (stockNum < 1) return;
+
+      const key = String(matchedProd.id);
+      if (!freqMap.has(key)) {
+        freqMap.set(key, {
+          product: matchedProd,
+          orderCount: 0,
+          totalQty: 0,
+          lastTs: 0
+        });
+      }
+      const entry = freqMap.get(key);
+      entry.orderCount += 1;
+      entry.totalQty += Math.max(1, Number(it.qty || 1));
+      if (ts > entry.lastTs) entry.lastTs = ts;
+    });
+  });
+
+  if (freqMap.size === 0) {
+    sectionEl.style.display = 'none';
+    return;
+  }
+
+  const sortedFreq = Array.from(freqMap.values()).sort((a, b) => {
+    if (b.orderCount !== a.orderCount) return b.orderCount - a.orderCount;
+    if (b.totalQty !== a.totalQty) return b.totalQty - a.totalQty;
+    return b.lastTs - a.lastTs;
+  }).slice(0, 10);
+
+  sectionEl.style.cssText = 'display: block; margin: 0 16px 16px 16px; padding: 12px 14px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 1.5px solid #bae6fd; border-radius: 16px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);';
+
+  scrollEl.innerHTML = sortedFreq.map(({ product, orderCount, totalQty }) => {
+    const unitInfo = getProductUnitInfo(product);
+    const imgUrl = getOptimizedImageUrl(product.img);
+    const badgeTxt = orderCount > 1 ? `สั่งแล้ว ${orderCount} ครั้ง` : `เคยสั่ง ${totalQty} ${unitInfo.unit}`;
+    return `
+      <div class="frequent-item-card" onclick="openProductDetail('${product.id}')" style="flex: 0 0 136px; width: 136px; background: #ffffff; border: 1px solid #bae6fd; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); cursor: pointer;">
+        <span class="frequent-item-badge" style="position: absolute; top: 6px; left: 6px; background: rgba(2, 132, 199, 0.94); color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; z-index: 2;">🔄 ${badgeTxt}</span>
+        <img src="${imgUrl}" alt="${product.name}" class="frequent-item-img" loading="lazy" style="width: 100%; height: 76px; object-fit: contain; background: #ffffff; border-radius: 8px; margin-bottom: 6px;" onerror="this.onerror=null; this.src='https://placehold.co/200x200/f3f0ec/a88b62?text=Item';" />
+        <div class="frequent-item-name" title="${product.name}" style="font-size: 11.5px; font-weight: 700; color: #0f172a; line-height: 1.3; height: 30px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 4px;">${product.name}</div>
+        <div class="frequent-item-footer" style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+          <div>
+            <span class="frequent-item-price" style="font-size: 12.5px; font-weight: 800; color: #0284c7; line-height: 1.2;">${Number(product.price).toLocaleString()} บาท</span>
+            <span class="frequent-item-unit" style="font-size: 10px; font-weight: 600; color: #64748b; display: block;">/ ${unitInfo.unit}</span>
+          </div>
+          <button type="button" class="btn-frequent-quick-add" onclick="event.stopPropagation(); quickAddFrequentProduct('${product.id}')" title="กด + เพิ่มลงตะกร้าทันที" style="width: 28px; height: 28px; border-radius: 8px; border: none; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            +
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+window.renderFrequentPurchasesBar = renderFrequentPurchasesBar;
+
+window.quickAddFrequentProduct = function (productId) {
+  const product = PRODUCTS.find(p => String(p.id) === String(productId));
+  if (!product) return;
+  addToCart(product, 1);
+};
+
 // Render Products
 function renderProducts() {
+  renderFrequentPurchasesBar();
   productsGrid.innerHTML = '';
 
   const filtered = PRODUCTS.filter(product => {
@@ -884,82 +1125,6 @@ function renderProducts() {
     `;
     return;
   }
-
-// Helper: ดึงหน่วยสินค้า (เช่น ใบ, แพ็ค, ลัง, หิ้ว, มัด, ขวด, หลอด, ชิ้น) จากชื่อสินค้าโดยอัตโนมัติ
-function getProductUnitInfo(productOrName) {
-  const rawName = typeof productOrName === 'object' ? (productOrName?.name || '') : String(productOrName || '');
-  const str = rawName.trim();
-  if (!str) return { unit: 'ชิ้น', badge: 'ชิ้น' };
-
-  // 1. ตรวจหาวงเล็บหน่วยแพ็คเกจท้ายชื่อ เช่น (ลัง10), (แพ็ค12), (แพค10), (หิ้ว10), (มัด10), (กระสอบ10), (ถาด48), (แผง10)
-  const parenMatch = str.match(/\(\s*(ลัง|แพ็ค|แพค|หิ้ว|มัด|กระสอบ|ถาด|แผง|กล่อง|แถว|โหล|ถุง|ลูก)\s*([0-9xX\*]*)\s*\)/i);
-  // ตรวจหาตัวคูณท้ายชื่อ เช่น 1X12, 1x24 (ถ้าไม่มีวงเล็บ แต่ระบุยกแพ็ค/ยกลัง)
-  const multMatch = str.match(/\b1[xX\*](\d+)\b/);
-  const innerMatch = str.match(/(?<!เบอร์\s*)(?<!รุ่น\s*)(\d+)\s*(ใบ|ชุด|เส้น|ชิ้น|ซอง|คัน|ก้าน|ม้วน|แผ่น|ดวง|หลอด|ก้อน|ขวด|กระป๋อง|กระปุก|กล่อง|ถ้วย|ถุง|เล่ม|คู่|อัน|ด้าม|ลูก|เม็ด|ฟอง)(?!\s*ละ)/);
-
-  if (parenMatch) {
-    const u = parenMatch[1] === 'แพค' ? 'แพ็ค' : parenMatch[1];
-    const q = parenMatch[2] ? ' ' + parenMatch[2] : '';
-    const innerTxt = innerMatch ? ' (' + innerMatch[1] + ' ' + innerMatch[2] + ')' : '';
-    return { unit: u, badge: u + q + innerTxt };
-  }
-
-  // 2. ตรวจหาคำว่า ฟองละ / ใบละ / ชิ้นละ / อันละ / หลอดละ
-  const perUnitMatch = str.match(/(ฟอง|ใบ|ชิ้น|อัน|ซอง|ขวด|ก้อน|แผ่น|ม้วน|แพ็ค|แพค|ถุง|กล่อง|ลูก|เส้น|หลอด|กระปุก|กระป๋อง|แกลลอน)ละ/);
-  if (perUnitMatch) {
-    const u = perUnitMatch[1] === 'แพค' ? 'แพ็ค' : perUnitMatch[1];
-    return { unit: u, badge: u };
-  }
-
-  // 3. ตรวจหาจำนวนบรรจุในชื่อ เช่น 100 ใบ, 50 ชุด, 250 เส้น, 40 ชิ้น
-  if (innerMatch) {
-    return { unit: innerMatch[2], badge: innerMatch[1] + ' ' + innerMatch[2] };
-  }
-
-  // 4. ตรวจหาคำบอกหน่วยหรือประเภทบรรจุภัณฑ์ในชื่อสินค้า (รวมถึงกรณีหน่วยอยู่หน้าขนาด เช่น "หลอดบีบ 180 กรัม")
-  const weightOrVolMatch = str.match(/(\d+(?:[\.,]\d+)?\s*(?:กรัม|ก\.|กก\.|กิโลกรัม|มล\.|มิลลิลิตร|ลิตร|ออนซ์|oz|ml|g|kg|L))/i);
-  const weightBadgeSuffix = weightOrVolMatch ? ` (${weightOrVolMatch[1].trim()})` : '';
-
-  if (/ไข่ไก่|ไข่เป็ด|ไข่เยี่ยวม้า|ไข่เค็ม/.test(str)) return { unit: 'ฟอง', badge: 'ฟอง' };
-  if (/หลอดบีบ|แบบหลอด|^หลอด/.test(str)) return { unit: 'หลอด', badge: 'หลอด' + weightBadgeSuffix };
-  if (/หลอด/.test(str) && !/หอยหลอด|หลอดไฟ/.test(str)) return { unit: 'แพ็ค', badge: 'แพ็ค (หลอด)' };
-  if (/แกลลอน|แกลอน/.test(str)) return { unit: 'แกลลอน', badge: 'แกลลอน' + weightBadgeSuffix };
-  if (/กระปุก/.test(str)) return { unit: 'กระปุก', badge: 'กระปุก' + weightBadgeSuffix };
-  if (/กระป๋อง|หมีแคน/.test(str)) return { unit: 'กระป๋อง', badge: 'กระป๋อง' + weightBadgeSuffix };
-  if (/ขวด|กลม|แบน/.test(str)) return { unit: 'ขวด', badge: 'ขวด' + weightBadgeSuffix };
-  if (/กล่อง|ยูเอชที|UHT/i.test(str)) return { unit: 'กล่อง', badge: 'กล่อง' + weightBadgeSuffix };
-  if (/ถ้วย/.test(str)) return { unit: 'ถ้วย', badge: 'ถ้วย' + weightBadgeSuffix };
-  if (/ถาด/.test(str)) return { unit: 'ถาด', badge: 'ถาด' + weightBadgeSuffix };
-  if (/กระสอบ/.test(str)) return { unit: 'กระสอบ', badge: 'กระสอบ' + weightBadgeSuffix };
-  if (/ลัง/.test(str)) return { unit: 'ลัง', badge: 'ลัง' };
-  if (/แพ็ค|แพค/.test(str)) return { unit: 'แพ็ค', badge: 'แพ็ค' };
-  if (/หิ้ว/.test(str) && !/ถุงหิ้ว/.test(str)) return { unit: 'หิ้ว', badge: 'หิ้ว' };
-  if (/มัด/.test(str)) return { unit: 'มัด', badge: 'มัด' };
-  if (/แผง/.test(str)) return { unit: 'แผง', badge: 'แผง' };
-  if (/ซอง/.test(str)) return { unit: 'ซอง', badge: 'ซอง' + weightBadgeSuffix };
-  if (/ม้วน/.test(str)) return { unit: 'ม้วน', badge: 'ม้วน' };
-  if (/แผ่น/.test(str)) return { unit: 'แผ่น', badge: 'แผ่น' };
-  if (/ก้อน/.test(str)) return { unit: 'ก้อน', badge: 'ก้อน' + weightBadgeSuffix };
-  if (/เล่ม|สมุด/.test(str)) return { unit: 'เล่ม', badge: 'เล่ม' };
-  if (/ด้าม/.test(str)) return { unit: 'ด้าม', badge: 'ด้าม' };
-  if (/ถุง/.test(str)) return { unit: 'ถุง', badge: 'ถุง' + weightBadgeSuffix };
-  if (/ใบ/.test(str) && !/ชาใบ|ใบชา|ใบเตย|ใบหยก|เรือใบ|ใบไม้/.test(str)) return { unit: 'ใบ', badge: 'ใบ' };
-
-  // 5. ถ้ามีระบุน้ำหนัก/ปริมาตรในชื่อ (เช่น 500 กรัม, 1 กก., 1000 มล.) ให้ใช้หน่วยตามบรรจุภัณฑ์มาตรฐาน
-  if (weightOrVolMatch) {
-    if (/มล\.|มิลลิลิตร|ลิตร|ml|L/i.test(weightOrVolMatch[1])) {
-      return { unit: 'ขวด', badge: 'ขวด' + weightBadgeSuffix };
-    }
-    return { unit: 'ถุง', badge: 'ถุง' + weightBadgeSuffix };
-  }
-
-  if (multMatch) {
-    return { unit: 'แพ็ค', badge: `แพ็ค (1×${multMatch[1]})` };
-  }
-
-  return { unit: 'ชิ้น', badge: 'ชิ้น' };
-}
-window.getProductUnitInfo = getProductUnitInfo;
 
   // แสดงผลเฉพาะจำนวนสินค้าที่จำกัดไว้ (Lazy Rendering / Pagination)
   const toRender = filtered.slice(0, visibleLimit);
@@ -3030,6 +3195,9 @@ async function loadMyOrders() {
       if (typeof window.updateTrackOrdersBadge === 'function') {
         window.updateTrackOrdersBadge();
       }
+      if (typeof renderFrequentPurchasesBar === 'function') {
+        renderFrequentPurchasesBar();
+      }
       // วาด UI ใหม่อีกรอบ
       renderOrdersUI(data.orders);
     }
@@ -3628,7 +3796,7 @@ function highlightAndScrollToCheckoutField(targetEl) {
     };
     targetEl.addEventListener('input', clearHighlight);
     targetEl.addEventListener('change', clearHighlight);
-  } catch (e) {}
+  } catch (e) { }
 }
 
 // Submit Order to Cloudflare API / Server
@@ -4000,7 +4168,7 @@ window.customerConfirmModifiedOrder = async function (orderId) {
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action: 'updateOrderStatus', orderId: orderId, status: 'รอชำระเงิน' })
     });
-  } catch (e) {}
+  } catch (e) { }
   alert(`✅ ยืนยันรับออเดอร์ ${orderId} เรียบร้อยแล้ว!\nคุณลูกค้าสามารถสแกน QR Code เพื่อโอนชำระเงินได้เลยครับ`);
   loadMyOrders();
 };
@@ -4014,7 +4182,7 @@ window.customerCancelModifiedOrder = async function (orderId) {
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action: 'updateOrderStatus', orderId: orderId, status: 'ยกเลิก' })
     });
-  } catch (e) {}
+  } catch (e) { }
   alert(`❌ ยกเลิกคำสั่งซื้อ ${orderId} เรียบร้อยแล้ว`);
   loadMyOrders();
 };
@@ -4391,7 +4559,7 @@ async function doLoadProducts() {
           renderProducts();
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // 2. ชั้นที่ 2: หากยังไม่มี Cache ในเครื่อง ให้ดึงจากไฟล์ static products.json ก่อน (~50ms) ขนานกับฐานข้อมูลสด
@@ -4417,7 +4585,7 @@ async function doLoadProducts() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   // 3. ชั้นที่ 3: ซิงค์ข้อมูลสดล่าสุดจาก Cloudflare D1 Database เบื้องหลัง แล้วอัปเดตหน้าจอและ Cache
@@ -4437,7 +4605,7 @@ async function doLoadProducts() {
         catalogLoaded = true;
         try {
           localStorage.setItem('cached_products_v4', JSON.stringify(PRODUCTS));
-        } catch (e) {}
+        } catch (e) { }
         initCategoryFilters();
         renderProducts();
         console.log(`Live product sync from Database completed: ${PRODUCTS.length} items`);
@@ -4460,7 +4628,7 @@ async function doLoadProducts() {
             catalogLoaded = true;
             try {
               localStorage.setItem('cached_products_v4', JSON.stringify(PRODUCTS));
-            } catch (e) {}
+            } catch (e) { }
             initCategoryFilters();
             renderProducts();
             console.log(`Loaded ${PRODUCTS.length} products from products.json as backup fallback`);
@@ -4519,9 +4687,11 @@ async function start() {
   // โหลดข้อมูลสินค้าและโค้ดโปรโมชั่นเบื้องหลังแบบ Non-blocking (ไม่ต้องรอให้เสร็จก่อน)
   loadProducts();
   syncActivePromoCodes();
+  syncCustomerOrdersInBackground();
 
   // รอเพียงแค่การเชื่อมต่อกับ LINE LIFF ซึ่งทำงานเร็วกว่ามาก
   await initLiff();
+  syncCustomerOrdersInBackground();
 
   // Check if URL has an auto-process action (Cancel or Confirm Order)
   const urlParams = new URLSearchParams(window.location.search);
