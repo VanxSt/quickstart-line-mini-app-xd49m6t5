@@ -105,28 +105,28 @@ body.no-scroll {
 
 /* Hero Section */
 .hero {
-  padding: 24px 20px 16px 20px;
+  padding: 12px 16px 8px 16px;
   text-align: center;
 }
 
 .hero h1 {
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   background: linear-gradient(135deg, var(--text-dark), var(--primary-dark));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .hero p {
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   color: var(--text-light);
-  font-weight: 300;
+  font-weight: 400;
 }
 
 /* Search and Filters */
 .search-container {
-  padding: 0 20px 16px 20px;
+  padding: 0 16px 10px 16px;
 }
 
 .search-box {
@@ -1423,9 +1423,9 @@ body.no-scroll {
   display: grid;
   grid-template-rows: repeat(2, auto);
   grid-auto-flow: column;
-  gap: 16px;
+  gap: 10px 14px;
   overflow-x: auto;
-  padding: 8px 16px 16px 16px;
+  padding: 4px 16px 10px 16px;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
 }
@@ -1437,8 +1437,8 @@ body.no-scroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 72px;
+  gap: 5px;
+  min-width: 68px;
   cursor: pointer;
   scroll-snap-align: start;
   transition: transform 0.2s ease;
@@ -1447,15 +1447,15 @@ body.no-scroll {
   transform: scale(0.95);
 }
 .icon-container {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.05);
-  font-size: 28px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.07), inset 0 -2px 4px rgba(0, 0, 0, 0.04);
+  font-size: 24px;
   transition: all 0.2s ease;
   border: 1.5px solid transparent;
 }
@@ -1463,18 +1463,18 @@ body.no-scroll {
   border-color: var(--primary-color);
   background: rgba(56, 139, 194, 0.1);
   box-shadow: 0 6px 14px rgba(56, 139, 194, 0.2), inset 0 -3px 6px rgba(56, 139, 194, 0.1);
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 }
 .icon-emoji {
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
 }
 .icon-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-light);
   text-align: center;
-  max-width: 64px;
-  line-height: 1.2;
+  max-width: 66px;
+  line-height: 1.18;
   word-wrap: break-word;
   white-space: normal;
   transition: color 0.2s ease;
@@ -1486,14 +1486,14 @@ body.no-scroll {
 .category-system-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   background-color: var(--bg-color);
-  padding-bottom: 8px;
+  padding-bottom: 4px;
   width: 100%;
 }
 
 .categories.parent-categories {
-  padding: 10px 20px 4px 20px;
+  padding: 2px 16px 2px 16px;
 }
 
 .categories.sub-categories {
@@ -1806,4 +1806,157 @@ body.no-scroll {
 @keyframes pulse-step {
   0%, 100% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25); }
   50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.1); }
-}
+}
+
+/* ========================================================
+   4. NON-BLOCKING ADD-TO-CART SNACKBAR ("เพิ่ม...แล้ว · ดูตะกร้า")
+   ======================================================== */
+.cart-action-snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20005;
+  background: rgba(15, 23, 42, 0.96);
+  color: #ffffff;
+  padding: 11px 16px;
+  border-radius: 999px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100vw - 28px);
+  width: max-content;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cart-action-snackbar.is-warning {
+  background: rgba(185, 28, 28, 0.96);
+}
+
+.cart-action-snackbar.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cart-snackbar-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cart-snackbar-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cart-snackbar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 58vw;
+}
+
+.cart-snackbar-dot {
+  color: #94a3b8;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cart-snackbar-action {
+  background: none;
+  border: none;
+  color: #38bdf8;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 0 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cart-snackbar-action:hover,
+.cart-snackbar-action:active {
+  color: #7dd3fc;
+}
+
+/* ========================================================
+   5. SHIPPING CHOICE CARDS ("ให้ร้านจัดส่ง / รับที่ร้าน")
+   ======================================================== */
+.shipping-choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.shipping-choice-card input[type="radio"] {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-color, #388BC2);
+}
+
+.shipping-choice-card .choice-icon {
+  font-size: 22px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.shipping-choice-card .choice-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.shipping-choice-card .choice-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.shipping-choice-card.selected,
+.shipping-choice-card:has(input[type="radio"]:checked) {
+  border-color: var(--primary-color, #388BC2);
+  background: #f0f9ff;
+  box-shadow: 0 4px 12px rgba(56, 139, 194, 0.16);
+}
+
+.shipping-choice-card.selected .choice-title,
+.shipping-choice-card:has(input[type="radio"]:checked) .choice-title {
+  color: #0369a1;
+}
+
+

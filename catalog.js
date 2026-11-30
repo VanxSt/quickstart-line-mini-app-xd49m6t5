@@ -1118,7 +1118,7 @@ function openProductDetail(productOrId) {
   document.getElementById('btnQtyPlus').addEventListener('click', (e) => {
     e.stopPropagation();
     if (cleanStock !== null && cleanStock >= 1 && modalQtyVal >= cleanStock) {
-      alert(`สินค้านี้มีสต็อกคงเหลือ ${cleanStock} ${unitInfo.unit}ครับ`);
+      showCartSnackbar(`⚠️ สินค้านี้มีสต็อกคงเหลือ ${cleanStock} ${unitInfo.unit}ครับ`, 'warning');
       return;
     }
     modalQtyVal++; modalQtyEl.textContent = modalQtyVal;
@@ -1397,14 +1397,14 @@ function saveCart() {
 
 function addToCart(product, quantity = 1) {
   if (product && product.status && String(product.status).toLowerCase() === 'inactive') {
-    alert('ขออภัยครับ สินค้านี้ปิดการขายชั่วคราว');
+    showCartSnackbar('⚠️ ขออภัยครับ สินค้านี้ปิดการขายชั่วคราว', 'warning');
     return;
   }
   const rawStockNum = product.stock !== undefined && product.stock !== null ? Math.floor(Number(product.stock) || 0) : null;
   const cleanStock = rawStockNum !== null ? Math.max(0, rawStockNum) : null;
   const isOutOfStock = (cleanStock !== null && cleanStock < 1) || product.status === 'out_of_stock';
   if (isOutOfStock) {
-    alert('ขออภัยครับ สินค้านี้หมดชั่วคราว ไม่สามารถสั่งซื้อได้ในขณะนี้');
+    showCartSnackbar('⚠️ ขออภัยครับ สินค้านี้หมดชั่วคราว', 'warning');
     return;
   }
 
@@ -1412,7 +1412,7 @@ function addToCart(product, quantity = 1) {
   const currentQty = existingItem ? existingItem.qty : 0;
   const unitInfo = getProductUnitInfo(product);
   if (cleanStock !== null && cleanStock >= 1 && (currentQty + quantity) > cleanStock) {
-    alert(`ขออภัยครับ สินค้านี้มีสต็อกคงเหลือ ${cleanStock} ${unitInfo.unit} (ในตะกร้ามีแล้ว ${currentQty} ${unitInfo.unit})`);
+    showCartSnackbar(`⚠️ สินค้านี้มีสต็อกคงเหลือ ${cleanStock} ${unitInfo.unit} (ในตะกร้ามีแล้ว ${currentQty} ${unitInfo.unit})`, 'warning');
     return;
   }
 
@@ -1429,8 +1429,65 @@ function addToCart(product, quantity = 1) {
     });
   }
   saveCart();
-  alert(`เพิ่ม "${product.name}" จำนวน ${quantity} ${unitInfo.unit} ลงในตะกร้าเรียบร้อย!`);
+  showCartSnackbar(`เพิ่ม${product.name} ${quantity} ${unitInfo.unit}แล้ว`, 'success', true);
 }
+
+let _cartSnackbarTimer = null;
+function showCartSnackbar(message, type = 'success', showViewCartLink = false) {
+  let bar = document.getElementById('cartActionSnackbar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'cartActionSnackbar';
+    bar.className = 'cart-action-snackbar';
+    document.body.appendChild(bar);
+  }
+
+  const isWarning = type === 'warning';
+  bar.className = `cart-action-snackbar ${isWarning ? 'is-warning' : 'is-success'}`;
+
+  if (showViewCartLink) {
+    bar.innerHTML = `
+      <div class="cart-snackbar-main">
+        <span class="cart-snackbar-check">✓</span>
+        <span class="cart-snackbar-text">${message}</span>
+      </div>
+      <span class="cart-snackbar-dot">·</span>
+      <button type="button" class="cart-snackbar-action" id="btnSnackbarViewCart">ดูตะกร้า</button>
+    `;
+    const btnView = bar.querySelector('#btnSnackbarViewCart');
+    if (btnView) {
+      btnView.addEventListener('click', (e) => {
+        e.stopPropagation();
+        bar.classList.remove('show');
+        openCartModal();
+      });
+    }
+    bar.onclick = () => {
+      bar.classList.remove('show');
+      openCartModal();
+    };
+  } else {
+    bar.innerHTML = `
+      <div class="cart-snackbar-main">
+        <span class="cart-snackbar-text">${message}</span>
+      </div>
+    `;
+    bar.onclick = () => {
+      bar.classList.remove('show');
+    };
+  }
+
+  // Trigger smooth animation
+  requestAnimationFrame(() => {
+    bar.classList.add('show');
+  });
+
+  if (_cartSnackbarTimer) clearTimeout(_cartSnackbarTimer);
+  _cartSnackbarTimer = setTimeout(() => {
+    bar.classList.remove('show');
+  }, 3200);
+}
+window.showCartSnackbar = showCartSnackbar;
 
 function updateCartItemQty(id, delta) {
   const item = cart.find(i => i.id === id);
@@ -1891,44 +1948,82 @@ function setDeliveryDistance(km) {
   }
 }
 
-// ควบคุมการแสดงผลฟิลด์ตามช่องทางการรับสินค้า
+// ควบคุมการแสดงผลฟิลด์ตามช่องทางการรับสินค้า (เลือกวิธีรับสินค้าก่อน แล้วแสดงเฉพาะวิธีจ่ายและฟิลด์ที่เกี่ยวข้อง)
 function toggleShippingFields() {
   const shippingOption = document.querySelector('input[name="shippingOption"]:checked')?.value || 'จัดส่ง';
   const savedSection = document.getElementById('savedAddressesSection');
   const newSection = document.getElementById('newAddressSection');
   const distanceSection = document.getElementById('deliveryDistanceSection');
   const conditionsBox = document.getElementById('shippingConditionsBox');
+  const storePickupBox = document.getElementById('storePickupInfoBox');
+  const codSubOptions = document.getElementById('codSubOptions');
+  const paymentModeHint = document.getElementById('paymentMethodModeHint');
 
-  // ควบคุมช่องทางชำระเงิน
+  // อัปเดตสไตล์การ์ดเลือกวิธีรับสินค้า
+  const cardDelivery = document.getElementById('cardShippingDelivery');
+  const cardPickup = document.getElementById('cardShippingPickup');
+  if (cardDelivery) cardDelivery.classList.toggle('selected', shippingOption === 'จัดส่ง');
+  if (cardPickup) cardPickup.classList.toggle('selected', shippingOption === 'รับหน้าร้าน');
+
+  // อัปเดตข้อความหัวข้อเวลาจัดส่ง / เวลารับสินค้า
+  const timingHeading = document.getElementById('deliveryTimingHeading');
+  const lblImmediate = document.getElementById('labelDeliveryImmediate');
+  const lblPreorder = document.getElementById('labelDeliveryPreorder');
+  const lblPreorderDate = document.getElementById('labelPreorderDate');
+  const lblPreorderTime = document.getElementById('labelPreorderTime');
+  const hintPreorderRounds = document.getElementById('hintPreorderRounds');
+
+  if (shippingOption === 'รับหน้าร้าน') {
+    if (timingHeading) timingHeading.textContent = '🕒 เวลามารับสินค้าที่หน้าร้าน';
+    if (lblImmediate) lblImmediate.textContent = 'มารับทันที (ร้านจัดเตรียมสินค้าไว้รอทันที)';
+    if (lblPreorder) lblPreorder.textContent = 'ระบุวันและเวลานัดรับล่วงหน้า';
+    if (lblPreorderDate) lblPreorderDate.textContent = 'วันที่ต้องการมารับสินค้า *';
+    if (lblPreorderTime) lblPreorderTime.textContent = 'รอบเวลานัดรับสินค้า *';
+    if (hintPreorderRounds) hintPreorderRounds.textContent = 'ℹ️ ร้านเปิดทุกวัน 08:00 - 18:00 น. เลือกรอบเวลานัดรับเพื่อให้ทางร้านแพ็คสินค้าเตรียมไว้ให้ได้เลยครับ';
+  } else {
+    if (timingHeading) timingHeading.textContent = '🕒 เวลาจัดส่งสินค้า';
+    if (lblImmediate) lblImmediate.textContent = 'ส่งทันที (รอบด่วนที่สุด)';
+    if (lblPreorder) lblPreorder.textContent = 'ระบุวันและรอบเวลาจัดส่งล่วงหน้า';
+    if (lblPreorderDate) lblPreorderDate.textContent = 'วันที่ต้องการให้จัดส่ง *';
+    if (lblPreorderTime) lblPreorderTime.textContent = 'เลือกรอบเวลาจัดส่ง (3 รอบต่อวัน) *';
+    if (hintPreorderRounds) hintPreorderRounds.textContent = 'ℹ️ ทางร้านจัดส่งสินค้าวันละ 3 รอบ: 09:00 น., 13:00 น. และ 16:30 น.';
+  }
+
+  // ควบคุมช่องทางชำระเงินให้แสดงเฉพาะวิธีที่ใช้ได้กับวิธีรับสินค้าที่เลือก
   if (shippingOption === 'รับหน้าร้าน') {
     document.querySelectorAll('.payment-option-delivery').forEach(el => el.style.display = 'none');
     document.querySelectorAll('.payment-option-store').forEach(el => el.style.display = 'flex');
+    if (codSubOptions) codSubOptions.style.display = 'none';
+    if (paymentModeHint) paymentModeHint.textContent = 'สำหรับรับที่ร้าน: เลือกโอนชำระล่วงหน้า หรือชำระเงินตอนมารับสินค้าที่ร้านได้ครับ';
+
     const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
     if (selectedPayment && selectedPayment.value !== 'โอนจ่าย' && selectedPayment.value !== 'จ่ายเงินหน้าร้าน') {
-      document.querySelector('input[name="paymentMethod"][value="โอนจ่าย"]').checked = true;
+      const transferRadio = document.querySelector('input[name="paymentMethod"][value="โอนจ่าย"]');
+      if (transferRadio) transferRadio.checked = true;
     }
   } else {
     document.querySelectorAll('.payment-option-delivery').forEach(el => el.style.display = 'flex');
     document.querySelectorAll('.payment-option-store').forEach(el => el.style.display = 'none');
+    if (paymentModeHint) paymentModeHint.textContent = 'สำหรับให้ร้านจัดส่ง: เลือกโอนชำระผ่านธนาคาร หรือเก็บเงินปลายทาง (COD) ได้ครับ';
+
     const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
     if (selectedPayment && selectedPayment.value === 'จ่ายเงินหน้าร้าน') {
-      document.querySelector('input[name="paymentMethod"][value="โอนจ่าย"]').checked = true;
+      const transferRadio = document.querySelector('input[name="paymentMethod"][value="โอนจ่าย"]');
+      if (transferRadio) transferRadio.checked = true;
     }
+    const nowPayment = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+    if (codSubOptions) codSubOptions.style.display = (nowPayment === 'ปลายทาง') ? 'flex' : 'none';
   }
 
   if (shippingOption === 'รับหน้าร้าน') {
     if (savedSection) savedSection.style.display = 'none';
     if (newSection) newSection.style.display = 'none';
     if (distanceSection) distanceSection.style.display = 'none';
-
-    if (conditionsBox) {
-      conditionsBox.innerHTML = `
-        <div style="font-size: 14px; font-weight: bold; color: #16a34a; display: flex; align-items: center; gap: 6px;">
-          <span>🏪 มารับสินค้าเองที่หน้าร้าน : <strong style="font-size: 15px; color: #2563eb;">ฟรีค่าจัดส่ง 0 บาท</strong></span>
-        </div>
-      `;
-    }
+    if (storePickupBox) storePickupBox.style.display = 'block';
+    if (conditionsBox) conditionsBox.style.display = 'none';
   } else {
+    if (storePickupBox) storePickupBox.style.display = 'none';
+    if (conditionsBox) conditionsBox.style.display = 'block';
     if (distanceSection) distanceSection.style.display = 'block';
     const savedAddresses = getSavedAddresses();
     if (savedAddresses.length > 0 && typeof selectedSavedAddressIndex !== 'undefined' && selectedSavedAddressIndex !== -1) {
@@ -1937,6 +2032,7 @@ function toggleShippingFields() {
     } else {
       if (savedSection) savedSection.style.display = savedAddresses.length > 0 ? 'block' : 'none';
       if (newSection) newSection.style.display = 'block';
+      setTimeout(() => { initMapPicker(); }, 200);
     }
 
     if (conditionsBox) {
@@ -1948,7 +2044,6 @@ function toggleShippingFields() {
           <li>ยอดไม่ถึง 350 บาท : คำนวณตามระยะทาง (กิโลเมตรละ 10 บาท)</li>
           <li>ยอดครบ 350 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 5 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)</li>
           <li>ยอดครบ 1,000 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 10 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)</li>
-          <li>รับเองที่หน้าร้าน : <strong style="color: #2563eb;">ฟรีค่าจัดส่ง 0 บาท</strong></li>
         </ul>
       `;
     }
@@ -2080,6 +2175,30 @@ function calculateCheckoutTotal() {
 
   const subtotalEl = document.getElementById('checkoutSubtotalText');
   if (subtotalEl) subtotalEl.textContent = `${subtotal.toLocaleString()} บาท`;
+
+  const totalItemQty = cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+  const itemCountEl = document.getElementById('checkoutItemCountText');
+  if (itemCountEl) itemCountEl.textContent = `${totalItemQty.toLocaleString()} รายการ`;
+
+  // อัปเดตป้ายสรุปวิธีรับสินค้าและวิธีชำระเงินในกล่องสรุปยอดจุดเดียว
+  const pillShipping = document.getElementById('summaryPillShipping');
+  const pillPayment = document.getElementById('summaryPillPayment');
+  if (pillShipping) {
+    pillShipping.textContent = shippingOption === 'รับหน้าร้าน'
+      ? '🏪 รับที่ร้าน (ฟรีค่าส่ง 0฿)'
+      : (hasPinnedLocation ? `🛵 ให้ร้านจัดส่ง (~${distKm} กม.)` : '🛵 ให้ร้านจัดส่ง (รอปักหมุด)');
+  }
+  if (pillPayment) {
+    const selectedPaymentVal = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'โอนจ่าย';
+    if (selectedPaymentVal === 'ปลายทาง') {
+      const codTypeVal = document.querySelector('input[name="codType"]:checked')?.value || 'ปลายทางโอน';
+      pillPayment.textContent = `📦 เก็บเงินปลายทาง (${codTypeVal})`;
+    } else if (selectedPaymentVal === 'จ่ายเงินหน้าร้าน') {
+      pillPayment.textContent = '🏪 ชำระเงินที่หน้าร้าน';
+    } else {
+      pillPayment.textContent = '🏦 โอนเงินผ่านบัญชีธนาคาร';
+    }
+  }
 
   const feeEl = document.getElementById('checkoutShippingFeeText');
   if (feeEl) {
@@ -3392,7 +3511,7 @@ document.querySelectorAll('input[name="shippingOption"]').forEach(radio => {
   });
 });
 
-// จัดการการแสดงตัวเลือกย่อยของช่องทางการชำระเงิน (COD)
+// จัดการการแสดงตัวเลือกย่อยของช่องทางการชำระเงิน (COD) และอัปเดตกล่องสรุปยอดในจุดเดียว
 document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
   radio.addEventListener('change', (e) => {
     const codSubOptions = document.getElementById('codSubOptions');
@@ -3401,6 +3520,7 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
     } else {
       if (codSubOptions) codSubOptions.style.display = 'none';
     }
+    calculateCheckoutTotal();
   });
 });
 
@@ -3411,6 +3531,7 @@ document.querySelectorAll('input[name="codType"]').forEach(radio => {
     const mixInput = document.getElementById('codMixedInput');
     if (cashInput) cashInput.style.display = (e.target.value === 'ชำระเงินสดเตรียมเงินทอน') ? 'block' : 'none';
     if (mixInput) mixInput.style.display = (e.target.value === 'โอนเงินผสมเงินสด') ? 'flex' : 'none';
+    calculateCheckoutTotal();
   });
 });
 
@@ -4216,25 +4337,50 @@ function sanitizeProductList(items) {
 async function doLoadProducts() {
   const grid = document.getElementById('productsGrid');
 
-  // ล้างแคชในเครื่องทั้งหมดออกอย่างสมบูรณ์
-  try {
-    localStorage.removeItem('cached_products');
-    localStorage.removeItem('cached_products_v2');
-    localStorage.removeItem('cached_products_v3');
-    localStorage.removeItem('cached_admin_products');
-  } catch (e) {}
-
-  // แสดงสถานะกำลังโหลดจากฐานข้อมูลสด
-  if (!catalogLoaded && grid) {
-    grid.innerHTML = `
-      <div style="text-align:center;width:100%;padding:60px 20px;color:var(--text-light)">
-        <div class="loading-spinner" style="margin: 0 auto 12px auto; width: 36px; height: 36px; border: 3px solid #e2e8f0; border-top-color: var(--primary, #388BC2); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-        <p style="font-size:15px;font-weight:600;">กำลังดึงข้อมูลสินค้าล่าสุดจากฐานข้อมูล...</p>
-      </div>
-    `;
+  // 1. ชั้นที่ 1: โหลดจาก LocalStorage Cache ทันที (0ms) เพื่อให้ลูกค้าเห็นสินค้าทันทีโดยไม่ต้องรอ
+  if (!catalogLoaded) {
+    try {
+      const cachedRaw = localStorage.getItem('cached_products_v4');
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        const cachedList = Array.isArray(parsed) ? parsed : (parsed && parsed.products ? parsed.products : []);
+        if (cachedList.length > 0) {
+          PRODUCTS = sanitizeProductList(cachedList);
+          catalogLoaded = true;
+          initCategoryFilters();
+          renderProducts();
+        }
+      }
+    } catch (e) {}
   }
 
-  // ดึงข้อมูลสดจาก Cloudflare D1 Database โดยตรงทุกครั้ง (ไม่ผ่าน LocalStorage และไม่ผ่าน products.json)
+  // 2. ชั้นที่ 2: หากยังไม่มี Cache ในเครื่อง ให้ดึงจากไฟล์ static products.json ก่อน (~50ms) ขนานกับฐานข้อมูลสด
+  if (!catalogLoaded) {
+    if (grid) {
+      grid.innerHTML = `
+        <div style="text-align:center;width:100%;padding:40px 20px;color:var(--text-light)">
+          <div class="loading-spinner" style="margin: 0 auto 10px auto; width: 32px; height: 32px; border: 3px solid #e2e8f0; border-top-color: var(--primary, #388BC2); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+          <p style="font-size:14px;font-weight:600;">กำลังโหลดรายการสินค้า...</p>
+        </div>
+      `;
+    }
+    fetch('products.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(staticData => {
+        if (!catalogLoaded && staticData) {
+          const staticProducts = Array.isArray(staticData) ? staticData : (staticData.products || []);
+          if (staticProducts.length > 0) {
+            PRODUCTS = sanitizeProductList(staticProducts);
+            catalogLoaded = true;
+            initCategoryFilters();
+            renderProducts();
+          }
+        }
+      })
+      .catch(() => {});
+  }
+
+  // 3. ชั้นที่ 3: ซิงค์ข้อมูลสดล่าสุดจาก Cloudflare D1 Database เบื้องหลัง แล้วอัปเดตหน้าจอและ Cache
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -4249,6 +4395,9 @@ async function doLoadProducts() {
       if (data && data.status === 'success' && Array.isArray(data.products) && data.products.length > 0) {
         PRODUCTS = sanitizeProductList(data.products);
         catalogLoaded = true;
+        try {
+          localStorage.setItem('cached_products_v4', JSON.stringify(PRODUCTS));
+        } catch (e) {}
         initCategoryFilters();
         renderProducts();
         console.log(`Live product sync from Database completed: ${PRODUCTS.length} items`);
@@ -4260,22 +4409,27 @@ async function doLoadProducts() {
     console.warn('Database fetch error (D1 blocked/error):', error.message, 'กำลังดึงข้อมูลสำรองจาก products.json แทน');
 
     // โหลดข้อมูลสำรองจาก products.json อัตโนมัติเมื่อ Cloudflare D1 โดนบล็อกหรือโควตาเต็ม เพื่อให้ลูกค้ายังสั่งซื้อได้ตามปกติ
-    try {
-      const staticRes = await fetch('products.json?v=' + Date.now(), { cache: 'no-store' });
-      if (staticRes.ok) {
-        const staticData = await staticRes.json();
-        const staticProducts = Array.isArray(staticData) ? staticData : (staticData.products || []);
-        if (staticProducts && staticProducts.length > 0) {
-          PRODUCTS = sanitizeProductList(staticProducts);
-          catalogLoaded = true;
-          initCategoryFilters();
-          renderProducts();
-          console.log(`Loaded ${PRODUCTS.length} products from products.json as backup fallback`);
-          return;
+    if (!catalogLoaded) {
+      try {
+        const staticRes = await fetch('products.json?v=' + Date.now(), { cache: 'no-store' });
+        if (staticRes.ok) {
+          const staticData = await staticRes.json();
+          const staticProducts = Array.isArray(staticData) ? staticData : (staticData.products || []);
+          if (staticProducts && staticProducts.length > 0) {
+            PRODUCTS = sanitizeProductList(staticProducts);
+            catalogLoaded = true;
+            try {
+              localStorage.setItem('cached_products_v4', JSON.stringify(PRODUCTS));
+            } catch (e) {}
+            initCategoryFilters();
+            renderProducts();
+            console.log(`Loaded ${PRODUCTS.length} products from products.json as backup fallback`);
+            return;
+          }
         }
+      } catch (fallbackErr) {
+        console.error('Fallback products.json error:', fallbackErr.message);
       }
-    } catch (fallbackErr) {
-      console.error('Fallback products.json error:', fallbackErr.message);
     }
 
     if (!catalogLoaded) {

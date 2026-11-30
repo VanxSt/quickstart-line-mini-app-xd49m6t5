@@ -18,7 +18,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="catalog.css?v=14" />
+  <link rel="stylesheet" href="catalog.css?v=16" />
   <style>
     /* เว้นที่ด้านล่างให้สินค้าแถวล่างสุดเลื่อนพ้นแถบตะกร้าลอย (สูงแถบ ~52px + ระยะห่างล่าง 30px + เผื่อ) */
     body {
@@ -242,9 +242,9 @@
         </button>
       </div>
       <div id="checkoutModalBody" class="modal-body-scroll">
-        <!-- Customer Info Section -->
+        <!-- 1. Customer Info Section -->
         <div class="checkout-section">
-          <h3>📦 ข้อมูลผู้รับสินค้า</h3>
+          <h3>📦 1. ข้อมูลผู้รับสินค้า</h3>
           <div class="form-group">
             <label for="checkoutName">ชื่อผู้รับ *</label>
             <input type="text" id="checkoutName" placeholder="ระบุชื่อผู้รับ..." required />
@@ -258,105 +258,41 @@
           </div>
         </div>
 
-        <!-- Order Timing Section (สั่งซื้อล่วงหน้า) -->
+        <!-- 2. Shipping / Fulfillment Option Section (เลือกวิธีรับสินค้าก่อนวิธีจ่ายเงิน) -->
         <div class="checkout-section">
-          <h3>🕒 เวลาจัดส่ง / รับสินค้า</h3>
-          <div class="delivery-type-group" style="display: flex; gap: 16px; margin-top: 12px; margin-bottom: 12px;">
-            <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-              <input type="radio" name="deliveryType" value="ทันที" checked
-                style="width: 18px; height: 18px; accent-color: var(--primary);">
-              <span style="font-size: 15px;">ส่งทันที (ด่วนที่สุด)</span>
+          <h3>🚚 2. เลือกวิธีรับสินค้า (รับที่ร้าน / ให้ร้านจัดส่ง)</h3>
+          <div class="shipping-option-group shipping-choice-cards" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; margin-bottom: 12px;">
+            <label class="shipping-choice-card" id="cardShippingDelivery">
+              <input type="radio" name="shippingOption" value="จัดส่ง" checked />
+              <span class="choice-icon">🛵</span>
+              <span class="choice-title">ให้ร้านจัดส่ง</span>
+              <span class="choice-sub">ส่งถึงบ้าน (ครบ 350฿ ส่งฟรี 5 กม.)</span>
             </label>
-            <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-              <input type="radio" name="deliveryType" value="ล่วงหน้า"
-                style="width: 18px; height: 18px; accent-color: var(--primary);">
-              <span style="font-size: 15px;">สั่งล่วงหน้า (ระบุเวลา)</span>
+            <label class="shipping-choice-card" id="cardShippingPickup">
+              <input type="radio" name="shippingOption" value="รับหน้าร้าน" />
+              <span class="choice-icon">🏪</span>
+              <span class="choice-title">รับที่ร้าน</span>
+              <span class="choice-sub">มารับเองที่ร้าน (ฟรีค่าส่ง 0฿)</span>
             </label>
           </div>
 
-          <div id="preorderTimeSection"
-            style="display: none; background: rgba(0,0,0,0.02); padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.06); margin-top: 12px;">
-            <div class="form-group" style="margin-bottom: 10px;">
-              <label for="preorderDate">วันที่ต้องการ *</label>
-              <input type="date" id="preorderDate" required
-                style="width: 100%; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; box-sizing: border-box;" />
+          <!-- ข้อมูลที่ตั้งร้านเกื้อกูลกัน (แสดงเฉพาะเมื่อเลือก "รับที่ร้าน") -->
+          <div id="storePickupInfoBox" style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px; margin-top: 8px;">
+            <div style="font-size: 14px; font-weight: 700; color: #166534; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <span>🏪 จุดรับสินค้า: ร้านเกื้อกูลกัน (จ.นครสวรรค์)</span>
+              <span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 99px; font-size: 11.5px;">ฟรีค่าจัดส่ง 0 บาท</span>
             </div>
-            <div class="form-group" style="margin-bottom: 4px;">
-              <label for="preorderTime">รอบเวลาจัดส่ง (3 รอบต่อวัน) *</label>
-              <select id="preorderTime"
-                style="width: 100%; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: #fff; font-size: 14px; box-sizing: border-box;">
-                <option value="" disabled selected>-- เลือกรอบเวลาจัดส่ง --</option>
-                <option value="09:00">รอบเช้า 09:00 น.</option>
-                <option value="13:00">รอบบ่าย 13:00 น.</option>
-                <option value="16:30">รอบเย็น 16:30 น.</option>
-              </select>
+            <div style="font-size: 12.5px; color: #15803d; margin-top: 6px; line-height: 1.5;">
+              📍 จำหน่ายวัตถุดิบ อุปกรณ์เบเกอรี่ และสินค้าของใช้ประจำวัน<br>
+              🕒 <strong>เวลารับสินค้า:</strong> เปิดให้บริการทุกวัน 08:00 - 18:00 น. (รับด่วนได้ทันที หรือเลือกรอบเวลารับ 09:00, 13:00, 16:30 น. ด้านล่าง)
             </div>
-            <small style="color: var(--text-light); font-size: 12px; display: block; margin-top: 4px;">ℹ️
-              ทางร้านจัดส่งสินค้าวันละ 3 รอบ: 09:00 น., 13:00 น. และ 16:30 น.</small>
-          </div>
-        </div>
-    <div class="checkout-section">
-      <h3>💰 เลือกช่องทางการชำระเงิน</h3>
-      <div class="payment-method-group" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; margin-bottom: 8px;">
-        <label class="radio-label payment-option-all" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-          <input type="radio" name="paymentMethod" value="โอนจ่าย" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
-          <span style="font-size: 15px;">🏦 โอนเงินผ่านบัญชีธนาคาร</span>
-        </label>
-
-        <label class="radio-label payment-option-delivery" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-          <input type="radio" name="paymentMethod" value="ปลายทาง" style="width: 18px; height: 18px; accent-color: var(--primary);">
-          <span style="font-size: 15px;">📦 เก็บเงินปลายทาง (COD)</span>
-        </label>
-
-        <div id="codSubOptions" style="display: none; flex-direction: column; gap: 10px; margin-left: 26px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-            <input type="radio" name="codType" value="ปลายทางโอน" checked style="width: 16px; height: 16px; accent-color: var(--primary);">
-            <span style="font-size: 14px;">📲 ปลายทางโอน (โอนเงินเมื่อของถึง)</span>
-          </label>
-
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-            <input type="radio" name="codType" value="ชำระเงินสดเตรียมเงินทอน" style="width: 16px; height: 16px; accent-color: var(--primary);">
-            <span style="font-size: 14px;">💰 ชำระเงินสด (เตรียมเงินทอน)</span>
-          </label>
-          <div id="codCashChangeInput" style="display: none; margin-left: 24px; margin-top: 4px;">
-            <input type="number" id="codCashAmount" placeholder="ยอดเงินที่จะจ่าย (เช่น 1000)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+            <a href="https://www.google.com/maps?q=15.7256381,100.1131528" target="_blank" rel="noopener noreferrer"
+              style="display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: #16a34a; color: #ffffff; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);">
+              🗺️ เปิดแผนที่นำทางไปร้านเกื้อกูลกัน (Google Maps)
+            </a>
           </div>
 
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-            <input type="radio" name="codType" value="โอนเงินผสมเงินสด" style="width: 16px; height: 16px; accent-color: var(--primary);">
-            <span style="font-size: 14px;">💵 โอนเงินผสมเงินสด</span>
-          </label>
-          <div id="codMixedInput" style="display: none; margin-left: 24px; margin-top: 4px; flex-direction: column; gap: 8px;">
-            <input type="number" id="codMixedTransfer" placeholder="ยอดโอน (บาท)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
-            <input type="number" id="codMixedCash" placeholder="ยอดเงินสด (บาท)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
-          </div>
-        </div>
-
-        <label class="radio-label payment-option-store" style="display: none; align-items: center; gap: 8px; cursor: pointer;">
-          <input type="radio" name="paymentMethod" value="จ่ายเงินหน้าร้าน" style="width: 18px; height: 18px; accent-color: var(--primary);">
-          <span style="font-size: 15px;">🏪 จ่ายเงินหน้าร้าน</span>
-        </label>
-      </div>
-    </div>
-
-        <!-- Shipping Option Section (เลือกรูปแบบการรับสินค้า) -->
-
-        <div class="checkout-section">
-          <h3>🚚 ช่องทางการรับสินค้า</h3>
-          <div class="shipping-option-group" style="display: flex; gap: 16px; margin-top: 12px; margin-bottom: 12px;">
-            <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-              <input type="radio" name="shippingOption" value="จัดส่ง" checked
-                style="width: 18px; height: 18px; accent-color: var(--primary);">
-              <span style="font-size: 15px;">จัดส่งตามที่อยู่</span>
-            </label>
-            <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-              <input type="radio" name="shippingOption" value="รับหน้าร้าน"
-                style="width: 18px; height: 18px; accent-color: var(--primary);">
-              <span style="font-size: 15px;">รับเองที่หน้าร้าน</span>
-            </label>
-          </div>
-
-          <!-- Shipping Fee Conditions Info Box -->
+          <!-- เงื่อนไขค่าจัดส่งสินค้า (แสดงเฉพาะเมื่อเลือก "ให้ร้านจัดส่ง") -->
           <div id="shippingConditionsBox"
             style="background: var(--bg-card, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 12px; padding: 12px 14px; margin-top: 8px;">
             <div
@@ -366,12 +302,47 @@
             <ul
               style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-color, #334155); line-height: 1.6;">
               <li>ยอดไม่ถึง 350 บาท : คำนวณตามระยะทาง (กิโลเมตรละ 10 บาท)</li>
-              <li>ยอดครบ 350 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 5 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)
-              </li>
-              <li>ยอดครบ 1,000 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 10 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10
-                บาท)</li>
-              <li>รับเองที่หน้าร้าน : <strong style="color: #2563eb;">ฟรีค่าจัดส่ง 0 บาท</strong></li>
+              <li>ยอดครบ 350 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 5 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)</li>
+              <li>ยอดครบ 1,000 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 10 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)</li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Order Timing Section (เวลาจัดส่ง / เวลารับสินค้า) -->
+        <div class="checkout-section">
+          <h3 id="deliveryTimingHeading">🕒 เวลาจัดส่งสินค้า</h3>
+          <div class="delivery-type-group" style="display: flex; gap: 16px; margin-top: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+            <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="deliveryType" value="ทันที" checked
+                style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <span id="labelDeliveryImmediate" style="font-size: 15px;">ส่งทันที (รอบด่วนที่สุด)</span>
+            </label>
+            <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="deliveryType" value="ล่วงหน้า"
+                style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <span id="labelDeliveryPreorder" style="font-size: 15px;">ระบุวันและรอบเวลาล่วงหน้า</span>
+            </label>
+          </div>
+
+          <div id="preorderTimeSection"
+            style="display: none; background: rgba(0,0,0,0.02); padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.06); margin-top: 12px;">
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label for="preorderDate" id="labelPreorderDate">วันที่ต้องการให้จัดส่ง *</label>
+              <input type="date" id="preorderDate" required
+                style="width: 100%; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; box-sizing: border-box;" />
+            </div>
+            <div class="form-group" style="margin-bottom: 4px;">
+              <label for="preorderTime" id="labelPreorderTime">เลือกรอบเวลา (3 รอบต่อวัน) *</label>
+              <select id="preorderTime"
+                style="width: 100%; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: #fff; font-size: 14px; box-sizing: border-box;">
+                <option value="" disabled selected>-- เลือกรอบเวลา --</option>
+                <option value="09:00">รอบเช้า 09:00 น.</option>
+                <option value="13:00">รอบบ่าย 13:00 น.</option>
+                <option value="16:30">รอบเย็น 16:30 น.</option>
+              </select>
+            </div>
+            <small id="hintPreorderRounds" style="color: var(--text-light); font-size: 12px; display: block; margin-top: 4px;">ℹ️
+              ทางร้านจัดส่งสินค้าวันละ 3 รอบ: 09:00 น., 13:00 น. และ 16:30 น.</small>
           </div>
         </div>
 
@@ -391,23 +362,10 @@
           </button>
         </div>
 
-        <!-- Distance Display Section (shows when shippingOption is 'จัดส่ง') -->
-        <div id="deliveryDistanceSection"
-          style="margin-top: 14px; margin-bottom: 14px; display: block; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px;">
-          <div style="font-weight: 600; font-size: 14px; color: #166534; display: flex; align-items: center; gap: 6px;">
-            <span>🛵 ระยะทางจัดส่งจากร้านถึงที่อยู่ของลูกค้า</span>
-          </div>
-          <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 6px;">
-            <span id="deliveryDistanceText" style="font-size: 22px; font-weight: 800; color: #15803d;">0 กม.</span>
-            <span style="font-size: 13px; color: #166534;">(คำนวณตามพิกัดจริง)</span>
-          </div>
-          <input type="hidden" id="deliveryDistance" value="0" />
-        </div>
-
         <!-- Location Geolocation Pinning Section (New Address) -->
         <div class="checkout-section" id="newAddressSection">
-          <h3>📍 ที่อยู่สำหรับจัดส่ง</h3>
-          <p class="section-tip">กดปุ่มดึงพิกัด GPS, พิมพ์ค้นหาชื่อสถานที่ หรือแตะบนแผนที่เพื่อปักหมุด</p>
+          <h3>📍 ปักหมุดแผนที่และที่อยู่จัดส่ง</h3>
+          <p class="section-tip">กดปุ่มดึงพิกัด GPS, พิมพ์ค้นหาชื่อสถานที่ หรือแตะบนแผนที่เพื่อคำนวณค่าจัดส่ง</p>
           <button type="button" class="btn-location-gps" id="btnGetLocation">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -417,7 +375,7 @@
             📡 ดึงตำแหน่งปัจจุบันผ่าน GPS
           </button>
 
-          <!-- Map Place Search Box (พิมพ์ค้นหาสถานที่บนแผนที่) -->
+          <!-- Map Place Search Box -->
           <div class="map-place-search-wrap" style="position: relative; margin-top: 10px; margin-bottom: 10px;">
             <div style="display: flex; gap: 6px; align-items: center;">
               <div style="position: relative; flex: 1; display: flex; align-items: center;">
@@ -469,18 +427,85 @@
           </button>
         </div>
 
-        <!-- Promo Code / Coupon Section -->
+        <!-- Distance Display Section -->
+        <div id="deliveryDistanceSection"
+          style="margin-top: 14px; margin-bottom: 14px; display: block; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+            <span style="font-weight: 600; font-size: 13.5px; color: #166534;">🛵 ระยะทางจัดส่งจากร้าน:</span>
+            <span id="deliveryDistanceText" style="font-size: 16px; font-weight: 800; color: #15803d;">ยังไม่ได้ปักหมุด</span>
+          </div>
+          <input type="hidden" id="deliveryDistance" value="0" />
+        </div>
+
+        <!-- 3. Payment Method Section (แสดงเฉพาะวิธีจ่ายที่ใช้ได้กับวิธีรับสินค้าที่เลือก) -->
         <div class="checkout-section">
-          <div class="promo-code-box" id="promoCodeContainer">
+          <h3>💰 3. เลือกช่องทางการชำระเงิน</h3>
+          <p id="paymentMethodModeHint" style="font-size: 12px; color: #64748b; margin-top: 2px; margin-bottom: 10px;">เฉพาะช่องทางที่ใช้ได้กับวิธีรับสินค้าที่คุณเลือก</p>
+          <div class="payment-method-group" style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px; margin-bottom: 8px;">
+            <label class="radio-label payment-option-all" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="paymentMethod" value="โอนจ่าย" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <span style="font-size: 15px;">🏦 โอนเงินผ่านบัญชีธนาคาร (QR PromptPay)</span>
+            </label>
+
+            <label class="radio-label payment-option-delivery" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="paymentMethod" value="ปลายทาง" style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <span style="font-size: 15px;">📦 เก็บเงินปลายทางเมื่อของถึง (COD)</span>
+            </label>
+
+            <div id="codSubOptions" style="display: none; flex-direction: column; gap: 10px; margin-left: 26px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="codType" value="ปลายทางโอน" checked style="width: 16px; height: 16px; accent-color: var(--primary);">
+                <span style="font-size: 14px;">📲 ปลายทางโอน (สแกนโอนเมื่อของถึง)</span>
+              </label>
+
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="codType" value="ชำระเงินสดเตรียมเงินทอน" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                <span style="font-size: 14px;">💰 ชำระเงินสด (เตรียมเงินทอน)</span>
+              </label>
+              <div id="codCashChangeInput" style="display: none; margin-left: 24px; margin-top: 4px;">
+                <input type="number" id="codCashAmount" placeholder="ยอดธนบัตรที่จะจ่าย (เช่น 500 หรือ 1000)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+              </div>
+
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="codType" value="โอนเงินผสมเงินสด" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                <span style="font-size: 14px;">💵 โอนเงินผสมเงินสด</span>
+              </label>
+              <div id="codMixedInput" style="display: none; margin-left: 24px; margin-top: 4px; flex-direction: column; gap: 8px;">
+                <input type="number" id="codMixedTransfer" placeholder="ยอดโอน (บาท)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+                <input type="number" id="codMixedCash" placeholder="ยอดเงินสด (บาท)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+              </div>
+            </div>
+
+            <label class="radio-label payment-option-store" style="display: none; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="paymentMethod" value="จ่ายเงินหน้าร้าน" style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <span style="font-size: 15px;">🏪 ชำระเงินตอนมารับสินค้าที่หน้าร้าน</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Order Note / Remarks Section -->
+        <div class="checkout-section">
+          <h3>📝 หมายเหตุถึงทางร้าน (ถ้ามี)</h3>
+          <div class="form-group" style="margin-top: 8px;">
+            <textarea id="checkoutNote"
+              placeholder="ระบุข้อความเพิ่มเติม เช่น ฝากไว้ที่ป้อมยาม, โทรแจ้งก่อนถึง..." rows="2"
+              style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; font-size: 0.9rem; resize: vertical; background-color: var(--bg-color);"></textarea>
+          </div>
+        </div>
+
+        <!-- 4. Single-Point Payment Summary & Coupon Section -->
+        <div class="checkout-section">
+          <h3>🧾 4. สรุปยอดที่ต้องชำระ (ครบจบในจุดเดียว)</h3>
+          <div class="promo-code-box" id="promoCodeContainer" style="margin-top: 8px;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-              <div style="font-weight: 700; font-size: 14px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+              <div style="font-weight: 700; font-size: 13.5px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
                 <span>🎟️</span> โค้ดคูปองส่วนลด
               </div>
               <span id="couponBadge" style="display: none; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: #dcfce7; color: #15803d;">✓ ใช้คูปองแล้ว</span>
             </div>
             <div style="display: flex; gap: 8px;">
-              <input type="text" id="couponCodeInput" placeholder="พิมพ์โค้ดส่วนลด..." style="flex: 1; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" />
-              <button type="button" id="btnApplyCoupon" class="btn-primary" style="padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13.5px; white-space: nowrap;">ใช้โค้ด</button>
+              <input type="text" id="couponCodeInput" placeholder="พิมพ์โค้ดส่วนลด..." style="flex: 1; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" />
+              <button type="button" id="btnApplyCoupon" class="btn-primary" style="padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13.5px; white-space: nowrap;">ใช้โค้ด</button>
             </div>
             <div id="couponMessage" style="display: none; font-size: 12px; margin-top: 6px; font-weight: 500;"></div>
             <!-- Quick Coupon Recommendations -->
@@ -491,46 +516,37 @@
               <button type="button" class="coupon-chip" onclick="applyPromoChip('KUE10')" style="background: #fefce8; border: 1px dashed #eab308; color: #854d0e; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">✨ KUE10 (ลด 10% เมื่อซื้อครบ 150 บาท)</button>
             </div>
           </div>
-        </div>
 
-        <div class="checkout-section">
           <!-- Checkout Total Summary Card -->
           <div class="checkout-total-banner"
-            style="padding: 16px; border-radius: 12px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; margin-top: 14px;">
+            style="padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; margin-top: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);">
+            <div id="checkoutSummaryMethodPills" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.18); font-size: 12px;">
+              <span id="summaryPillShipping" style="background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); padding: 3px 9px; border-radius: 99px; font-weight: 600;">🛵 ให้ร้านจัดส่ง</span>
+              <span id="summaryPillPayment" style="background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); padding: 3px 9px; border-radius: 99px; font-weight: 600;">🏦 โอนเงินผ่านบัญชี</span>
+            </div>
+
             <div id="checkoutItemsList" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.15);"></div>
             <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;">
-              <span style="color: #cbd5e1;">ยอดรวมสินค้า:</span>
-              <strong id="checkoutSubtotalText" style="color: #ffffff;">฿0</strong>
+              <span style="color: #cbd5e1;">ค่าสินค้า (<span id="checkoutItemCountText">0 ชิ้น</span>):</span>
+              <strong id="checkoutSubtotalText" style="color: #ffffff;">0 บาท</strong>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;">
-              <span style="color: #38bdf8;">🚚 ค่าจัดส่ง (<span id="checkoutDistanceLabel">1 กม.</span>):</span>
-              <strong id="checkoutShippingFeeText" style="color: #38bdf8;">฿0</strong>
+              <span style="color: #38bdf8;">🚚 ค่าจัดส่ง (<span id="checkoutDistanceLabel">ยังไม่ปักหมุด</span>):</span>
+              <strong id="checkoutShippingFeeText" style="color: #fbbf24; font-size: 13px;">รอคำนวณค่าจัดส่ง กรุณาปักหมุด</strong>
             </div>
             <div id="checkoutCouponRow" style="display: none; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #4ade80;">
               <span>🎟️ ส่วนลดคูปอง (<span id="checkoutCouponCodeLabel"></span>):</span>
-              <strong id="checkoutCouponDiscountText">-฿0</strong>
+              <strong id="checkoutCouponDiscountText">-0 บาท</strong>
             </div>
             <div id="checkoutDiscountNote"
               style="font-size: 12px; color: #4ade80; margin-bottom: 8px; font-weight: 500;"></div>
             <div
               style="border-top: 1px dashed rgba(255,255,255,0.25); padding-top: 10px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 15px; font-weight: 600;">สุทธิที่ต้องชำระ:</span>
-              <strong id="checkoutTotalText" style="font-size: 22px; color: #facc15;">฿0</strong>
+              <span style="font-size: 15px; font-weight: 700;">ยอดที่ต้องจ่ายสุทธิ:</span>
+              <strong id="checkoutTotalText" style="font-size: 22px; color: #facc15;">0 บาท</strong>
             </div>
           </div>
         </div>
-
-        <!-- Order Note / Remarks Section -->
-        <div class="checkout-section">
-          <h3>📝 หมายเหตุ / โน๊ตถึงทางร้าน (ถ้ามี)</h3>
-          <div class="form-group" style="margin-top: 8px;">
-            <textarea id="checkoutNote"
-              placeholder="ระบุข้อความเพิ่มเติม เช่น ฝากไว้ที่ป้อมยาม, โทรแจ้งก่อนถึง, ไม่ใส่ถั่ว..." rows="2"
-              style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; font-size: 0.9rem; resize: vertical; background-color: var(--bg-color);"></textarea>
-          </div>
-        </div>
-
-
       </div>
 
       <div class="checkout-modal-footer">
@@ -575,7 +591,7 @@
     </div>
   </div>
 
-  <script src="catalog.js?v=36"></script>
+  <script src="catalog.js?v=38"></script>
 </body>
 
 </html>
