@@ -1,4 +1,5 @@
-const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
+
+    const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
 
     // Helper: ตรวจสอบและจัดรูปแบบเบอร์โทรศัพท์ (Thai Phone Validation)
     function cleanPhoneNumber(p) {
@@ -1648,6 +1649,9 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
 
     // ===== อัปเดตไฟล์แค็ตตาล็อก: Export สินค้าจาก Cloudflare D1 → products.json =====
     async function syncCatalog() {
+      if (!confirm('📥 ยืนยันการอัปเดตและดาวน์โหลดไฟล์แค็ตตาล็อกสินค้า (products.json) จากฐานข้อมูลหรือไม่?')) {
+        return;
+      }
       const btn = document.getElementById('syncCatalogBtn');
       if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังอัปเดตไฟล์...'; }
 
@@ -3610,6 +3614,18 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
       const isChecked = statusCb ? statusCb.checked : (String(currentViewingProduct.status).toLowerCase() !== 'inactive');
       const newStatus = !isChecked ? 'inactive' : (newStock < 1 ? 'out_of_stock' : 'active');
 
+      const unitInfo = getProductUnitInfo({ name: newName });
+      if (!confirm(
+        '💾 ยืนยันการบันทึกแก้ไขข้อมูลสินค้าใช่หรือไม่?\n\n' +
+        '• รหัสสินค้า (SKU): ' + productId + '\n' +
+        '• ชื่อสินค้า: ' + newName + '\n' +
+        '• ราคาขาย: ฿' + newPrice.toLocaleString() + ' / ' + unitInfo.unit + '\n' +
+        '• สต็อกคงเหลือ: ' + newStock.toLocaleString() + ' ' + unitInfo.unit + '\n' +
+        '• สถานะหน้าร้าน: ' + (isChecked ? '🟢 เปิดแสดง' : '⚪ ปิดซ่อน')
+      )) {
+        return;
+      }
+
       // อัปเดตใน Memory ของ Admin
       currentViewingProduct.name = newName;
       currentViewingProduct.price = newPrice;
@@ -3853,6 +3869,16 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
       if (event) event.stopPropagation();
       const product = allProducts.find(p => String(p.id) === String(productId));
       if (!product) return;
+
+      const actionLabel = isChecked ? '🟢 เปิดแสดงสินค้าหน้าร้าน' : '⚪ ปิดซ่อนสินค้าไม่ให้ลูกค้าเห็น';
+      const confirmMsg = `⚠️ ยืนยันการเปลี่ยนสถานะสินค้าหรือไม่?\n\n• สินค้า: ${product.name || productId}\n• รหัส SKU: ${productId}\n• สถานะใหม่: ${actionLabel}`;
+      if (!confirm(confirmMsg)) {
+        if (event && event.target && typeof event.target.checked === 'boolean') {
+          event.target.checked = !isChecked;
+        }
+        renderProductsList();
+        return;
+      }
 
       const newStatus = isChecked ? 'active' : 'inactive';
       product.status = newStatus;
@@ -4302,6 +4328,15 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
       const amount = type === 'fixed' ? rawVal : 0;
       const percent = type === 'percent' ? rawVal : 0;
 
+      const benefitDesc = type === 'percent'
+        ? `ลด ${percent}%` + (maxDiscount > 0 ? ` (สูงสุด ฿${maxDiscount.toLocaleString()})` : ' (ไม่จำกัดเพดาน)')
+        : type === 'shipping'
+          ? 'ฟรีค่าจัดส่ง'
+          : `ลด ฿${amount.toLocaleString()}`;
+      if (!confirm(`🎟️ ยืนยันการบันทึกโค้ดส่วนลด "${code}" หรือไม่?\n\n• สิทธิประโยชน์: ${benefitDesc}\n• ยอดซื้อขั้นต่ำ: ฿${minSpend.toLocaleString()}\n• สถานะ: ${isActive ? '🟢 เปิดใช้งาน' : '⚪ ปิดใช้งาน'}`)) {
+        return;
+      }
+
       const promoObj = {
         code,
         type,
@@ -4365,6 +4400,15 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
       if (event) event.stopPropagation();
       const promo = allPromoCodes.find(p => p.code === code);
       if (!promo) return;
+
+      const statusText = isChecked ? '🟢 เปิดใช้งาน' : '⚪ ปิดใช้งาน';
+      if (!confirm(`🎟️ ยืนยันการเปลี่ยนสถานะโค้ดส่วนลด "${code}" เป็น "${statusText}" ใช่หรือไม่?`)) {
+        if (event && event.target && typeof event.target.checked === 'boolean') {
+          event.target.checked = !isChecked;
+        }
+        renderPromoCodes();
+        return;
+      }
 
       promo.is_active = isChecked ? 1 : 0;
       try {
@@ -4457,6 +4501,9 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
     window.closePosposSyncModal = closePosposSyncModal;
 
     async function syncPosposFromAdmin() {
+      if (!confirm('🔄 ยืนยันการเชื่อมต่อและซิงค์ข้อมูลสต็อก/ราคาสินค้าจาก POSPOS หรือไม่?\n\nระบบจะดึงยอดสต็อกและราคาล่าสุดจาก POSPOS มาอัปเดตในระบบ')) {
+        return;
+      }
       const btn = document.getElementById('btnSyncPospos');
       const originalHtml = btn ? btn.innerHTML : '';
       if (btn) {
@@ -4581,3 +4628,280 @@ const GOOGLE_SCRIPT_URL = 'https://kuekoonkan-api.noperfecf.workers.dev';
       }
     }
     window.syncPosposFromAdmin = syncPosposFromAdmin;
+
+    // ==========================================
+    // DATABASE EXPORT & BACKUP SYSTEM (JSON / SQL / CSV)
+    // ==========================================
+    function openExportDatabaseModal() {
+      const modal = document.getElementById('exportDbModal');
+      if (!modal) return;
+
+      const elOrders = document.getElementById('expCountOrders');
+      const elProducts = document.getElementById('expCountProducts');
+      const elMembers = document.getElementById('expCountMembers');
+      const elPromos = document.getElementById('expCountPromos');
+
+      if (elOrders) elOrders.textContent = (allOrders ? allOrders.length : 0).toLocaleString();
+      if (elProducts) elProducts.textContent = (allProducts ? allProducts.length : 0).toLocaleString();
+      if (elMembers) elMembers.textContent = (allMembers ? allMembers.length : 0).toLocaleString();
+      if (elPromos) elPromos.textContent = (allPromoCodes ? allPromoCodes.length : 0).toLocaleString();
+
+      modal.classList.add('active');
+    }
+    window.openExportDatabaseModal = openExportDatabaseModal;
+
+    function closeExportDatabaseModal() {
+      const modal = document.getElementById('exportDbModal');
+      if (modal) modal.classList.remove('active');
+    }
+    window.closeExportDatabaseModal = closeExportDatabaseModal;
+
+    async function getCompleteDatabaseSnapshot() {
+      const statusText = document.getElementById('exportDbStatusText');
+      if (statusText) {
+        statusText.textContent = '⏳ กำลังดึงข้อมูลล่าสุดจากฐานข้อมูล...';
+        statusText.style.color = '#d97706';
+      }
+
+      // 1. ลองดึงจาก endpoint exportDatabase บน Cloudflare Worker ก่อน
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL + '?action=exportDatabase&_t=' + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.status === 'success' && data.tables) {
+            if (statusText) {
+              statusText.textContent = '✅ ดึงข้อมูลครบถ้วน';
+              statusText.style.color = '#059669';
+            }
+            return data;
+          }
+        }
+      } catch (e) {
+        console.warn('Direct exportDatabase endpoint fallback:', e);
+      }
+
+      // 2. Fallback: ถ้ายังไม่ได้โหลดตารางไหนในหน้าแอดมิน ให้ดึงให้ครบทุกตาราง
+      if (!allOrders || allOrders.length === 0) await fetchOrders(false);
+      if (!allProducts || allProducts.length === 0) await fetchProducts(false);
+      if (!allMembers || allMembers.length === 0) await fetchMembers(false);
+      if (!allPromoCodes || allPromoCodes.length === 0) await fetchPromoCodes(false);
+
+      if (statusText) {
+        statusText.textContent = '✅ ดึงข้อมูลครบถ้วน';
+        statusText.style.color = '#059669';
+      }
+
+      return {
+        status: 'success',
+        exportedAt: new Date().toISOString(),
+        store: 'ร้านเกื้อกูลกัน',
+        tables: {
+          orders: allOrders || [],
+          products: allProducts || [],
+          members: allMembers || [],
+          promo_codes: allPromoCodes || []
+        }
+      };
+    }
+
+    function triggerFileDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeSqlVal(val) {
+      if (val === null || val === undefined) return 'NULL';
+      if (typeof val === 'number' && !isNaN(val)) return String(val);
+      if (typeof val === 'object') {
+        return "'" + JSON.stringify(val).replace(/'/g, "''") + "'";
+      }
+      return "'" + String(val).replace(/'/g, "''") + "'";
+    }
+
+    function convertArrayToCsv(rows, columns) {
+      if (!Array.isArray(rows)) rows = [];
+      const headerLine = columns.map(c => '"' + String(c.label).replace(/"/g, '""') + '"').join(',');
+      const dataLines = rows.map(r => {
+        return columns.map(c => {
+          let val = typeof c.get === 'function' ? c.get(r) : r[c.key];
+          if (val === null || val === undefined) val = '';
+          else if (typeof val === 'object') val = JSON.stringify(val);
+          return '"' + String(val).replace(/"/g, '""') + '"';
+        }).join(',');
+      });
+      // ใส่ UTF-8 BOM (\uFEFF) เพื่อให้เปิดใน Microsoft Excel แล้วภาษาไทยไม่เพี้ยน
+      return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
+    }
+
+    async function exportDatabaseFile(mode) {
+      const modeNames = {
+        'full_json': 'ไฟล์ฐานข้อมูลทั้งหมดแบบ JSON (.json)',
+        'full_sql': 'ไฟล์ฐานข้อมูลทั้งหมดแบบ SQL Dump (.sql)',
+        'csv_orders': 'ตารางคำสั่งซื้อสำหรับ Excel (orders.csv)',
+        'csv_products': 'ตารางสินค้าสำหรับ Excel (products.csv)',
+        'csv_members': 'ตารางสมาชิกสำหรับ Excel (members.csv)',
+        'csv_promos': 'ตารางโค้ดส่วนลดสำหรับ Excel (promos.csv)'
+      };
+      const targetLabel = modeNames[mode] || 'ไฟล์ฐานข้อมูล';
+
+      if (!confirm('💾 ยืนยันการ Export และดาวน์โหลด "' + targetLabel + '" ออกมาจากระบบใช่หรือไม่?')) {
+        return;
+      }
+
+      const toast = showToast('กำลังเตรียมไฟล์ฐานข้อมูลสำหรับดาวน์โหลด...', 'loading');
+      try {
+        const snapshot = await getCompleteDatabaseSnapshot();
+        const t = snapshot.tables || {};
+        const dateTag = new Date().toISOString().slice(0, 10);
+
+        // อัปเดตตัวเลขใน Modal
+        if (document.getElementById('expCountOrders')) document.getElementById('expCountOrders').textContent = (t.orders?.length || 0).toLocaleString();
+        if (document.getElementById('expCountProducts')) document.getElementById('expCountProducts').textContent = (t.products?.length || 0).toLocaleString();
+        if (document.getElementById('expCountMembers')) document.getElementById('expCountMembers').textContent = (t.members?.length || 0).toLocaleString();
+        if (document.getElementById('expCountPromos')) document.getElementById('expCountPromos').textContent = (t.promo_codes?.length || 0).toLocaleString();
+
+        if (mode === 'full_json') {
+          const jsonStr = JSON.stringify(snapshot, null, 2);
+          triggerFileDownload(jsonStr, `kuekoonkan-database-backup-${dateTag}.json`, 'application/json;charset=utf-8');
+          if (toast && toast.parentNode) toast.remove();
+          showToast('ดาวน์โหลดไฟล์ฐานข้อมูล JSON สำเร็จ! 📦', 'success');
+          return;
+        }
+
+        if (mode === 'full_sql') {
+          let sql = `-- ====================================================\n`;
+          sql += `-- Database Backup: ร้านเกื้อกูลกัน (Cloudflare D1 / SQLite)\n`;
+          sql += `-- Exported At: ${snapshot.exportedAt}\n`;
+          sql += `-- ====================================================\n\n`;
+
+          // 1. Table: products
+          sql += `CREATE TABLE IF NOT EXISTS products (\n  id TEXT PRIMARY KEY,\n  name TEXT,\n  category TEXT,\n  price REAL DEFAULT 0,\n  desc TEXT,\n  img TEXT,\n  tag TEXT,\n  status TEXT DEFAULT 'active',\n  stock INTEGER DEFAULT 0,\n  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP\n);\n`;
+          (t.products || []).forEach(p => {
+            sql += `INSERT OR REPLACE INTO products (id, name, category, price, desc, img, tag, status, stock) VALUES (${escapeSqlVal(p.id)}, ${escapeSqlVal(p.name)}, ${escapeSqlVal(p.category)}, ${escapeSqlVal(Number(p.price || 0))}, ${escapeSqlVal(p.desc || '')}, ${escapeSqlVal(p.img || '')}, ${escapeSqlVal(p.tag || '')}, ${escapeSqlVal(p.status || 'active')}, ${escapeSqlVal(Number(p.stock || 0))});\n`;
+          });
+
+          // 2. Table: orders
+          sql += `\nCREATE TABLE IF NOT EXISTS orders (\n  order_id TEXT PRIMARY KEY,\n  timestamp TEXT,\n  user_id TEXT,\n  customer_name TEXT,\n  phone TEXT,\n  gps_location TEXT,\n  address_details TEXT,\n  slip_url TEXT,\n  total_price REAL DEFAULT 0,\n  status TEXT,\n  payment_method TEXT,\n  items_text TEXT,\n  items_json TEXT,\n  delivery_type TEXT,\n  preorder_time TEXT,\n  shipping_option TEXT,\n  note TEXT,\n  staff_name TEXT,\n  edit_history_json TEXT\n);\n`;
+          (t.orders || []).forEach(o => {
+            const oid = o.order_id || o.orderId || '';
+            const uid = o.user_id || o.userId || '';
+            const cname = o.customer_name || o.customerName || '';
+            const gps = o.gps_location || o.gpsLocation || '';
+            const addr = o.address_details || o.addressDetails || '';
+            const slip = o.slip_url || o.slipUrl || '';
+            const tot = Number(o.total_price ?? o.totalPrice ?? 0);
+            const pm = o.payment_method || o.paymentMethod || '';
+            const itxt = o.items_text || o.itemsText || '';
+            const ijson = o.items_json || (o.items ? JSON.stringify(o.items) : '[]');
+            const dtype = o.delivery_type || o.deliveryType || '';
+            const ptime = o.preorder_time || o.preorderTime || '';
+            const sopt = o.shipping_option || o.shippingOption || '';
+            const staff = o.staff_name || o.staffName || '';
+            const ehist = o.edit_history_json || (o.editHistory ? JSON.stringify(o.editHistory) : '[]');
+            sql += `INSERT OR REPLACE INTO orders (order_id, timestamp, user_id, customer_name, phone, gps_location, address_details, slip_url, total_price, status, payment_method, items_text, items_json, delivery_type, preorder_time, shipping_option, note, staff_name, edit_history_json) VALUES (${escapeSqlVal(oid)}, ${escapeSqlVal(o.timestamp || '')}, ${escapeSqlVal(uid)}, ${escapeSqlVal(cname)}, ${escapeSqlVal(o.phone || '')}, ${escapeSqlVal(gps)}, ${escapeSqlVal(addr)}, ${escapeSqlVal(slip)}, ${escapeSqlVal(tot)}, ${escapeSqlVal(o.status || '')}, ${escapeSqlVal(pm)}, ${escapeSqlVal(itxt)}, ${escapeSqlVal(ijson)}, ${escapeSqlVal(dtype)}, ${escapeSqlVal(ptime)}, ${escapeSqlVal(sopt)}, ${escapeSqlVal(o.note || '')}, ${escapeSqlVal(staff)}, ${escapeSqlVal(ehist)});\n`;
+          });
+
+          // 3. Table: members
+          sql += `\nCREATE TABLE IF NOT EXISTS members (\n  user_id TEXT PRIMARY KEY,\n  display_name TEXT,\n  status_message TEXT,\n  email TEXT,\n  picture_url TEXT,\n  phone TEXT,\n  gps_location TEXT,\n  address_details TEXT,\n  address_label TEXT,\n  saved_addresses_json TEXT,\n  registered_at TEXT\n);\n`;
+          (t.members || []).forEach(m => {
+            const uid = m.user_id || m.userId || '';
+            const dname = m.display_name || m.displayName || '';
+            const smsg = m.status_message || m.statusMessage || '';
+            const pic = m.picture_url || m.pictureUrl || '';
+            const gps = m.gps_location || m.gpsLocation || '';
+            const addr = m.address_details || m.addressDetails || '';
+            const alabel = m.address_label || m.addressLabel || '';
+            const saved = m.saved_addresses_json || m.savedAddresses || '[]';
+            const reg = m.registered_at || m.registeredAt || '';
+            sql += `INSERT OR REPLACE INTO members (user_id, display_name, status_message, email, picture_url, phone, gps_location, address_details, address_label, saved_addresses_json, registered_at) VALUES (${escapeSqlVal(uid)}, ${escapeSqlVal(dname)}, ${escapeSqlVal(smsg)}, ${escapeSqlVal(m.email || '')}, ${escapeSqlVal(pic)}, ${escapeSqlVal(m.phone || '')}, ${escapeSqlVal(gps)}, ${escapeSqlVal(addr)}, ${escapeSqlVal(alabel)}, ${escapeSqlVal(saved)}, ${escapeSqlVal(reg)});\n`;
+          });
+
+          // 4. Table: promo_codes
+          sql += `\nCREATE TABLE IF NOT EXISTS promo_codes (\n  code TEXT UNIQUE,\n  type TEXT,\n  amount REAL DEFAULT 0,\n  percent REAL DEFAULT 0,\n  min_spend REAL DEFAULT 0,\n  max_discount REAL DEFAULT 0,\n  description TEXT,\n  start_date TEXT,\n  end_date TEXT,\n  is_active INTEGER DEFAULT 1\n);\n`;
+          (t.promo_codes || []).forEach(c => {
+            sql += `INSERT OR REPLACE INTO promo_codes (code, type, amount, percent, min_spend, max_discount, description, start_date, end_date, is_active) VALUES (${escapeSqlVal(c.code)}, ${escapeSqlVal(c.type || 'fixed')}, ${escapeSqlVal(Number(c.amount || 0))}, ${escapeSqlVal(Number(c.percent || 0))}, ${escapeSqlVal(Number(c.min_spend || 0))}, ${escapeSqlVal(Number(c.max_discount || 0))}, ${escapeSqlVal(c.description || '')}, ${escapeSqlVal(c.start_date || '')}, ${escapeSqlVal(c.end_date || '')}, ${escapeSqlVal(Number(c.is_active ?? 1))});\n`;
+          });
+
+          triggerFileDownload(sql, `kuekoonkan-database-dump-${dateTag}.sql`, 'application/sql;charset=utf-8');
+          if (toast && toast.parentNode) toast.remove();
+          showToast('ดาวน์โหลดไฟล์ฐานข้อมูล SQL Dump สำเร็จ! 🗄️', 'success');
+          return;
+        }
+
+        if (mode === 'csv_orders') {
+          const csv = convertArrayToCsv(t.orders || [], [
+            { label: 'รหัสออเดอร์', get: r => r.order_id || r.orderId },
+            { label: 'วันเวลาที่สั่ง', get: r => r.timestamp },
+            { label: 'ชื่อลูกค้า', get: r => r.customer_name || r.customerName },
+            { label: 'เบอร์โทรศัพท์', get: r => r.phone },
+            { label: 'ยอดรวมสุทธิ (บาท)', get: r => r.total_price ?? r.totalPrice ?? 0 },
+            { label: 'สถานะ', get: r => r.status },
+            { label: 'วิธีชำระเงิน', get: r => r.payment_method || r.paymentMethod },
+            { label: 'การรับสินค้า', get: r => r.shipping_option || r.shippingOption },
+            { label: 'รอบส่ง/เวลา', get: r => r.preorder_time || r.preorderTime || r.delivery_type || r.deliveryType },
+            { label: 'รายการสินค้า', get: r => r.items_text || r.itemsText || (Array.isArray(r.items) ? r.items.map(i => `${i.name} x${i.qty}`).join(', ') : '') },
+            { label: 'ที่อยู่จัดส่ง', get: r => r.address_details || r.addressDetails },
+            { label: 'พิกัด GPS', get: r => r.gps_location || r.gpsLocation },
+            { label: 'พนักงานผู้ดูแล', get: r => r.staff_name || r.staffName || '' },
+            { label: 'หมายเหตุ', get: r => r.note || '' }
+          ]);
+          triggerFileDownload(csv, `kuekoonkan-orders-${dateTag}.csv`, 'text/csv;charset=utf-8');
+        } else if (mode === 'csv_products') {
+          const csv = convertArrayToCsv(t.products || [], [
+            { label: 'รหัสสินค้า (SKU)', get: r => r.id },
+            { label: 'ชื่อสินค้า', get: r => r.name },
+            { label: 'หมวดหมู่', get: r => r.category },
+            { label: 'ราคาขาย (บาท)', get: r => r.price },
+            { label: 'สต็อกคงเหลือ', get: r => r.stock ?? 0 },
+            { label: 'สถานะ', get: r => r.status },
+            { label: 'ป้ายกำกับ (Tag)', get: r => r.tag || '' },
+            { label: 'ลิงก์รูปภาพ', get: r => r.img || '' },
+            { label: 'คำอธิบาย', get: r => r.desc || '' }
+          ]);
+          triggerFileDownload(csv, `kuekoonkan-products-${dateTag}.csv`, 'text/csv;charset=utf-8');
+        } else if (mode === 'csv_members') {
+          const csv = convertArrayToCsv(t.members || [], [
+            { label: 'LINE User ID', get: r => r.user_id || r.userId },
+            { label: 'ชื่อลูกค้า', get: r => r.display_name || r.displayName },
+            { label: 'เบอร์โทรศัพท์', get: r => r.phone || '' },
+            { label: 'อีเมล', get: r => r.email || '' },
+            { label: 'ชื่อที่อยู่/ชื่อร้าน', get: r => r.address_label || r.addressLabel || '' },
+            { label: 'ที่อยู่จัดส่ง', get: r => r.address_details || r.addressDetails || '' },
+            { label: 'พิกัด GPS', get: r => r.gps_location || r.gpsLocation || '' },
+            { label: 'วันที่ลงทะเบียน', get: r => r.registered_at || r.registeredAt || '' }
+          ]);
+          triggerFileDownload(csv, `kuekoonkan-members-${dateTag}.csv`, 'text/csv;charset=utf-8');
+        } else if (mode === 'csv_promos') {
+          const csv = convertArrayToCsv(t.promo_codes || [], [
+            { label: 'รหัสคูปอง', get: r => r.code },
+            { label: 'ประเภท', get: r => r.type },
+            { label: 'ส่วนลด (บาท)', get: r => r.amount || 0 },
+            { label: 'ส่วนลด (%)', get: r => r.percent || 0 },
+            { label: 'ซื้อขั้นต่ำ (บาท)', get: r => r.min_spend || 0 },
+            { label: 'ลดสูงสุด (บาท)', get: r => r.max_discount || 0 },
+            { label: 'คำอธิบาย', get: r => r.description || '' },
+            { label: 'วันเริ่ม', get: r => r.start_date || '' },
+            { label: 'วันสิ้นสุด', get: r => r.end_date || '' },
+            { label: 'เปิดใช้งาน (1=เปิด, 0=ปิด)', get: r => r.is_active ?? 1 }
+          ]);
+          triggerFileDownload(csv, `kuekoonkan-promos-${dateTag}.csv`, 'text/csv;charset=utf-8');
+        }
+
+        if (toast && toast.parentNode) toast.remove();
+        showToast('ดาวน์โหลดไฟล์ CSV สำหรับ Excel สำเร็จ! 📊', 'success');
+      } catch (err) {
+        console.error('Export database error:', err);
+        if (toast && toast.parentNode) toast.remove();
+        showToast('เกิดข้อผิดพลาดในการ Export: ' + err.message, 'error');
+      }
+    }
+    window.exportDatabaseFile = exportDatabaseFile;
+
+  

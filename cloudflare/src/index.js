@@ -1115,6 +1115,34 @@ export default {
               total: promos.length
             });
           }
+
+          // Action: exportDatabase OR GET /api/export (ดึงข้อมูลฐานข้อมูล D1 ทั้งหมดเพื่อสำรองข้อมูล)
+          if (action === 'exportDatabase' || url.pathname === '/api/export') {
+            try {
+              const [ordersRes, productsRes, membersRes, promosRes, statusesRes] = await Promise.all([
+                db.prepare('SELECT * FROM orders ORDER BY timestamp DESC').all().catch(() => ({ results: [] })),
+                db.prepare('SELECT * FROM products ORDER BY id ASC').all().catch(() => ({ results: [] })),
+                db.prepare('SELECT * FROM members ORDER BY registered_at DESC').all().catch(() => ({ results: [] })),
+                db.prepare('SELECT * FROM promo_codes ORDER BY id DESC').all().catch(() => ({ results: [] })),
+                db.prepare('SELECT * FROM product_statuses').all().catch(() => ({ results: [] })),
+              ]);
+
+              return jsonResponse({
+                status: 'success',
+                exportedAt: new Date().toISOString(),
+                store: 'ร้านเกื้อกูลกัน',
+                tables: {
+                  orders: ordersRes.results || [],
+                  products: productsRes.results || [],
+                  members: membersRes.results || [],
+                  promo_codes: promosRes.results || [],
+                  product_statuses: statusesRes.results || [],
+                },
+              });
+            } catch (expErr) {
+              return jsonResponse({ status: 'error', message: expErr.message }, 500);
+            }
+          }
         }
 
         // ==========================================
