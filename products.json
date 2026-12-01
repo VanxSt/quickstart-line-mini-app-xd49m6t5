@@ -1,7 +1,7 @@
 {
   "status": "success",
   "total": 3742,
-  "lastUpdated": "2026-11-02T07:45:46.501Z",
+  "lastUpdated": "2026-12-01T11:13:35.604Z",
   "products": [
     {
       "id": "1-502861",
@@ -308,11 +308,11 @@
       "category": "เครื่องดื่ม",
       "price": 153,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795875241288-9166664862.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 14
     },
     {
@@ -412,11 +412,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 2200,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795685419793-9347476249.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -1439,11 +1439,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 99,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795890682658-3634480588.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -1478,11 +1478,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 65,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795890170127-4282107637.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -1660,11 +1660,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 730,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796117984142-40036108617.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -1712,11 +1712,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 140,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796066779745-48997975107.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -2401,11 +2401,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 105,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795979265354-2286281997.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -2791,11 +2791,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1490,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795695555883-4152437476.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -2804,11 +2804,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 258,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795695956363-4358962176.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -2817,11 +2817,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 422,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795695281260-5312364361.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -2973,11 +2973,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 365,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795891460251-05234482610.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -3038,11 +3038,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1500,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795965990489-10958707634.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -3103,11 +3103,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 38,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795801360458-2066527493.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -3220,11 +3220,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 2900,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795805638550-9674097462.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -3259,11 +3259,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 680,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795804634046-6324693949.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -3285,11 +3285,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 2790,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795805039356-5422278272.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -3649,11 +3649,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 495,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795790854208-1292471805.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 4
     },
     {
@@ -3792,11 +3792,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 1240,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796059304412-11018878286.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -3805,11 +3805,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 95,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796059505517-4861185952.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -3818,11 +3818,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 735,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796060271376-1129753581.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -3831,11 +3831,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 70,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796059753739-71059554729.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -3857,11 +3857,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 52,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796058529209-54469329105.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -4117,11 +4117,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 255,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795889267354-0975128762.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 7
     },
     {
@@ -4130,11 +4130,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 185,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795889555886-33838510563.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 5
     },
     {
@@ -4156,11 +4156,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1555,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795889967089-1095110881093.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 4
     },
     {
@@ -4182,11 +4182,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 180,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796066854605-4383851867.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -4195,11 +4195,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 288,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796061202302-3445389369.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -4221,11 +4221,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 787,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796062228296-286934410106.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -4247,11 +4247,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 263,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796063121761-25913399105.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -4260,11 +4260,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 98,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796064211529-31056537392.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -4377,11 +4377,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 530,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795975178373-9142395105.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -5001,11 +5001,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1108,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795885386219-8258511419.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5131,11 +5131,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 530,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795802028905-2193096671.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5144,11 +5144,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 480,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795803764955-3422455397.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5170,11 +5170,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 69,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795513299550-12826102288.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5495,11 +5495,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 143,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795974202395-7339565336.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -5508,11 +5508,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 730,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795969696460-3724967548.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5521,11 +5521,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 760,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795972300498-211718108510.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5534,11 +5534,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 132,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795973601589-6975353512.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -5547,11 +5547,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 665,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795971949552-7826733115.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5560,11 +5560,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 847,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795969009255-1884568717.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5586,11 +5586,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 180,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795982722526-4417767995.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 11
     },
     {
@@ -5599,11 +5599,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 380,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795983185649-332731010944.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -5612,11 +5612,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 300,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795976464401-5785575266.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -5989,11 +5989,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1072,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796060942915-9651866126.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -6054,11 +6054,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 79,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795872742514-0555974979.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -6080,11 +6080,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 165,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795874845882-61057466872.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -6106,11 +6106,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 372,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795874608290-8007447575.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -6119,11 +6119,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 54,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795871894549-5862769182.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -6132,11 +6132,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 745,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795873669044-43817275104.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -6392,11 +6392,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 162,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795539731358-9297827721.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -6574,11 +6574,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 1070,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795891076524-87311025495.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -6600,11 +6600,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 86,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795691924273-1385365319.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -6626,11 +6626,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 195,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795692381781-81011242280.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -8238,11 +8238,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 140,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795875830283-109551051529.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -8342,11 +8342,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 56,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796064880779-910399810632.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -8420,11 +8420,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 330,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796065267185-103109253150.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -8732,11 +8732,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 127,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795851453697-09010996911.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -9252,11 +9252,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 162,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795880700355-7042789964.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -9265,11 +9265,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 550,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795877776118-109011221094.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -9603,11 +9603,11 @@
       "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
       "price": 192,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795547265059-6465292260.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 11
     },
     {
@@ -9928,11 +9928,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 288,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795881695379-7972636322.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -9941,11 +9941,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 600,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795878187484-714191071020.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -9954,11 +9954,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 1113,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795879222889-3502731143.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -9967,11 +9967,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 115,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795851340984-16821089978.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -10916,11 +10916,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 56,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796065852574-10075326825.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -10929,11 +10929,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 776,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795692991543-2790922657.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 4
     },
     {
@@ -11930,11 +11930,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 515,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795868045783-10651059755.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -12619,11 +12619,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 1700,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795884702762-74511027552.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -12723,11 +12723,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 150,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795865162650-43231090615.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -13009,11 +13009,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 182,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796018302568-4961570087.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -15583,11 +15583,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 900,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795863445869-2390770984.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -15648,11 +15648,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 188,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795803405545-2687468953.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -15765,11 +15765,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 210,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795803972051-9882429628.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -15791,11 +15791,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 710,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795804249037-8124396797.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -15817,11 +15817,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 567,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795801913530-2956646969.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -15843,11 +15843,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 940,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795801668660-04743779810.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -15934,11 +15934,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 635,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795802804720-2925389134.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -15947,11 +15947,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1750,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795803123268-524510822510.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -15960,11 +15960,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 910,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795802386935-46351065925.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -16012,11 +16012,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 280,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795804418211-910598109376.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 9
     },
     {
@@ -16025,11 +16025,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 56,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795805492106-3979146352.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -16038,11 +16038,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 622,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795805310740-11579721041.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -16233,11 +16233,11 @@
       "category": "เครื่องดื่ม",
       "price": 92,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795694122651-87101529847.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 228
     },
     {
@@ -17364,11 +17364,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 75,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1793950883805-1331132184.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 4
     },
     {
@@ -19613,11 +19613,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 292,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796066095543-8799866410.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 4
     },
     {
@@ -19951,11 +19951,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 27,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795513169654-7616921334.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -20029,11 +20029,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 327,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795548868904-713746103010.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 6
     },
     {
@@ -22265,11 +22265,11 @@
       "category": "เครื่องดื่ม",
       "price": 23,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795509749333-10217200759.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -22785,11 +22785,11 @@
       "category": "เครื่องดื่ม",
       "price": 89,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795513123868-34716693010.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -23682,11 +23682,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 56,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796117436836-70701107173.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -24371,11 +24371,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 7,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795508237563-9237991159.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -25931,11 +25931,11 @@
       "category": "ของใช้ในบ้านและส่วนตัว",
       "price": 1410,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795864601039-5210529101044.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -26698,11 +26698,11 @@
       "category": "เครื่องดื่ม",
       "price": 56,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795976952596-881089731033.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -27049,11 +27049,11 @@
       "category": "เครื่องดื่ม",
       "price": 132,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795883934010-1999038981.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -27348,11 +27348,11 @@
       "category": "เครื่องดื่ม",
       "price": 35,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796057495480-25628261074.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 96
     },
     {
@@ -27361,11 +27361,11 @@
       "category": "เครื่องดื่ม",
       "price": 182,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796057650761-10311399136.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 8
     },
     {
@@ -27374,11 +27374,11 @@
       "category": "เครื่องดื่ม",
       "price": 325,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796057229883-3607383937.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 40
     },
     {
@@ -27400,11 +27400,11 @@
       "category": "เครื่องดื่ม",
       "price": 1500,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796057599534-68710508669.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 55
     },
     {
@@ -28037,11 +28037,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 610,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795972785767-2727985197.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -29090,11 +29090,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 335,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796113527914-2146875798.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -29129,11 +29129,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 2270,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796067616136-8734758253.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -29155,11 +29155,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1275,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796111729069-45120963100.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -29181,11 +29181,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 259,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796115562132-63683210155.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -29207,11 +29207,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 88,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796116732263-3255386835.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -30559,11 +30559,11 @@
       "category": "เครื่องดื่ม",
       "price": 2,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795513029054-4015269813.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -31833,11 +31833,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 330,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796117706879-1914669798.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 10
     },
     {
@@ -32301,11 +32301,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 325,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795694374452-1010191011634.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -32808,11 +32808,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 10,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1793951503981-1324394874.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -32938,11 +32938,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 90,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1793951314405-5296037196.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 24
     },
     {
@@ -34147,11 +34147,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 379,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795596169147-58308907108.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 28
     },
     {
@@ -34732,11 +34732,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 4337,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795687530931-0962481339.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 21
     },
     {
@@ -35876,11 +35876,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 805,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795513217496-3434424723.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -36318,11 +36318,11 @@
       "category": "วัตถุดิบทำเครื่องดื่ม",
       "price": 567,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795974885518-627291099104.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -38853,11 +38853,11 @@
       "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
       "price": 620,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796056940292-91026676020.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -38918,11 +38918,11 @@
       "category": "เครื่องดื่ม",
       "price": 2550,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795790744758-4580095284.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -39750,11 +39750,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 52,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796118176549-4676814727.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 8
     },
     {
@@ -39763,11 +39763,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 45,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796120304171-7332985544.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -39815,11 +39815,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 50,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796120099330-2481711782.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -39854,11 +39854,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 530,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796119506986-8482049108.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -39867,11 +39867,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 587,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796119023328-6354881946.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -40777,11 +40777,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 33,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795326235885-510181097809.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -43793,11 +43793,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 80,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795802524138-53978610841.jpg",
       "tag": "ยอดนิยม",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -45223,11 +45223,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 1124,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1794203353306-0838982611.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 2
     },
     {
@@ -45587,11 +45587,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 48,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795806235737-93633108287.jpg",
       "tag": "ยอดนิยม",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 7
     },
     {
@@ -46601,11 +46601,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 1185,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796060627168-3666449205.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 3
     },
     {
@@ -46978,11 +46978,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 755,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795978958105-2247616292.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -46991,11 +46991,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 317,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795985565097-1644279711.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -47433,11 +47433,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 10,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1793951227632-26364754810.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 5
     },
     {
@@ -47537,11 +47537,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 52,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1793951570448-24151911039.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 14
     },
     {
@@ -47641,11 +47641,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 628,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795884927873-759871022103.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 1
     },
     {
@@ -48473,11 +48473,11 @@
       "category": "วัตถุดิบอาหาร เครื่องปรุง",
       "price": 225,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1793951017574-3619377296.jpg",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 84
     },
     {
@@ -48499,11 +48499,11 @@
       "category": "วัตถุดิบเบเกอร์รี่",
       "price": 220,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1795978003801-8823436608.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {
@@ -48525,11 +48525,11 @@
       "category": "ถุง โฟมและบรรจุภัณฑ์",
       "price": 90,
       "desc": "",
-      "img": "",
+      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1796118344466-7436219201.jpg",
       "tag": "",
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
-      "updated_at": "2026-11-02 07:38:34",
+      "updated_at": "2026-12-01 11:13:35",
       "stock": 0
     },
     {

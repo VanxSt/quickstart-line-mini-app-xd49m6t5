@@ -1,12 +1,16 @@
 {
   "framework": null,
-  "buildCommand": "",
+  "buildCommand": "cd admin-app && npm install && npm run build",
   "outputDirectory": ".",
   "cleanUrls": true,
   "rewrites": [
     {
       "source": "/admin",
-      "destination": "/admin.html"
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/admin/index.html"
     },
     {
       "source": "/second",

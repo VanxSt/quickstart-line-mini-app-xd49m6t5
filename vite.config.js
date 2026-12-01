@@ -111,13 +111,27 @@ function posposLocalProxyPlugin() {
 
 export default defineConfig({
   base: './',
-  plugins: [posposLocalProxyPlugin()],
+  plugins: [
+    posposLocalProxyPlugin(),
+    {
+      name: 'admin-spa-redirect',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === '/admin' || req.url === '/admin.html') {
+            res.writeHead(302, { Location: '/admin/' });
+            res.end();
+            return;
+          }
+          next();
+        });
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
         second: resolve(__dirname, 'second.html'),
-        admin: resolve(__dirname, 'admin.html'),
       },
     },
   },

@@ -54,6 +54,88 @@ function isValidThaiPhone(p) {
   return true;
 }
 
+const FULL_OWNER_PERMISSIONS = {
+  dashboard: true,
+  orders_view: true,
+  orders_manage: true,
+  products_view: true,
+  products_manage: true,
+  members: true,
+  promos: true,
+  export_db: true,
+  staff_logs: true,
+};
+
+async function ensureAdminTables(db) {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      username TEXT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      password TEXT NOT NULL,
+      role TEXT DEFAULT 'staff',
+      permissions_json TEXT DEFAULT '{}',
+      is_active INTEGER DEFAULT 1,
+      last_login_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS admin_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      timestamp TEXT NOT NULL,
+      username TEXT NOT NULL,
+      staff_name TEXT NOT NULL,
+      role TEXT DEFAULT 'staff',
+      action_type TEXT NOT NULL,
+      action_label TEXT NOT NULL,
+      target_id TEXT DEFAULT '',
+      details TEXT DEFAULT ''
+    )
+  `).run();
+
+  const cntRow = await db.prepare('SELECT COUNT(*) as cnt FROM admin_users').first();
+  if (!cntRow || Number(cntRow.cnt) === 0) {
+    await db
+      .prepare(`
+        INSERT OR IGNORE INTO admin_users (username, display_name, password, role, permissions_json, is_active)
+        VALUES (?, ?, ?, ?, ?, 1)
+      `)
+      .bind(
+        'admin',
+        'เจ้าของร้าน (Super Admin)',
+        'admin1234',
+        'owner',
+        JSON.stringify(FULL_OWNER_PERMISSIONS)
+      )
+      .run();
+  }
+}
+
+async function recordAdminLog(db, entry = {}) {
+  try {
+    await db
+      .prepare(`
+        INSERT INTO admin_logs (timestamp, username, staff_name, role, action_type, action_label, target_id, details)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      .bind(
+        new Date().toISOString(),
+        String(entry.username || 'system').trim(),
+        String(entry.staffName || entry.username || 'ระบบ').trim(),
+        String(entry.role || 'staff').trim(),
+        String(entry.actionType || 'SYSTEM').trim(),
+        String(entry.actionLabel || 'ดำเนินการ').trim(),
+        String(entry.targetId || '').trim(),
+        String(entry.details || '').trim()
+      )
+      .run();
+  } catch (e) {
+    console.error('recordAdminLog error:', e);
+  }
+}
+
 // Flex Message Builder (ตรงตามระบบเดิม สวยงาม รองรับทุกสถานะ)
 function buildStatusFlexMessage(title, orderId, bodyText, headerBgColor, name, phone, shippingOption, deliveryType, preorderTime, items, totalPrice, paymentMethod = '-') {
   const cartItems = Array.isArray(items) ? items : [];
@@ -826,21 +908,68 @@ export default {
 
           // Action: getAllMembers OR GET /api/members
           if (action === 'getAllMembers' || (url.pathname === '/api/members' && !url.searchParams.get('userId'))) {
+            // ล้างรายการจำลองจากหน้าเว็บ (เช่น web-user) ที่มีเบอร์โทรซ้ำกับบัญชีจริงใน D1 ออกอัตโนมัติ
+            try {
+              await db.prepare(`
+                DELETE FROM members
+                WHERE (user_id IN ('web-user', 'web-test-user', 'guest', 'MEMBER-LINE', 'unknown') OR user_id LIKE 'PHONE_%' OR user_id LIKE 'WEB_%')
+                  AND phone != ''
+                  AND phone IN (
+                    SELECT phone FROM members
+                    WHERE user_id NOT IN ('web-user', 'web-test-user', 'guest', 'MEMBER-LINE', 'unknown')
+                      AND user_id NOT LIKE 'PHONE_%'
+                      AND user_id NOT LIKE 'WEB_%'
+                      AND phone != ''
+                  )
+              `).run();
+            } catch (e) {}
+
             const { results } = await db.prepare('SELECT * FROM members ORDER BY registered_at DESC').all();
-            const members = (results || []).map((m) => ({
-              registeredAt: m.registered_at,
-              userId: m.user_id,
-              displayName: m.display_name,
-              statusMessage: m.status_message,
-              email: m.email,
-              pictureUrl: m.picture_url,
-              phone: m.phone,
-              gpsLocation: m.gps_location,
-              addressDetails: m.address_details,
-              addressLabel: m.address_label,
-              savedAddresses: m.saved_addresses_json || '[]',
-            }));
-            return jsonResponse({ status: 'success', members });
+            const dedupByPhone = new Map();
+            const finalMembers = [];
+
+            for (const m of (results || [])) {
+              const uid = String(m.user_id || '').trim();
+              const cleanP = cleanPhoneNumber(m.phone || '');
+              const validP = isValidThaiPhone(cleanP) ? cleanP : '';
+              const isRealLine = /^U[0-9a-f]{16,}$/i.test(uid);
+
+              const mapped = {
+                registeredAt: m.registered_at,
+                userId: uid,
+                displayName: m.display_name,
+                statusMessage: m.status_message,
+                email: m.email,
+                pictureUrl: m.picture_url,
+                phone: validP || m.phone,
+                gpsLocation: m.gps_location,
+                addressDetails: m.address_details,
+                addressLabel: m.address_label,
+                savedAddresses: m.saved_addresses_json || '[]',
+              };
+
+              if (validP && dedupByPhone.has(validP)) {
+                const existing = dedupByPhone.get(validP);
+                if (isRealLine && !/^U[0-9a-f]{16,}$/i.test(existing.userId)) {
+                  existing.userId = uid;
+                }
+                existing.displayName = existing.displayName || mapped.displayName;
+                existing.statusMessage = existing.statusMessage || mapped.statusMessage;
+                existing.email = existing.email || mapped.email;
+                existing.pictureUrl = existing.pictureUrl || mapped.pictureUrl;
+                existing.gpsLocation = existing.gpsLocation || mapped.gpsLocation;
+                existing.addressDetails = existing.addressDetails || mapped.addressDetails;
+                existing.addressLabel = existing.addressLabel || mapped.addressLabel;
+                if ((!existing.savedAddresses || existing.savedAddresses === '[]') && mapped.savedAddresses && mapped.savedAddresses !== '[]') {
+                  existing.savedAddresses = mapped.savedAddresses;
+                }
+              } else {
+                if (validP) dedupByPhone.set(validP, mapped);
+                finalMembers.push(mapped);
+              }
+            }
+
+            return jsonResponse({ status: 'success', members: finalMembers });
           }
 
           // Action: Member Profile Lookup (via ?userId=... OR /api/members?userId=...)
@@ -1143,6 +1272,56 @@ export default {
               return jsonResponse({ status: 'error', message: expErr.message }, 500);
             }
           }
+
+          // Action: getAdminLoginProfiles (รายชื่อพนักงานสำหรับเลือกตอนเข้าสู่ระบบ — ไม่คืนรหัสผ่าน)
+          if (action === 'getAdminLoginProfiles' || url.pathname === '/api/admin/profiles') {
+            await ensureAdminTables(db);
+            const { results } = await db
+              .prepare('SELECT username, display_name, role, is_active FROM admin_users WHERE is_active = 1 ORDER BY CASE WHEN role = "owner" THEN 0 WHEN role = "manager" THEN 1 ELSE 2 END, username ASC')
+              .all();
+            const profiles = (results || []).map((u) => ({
+              username: u.username,
+              displayName: u.display_name,
+              role: u.role,
+            }));
+            return jsonResponse({ status: 'success', profiles });
+          }
+
+          // Action: getAdminUsers (รายการรหัสพนักงานและสิทธิ์ทั้งหมด สำหรับหน้าจัดการพนักงาน)
+          if (action === 'getAdminUsers' || url.pathname === '/api/admin/users') {
+            await ensureAdminTables(db);
+            const { results } = await db
+              .prepare('SELECT username, display_name, role, permissions_json, is_active, last_login_at, created_at, updated_at FROM admin_users ORDER BY CASE WHEN role = "owner" THEN 0 WHEN role = "manager" THEN 1 ELSE 2 END, created_at ASC')
+              .all();
+            const users = (results || []).map((u) => {
+              let perms = {};
+              try {
+                perms = JSON.parse(u.permissions_json || '{}');
+              } catch {}
+              if (u.role === 'owner') perms = { ...FULL_OWNER_PERMISSIONS };
+              return {
+                username: u.username,
+                displayName: u.display_name,
+                role: u.role,
+                permissions: perms,
+                isActive: Number(u.is_active) === 1,
+                lastLoginAt: u.last_login_at || '',
+                createdAt: u.created_at || '',
+              };
+            });
+            return jsonResponse({ status: 'success', users });
+          }
+
+          // Action: getAdminLogs (ประวัติการกดคำสั่งของแอดมินและพนักงานทั้งหมด)
+          if (action === 'getAdminLogs' || url.pathname === '/api/admin/logs') {
+            await ensureAdminTables(db);
+            const limit = Math.min(1000, Math.max(20, Number(url.searchParams.get('limit') || 400)));
+            const { results } = await db
+              .prepare('SELECT * FROM admin_logs ORDER BY id DESC LIMIT ?')
+              .bind(limit)
+              .all();
+            return jsonResponse({ status: 'success', logs: results || [] });
+          }
         }
 
         // ==========================================
@@ -1158,6 +1337,214 @@ export default {
           }
 
           const postAction = postData.action || '';
+
+          // Auto-record Staff Audit Log when _audit metadata is attached to any Admin request
+          if (postData && postData._audit && postData._audit.actionLabel) {
+            await ensureAdminTables(db);
+            await recordAdminLog(db, postData._audit);
+          }
+
+          // Admin Multi-User Login
+          if (postAction === 'adminLogin' || url.pathname === '/api/admin/login') {
+            await ensureAdminTables(db);
+            const rawUser = String(postData.username || 'admin').trim().toLowerCase();
+            const rawPwd = String(postData.password || '');
+
+            const userRow = await db
+              .prepare('SELECT * FROM admin_users WHERE LOWER(username) = ?')
+              .bind(rawUser)
+              .first();
+
+            if (!userRow) {
+              await recordAdminLog(db, {
+                username: rawUser || 'unknown',
+                staffName: rawUser || 'ไม่ทราบรหัส',
+                role: 'unknown',
+                actionType: 'AUTH',
+                actionLabel: 'เข้าสู่ระบบไม่สำเร็จ (ไม่พบรหัสพนักงาน)',
+                targetId: rawUser,
+                details: `พยายามล็อกอินด้วยรหัสผู้ใช้งาน "${rawUser}" ที่ไม่มีในระบบ`,
+              });
+              return jsonResponse({ status: 'error', message: 'ไม่พบรหัสผู้ใช้งานนี้ในระบบ' }, 401);
+            }
+
+            if (Number(userRow.is_active) !== 1) {
+              await recordAdminLog(db, {
+                username: userRow.username,
+                staffName: userRow.display_name,
+                role: userRow.role,
+                actionType: 'AUTH',
+                actionLabel: 'พยายามเข้าสู่ระบบ (บัญชีถูกระงับ)',
+                targetId: userRow.username,
+                details: 'บัญชีนี้ถูกปิดระงับการใช้งานชั่วคราว',
+              });
+              return jsonResponse({ status: 'error', message: 'รหัสพนักงานนี้ถูกระงับการใช้งานชั่วคราว กรุณาติดต่อเจ้าของร้าน' }, 403);
+            }
+
+            if (userRow.password !== rawPwd) {
+              await recordAdminLog(db, {
+                username: userRow.username,
+                staffName: userRow.display_name,
+                role: userRow.role,
+                actionType: 'AUTH',
+                actionLabel: 'กรอกรหัสผ่านผิด',
+                targetId: userRow.username,
+                details: `ใส่รหัสผ่านผิดสำหรับบัญชี "${userRow.display_name}" (${userRow.username})`,
+              });
+              return jsonResponse({ status: 'error', message: 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง' }, 401);
+            }
+
+            const nowIso = new Date().toISOString();
+            await db
+              .prepare('UPDATE admin_users SET last_login_at = ? WHERE username = ?')
+              .bind(nowIso, userRow.username)
+              .run();
+
+            let perms = {};
+            try {
+              perms = JSON.parse(userRow.permissions_json || '{}');
+            } catch {}
+            if (userRow.role === 'owner') perms = { ...FULL_OWNER_PERMISSIONS };
+
+            await recordAdminLog(db, {
+              username: userRow.username,
+              staffName: userRow.display_name,
+              role: userRow.role,
+              actionType: 'AUTH',
+              actionLabel: 'เข้าสู่ระบบสำเร็จ',
+              targetId: userRow.username,
+              details: `เข้าใช้งานระบบหลังบ้านในฐานะ "${userRow.display_name}" (${userRow.role})`,
+            });
+
+            return jsonResponse({
+              status: 'success',
+              user: {
+                username: userRow.username,
+                displayName: userRow.display_name,
+                role: userRow.role,
+                permissions: perms,
+                lastLoginAt: nowIso,
+              },
+            });
+          }
+
+          // Standalone Admin Log Action (เช่น ออกจากระบบ, กด Export ไฟล์)
+          if (postAction === 'logAdminAction' || url.pathname === '/api/admin/log') {
+            await ensureAdminTables(db);
+            await recordAdminLog(db, postData.log || postData);
+            return jsonResponse({ status: 'success' });
+          }
+
+          // Create or Update Staff Account & Permissions
+          if (postAction === 'saveAdminUser' || url.pathname === '/api/admin/users/save') {
+            await ensureAdminTables(db);
+            const rawUsername = String(postData.username || '')
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9_.-]/g, '');
+            const displayName = String(postData.displayName || '').trim();
+            const newPassword = String(postData.password || '');
+            let role = String(postData.role || 'staff').trim();
+            let isActive = postData.isActive === false || Number(postData.isActive) === 0 ? 0 : 1;
+            let permissions = postData.permissions && typeof postData.permissions === 'object'
+              ? postData.permissions
+              : {};
+
+            if (!rawUsername || !displayName) {
+              return jsonResponse({ status: 'error', message: 'กรุณาระบุรหัสผู้ใช้งาน (Username) และชื่อพนักงาน' }, 400);
+            }
+
+            // ป้องกันการปิดกั้นรหัสเจ้าของร้านหลัก 'admin'
+            if (rawUsername === 'admin') {
+              role = 'owner';
+              isActive = 1;
+              permissions = { ...FULL_OWNER_PERMISSIONS };
+            } else if (role === 'owner') {
+              permissions = { ...FULL_OWNER_PERMISSIONS };
+            }
+
+            const existing = await db
+              .prepare('SELECT * FROM admin_users WHERE username = ?')
+              .bind(rawUsername)
+              .first();
+
+            if (!existing && (!newPassword || newPassword.length < 4)) {
+              return jsonResponse({ status: 'error', message: 'กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษรสำหรับรหัสพนักงานใหม่' }, 400);
+            }
+
+            const finalPwd = newPassword && newPassword.length >= 4
+              ? newPassword
+              : (existing ? existing.password : '1234');
+
+            await db
+              .prepare(`
+                INSERT INTO admin_users (username, display_name, password, role, permissions_json, is_active, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(username) DO UPDATE SET
+                  display_name = excluded.display_name,
+                  password = excluded.password,
+                  role = excluded.role,
+                  permissions_json = excluded.permissions_json,
+                  is_active = excluded.is_active,
+                  updated_at = CURRENT_TIMESTAMP
+              `)
+              .bind(
+                rawUsername,
+                displayName,
+                finalPwd,
+                role,
+                JSON.stringify(permissions),
+                isActive
+              )
+              .run();
+
+            return jsonResponse({
+              status: 'success',
+              message: existing ? 'อัปเดตข้อมูลและสิทธิ์พนักงานเรียบร้อยแล้ว' : 'สร้างรหัสพนักงานใหม่เรียบร้อยแล้ว',
+            });
+          }
+
+          // Delete Staff Account
+          if (postAction === 'deleteAdminUser' || url.pathname === '/api/admin/users/delete') {
+            await ensureAdminTables(db);
+            const targetUser = String(postData.username || '').trim().toLowerCase();
+            if (!targetUser || targetUser === 'admin') {
+              return jsonResponse({ status: 'error', message: 'ไม่สามารถลบบัญชีเจ้าของร้านหลัก (admin) ได้' }, 400);
+            }
+            await db.prepare('DELETE FROM admin_users WHERE username = ?').bind(targetUser).run();
+            return jsonResponse({ status: 'success', message: `ลบรหัสพนักงาน ${targetUser} เรียบร้อยแล้ว` });
+          }
+
+          // Self Change Password
+          if (postAction === 'changeMyAdminPassword') {
+            await ensureAdminTables(db);
+            const uname = String(postData.username || '').trim().toLowerCase();
+            const curPwd = String(postData.currentPassword || '');
+            const newPwd = String(postData.newPassword || '');
+            if (!uname || !newPwd || newPwd.length < 4) {
+              return jsonResponse({ status: 'error', message: 'รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร' }, 400);
+            }
+            const userRow = await db.prepare('SELECT * FROM admin_users WHERE username = ?').bind(uname).first();
+            if (!userRow || userRow.password !== curPwd) {
+              return jsonResponse({ status: 'error', message: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' }, 401);
+            }
+            await db
+              .prepare('UPDATE admin_users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE username = ?')
+              .bind(newPwd, uname)
+              .run();
+
+            await recordAdminLog(db, {
+              username: userRow.username,
+              staffName: userRow.display_name,
+              role: userRow.role,
+              actionType: 'AUTH',
+              actionLabel: 'เปลี่ยนรหัสผ่านส่วนตัว',
+              targetId: userRow.username,
+              details: `${userRow.display_name} เปลี่ยนรหัสผ่านเข้าใช้งานของตนเอง`,
+            });
+
+            return jsonResponse({ status: 'success', message: 'เปลี่ยนรหัสผ่านสำเร็จ' });
+          }
 
           // 1. ตรวจสอบ LINE Webhook Events
           if (url.pathname === '/webhook' || (postData.events && Array.isArray(postData.events))) {
@@ -1679,10 +2066,24 @@ export default {
               )
               .run();
 
-            // บันทึก/อัปเดตที่อยู่สมาชิกล่าสุด
-            if (data.userId && data.userId !== 'unknown' && data.userId !== 'web-test-user') {
+            // บันทึก/อัปเดตที่อยู่สมาชิกล่าสุด (ใช้เบอร์โทรศัพท์ช่วยจับคู่บัญชีเดียวกับ LINE กรณีสั่งผ่านคอมพิวเตอร์)
+            const isIncomingMock = !data.userId || /^(web-user|web-test-user|guest|member-line|unknown)$/i.test(String(data.userId).trim()) || String(data.userId).startsWith('PHONE_') || String(data.userId).startsWith('WEB_');
+            if (!isIncomingMock || (cleanPhone && isValidThaiPhone(cleanPhone))) {
               try {
-                const member = await db.prepare('SELECT * FROM members WHERE user_id = ?').bind(data.userId).first();
+                let targetMemberId = !isIncomingMock ? data.userId : `PHONE_${cleanPhone}`;
+                let member = null;
+                if (cleanPhone && isValidThaiPhone(cleanPhone)) {
+                  const byPhone = await db.prepare("SELECT * FROM members WHERE phone = ? ORDER BY CASE WHEN user_id LIKE 'U%' THEN 0 ELSE 1 END LIMIT 1").bind(cleanPhone).first();
+                  if (byPhone) {
+                    member = byPhone;
+                    if (isIncomingMock || /^U[0-9a-f]{16,}$/i.test(byPhone.user_id)) {
+                      targetMemberId = byPhone.user_id;
+                    }
+                  }
+                }
+                if (!member && targetMemberId) {
+                  member = await db.prepare('SELECT * FROM members WHERE user_id = ?').bind(targetMemberId).first();
+                }
                 let savedAddresses = [];
                 if (member && member.saved_addresses_json) {
                   try {
@@ -1746,8 +2147,8 @@ export default {
                   await db
                     .prepare(memberQuery)
                     .bind(
-                      data.userId,
-                      data.displayName || '',
+                      targetMemberId,
+                      data.displayName || data.customerName || '',
                       cleanPhone,
                       data.gpsLocation || '',
                       data.addressDetails || '',
@@ -2555,12 +2956,53 @@ export default {
               }, 400);
             }
             const validPhoneToSave = isValidThaiPhone(cleanPhone) ? cleanPhone : '';
-            const addressLabelToSave = postData.addressLabel !== undefined ? String(postData.addressLabel).trim() : (postData.shopName !== undefined ? String(postData.shopName).trim() : null);
-            const addressDetailsToSave = postData.addressDetails !== undefined ? String(postData.addressDetails).trim() : null;
-            const gpsLocationToSave = postData.gpsLocation !== undefined ? String(postData.gpsLocation).trim() : null;
-            const savedAddressesToSave = postData.savedAddresses !== undefined
+            let effectiveUserId = String(userId).trim();
+            const isMockId = /^(web-user|web-test-user|guest|member-line|unknown)$/i.test(effectiveUserId) || effectiveUserId.startsWith('PHONE_') || effectiveUserId.startsWith('WEB_');
+
+            let carryName = postData.displayName || '';
+            let carryAddrLabel = postData.addressLabel !== undefined ? String(postData.addressLabel).trim() : (postData.shopName !== undefined ? String(postData.shopName).trim() : null);
+            let carryAddrDetails = postData.addressDetails !== undefined ? String(postData.addressDetails).trim() : null;
+            let carryGps = postData.gpsLocation !== undefined ? String(postData.gpsLocation).trim() : null;
+            let carrySaved = postData.savedAddresses !== undefined
               ? (typeof postData.savedAddresses === 'string' ? postData.savedAddresses : JSON.stringify(postData.savedAddresses))
               : null;
+
+            // หากระบุเบอร์โทรที่ถูกต้อง ให้ตรวจสอบว่ามีสมาชิกที่ใช้เบอร์นี้อยู่แล้วหรือไม่ เพื่อรวมเป็นบัญชีเดียว (ไม่สร้างซ้ำเมื่อเข้าผ่านคอม/มือถือ)
+            if (validPhoneToSave) {
+              const existingByPhone = await db
+                .prepare("SELECT * FROM members WHERE phone = ? ORDER BY CASE WHEN user_id LIKE 'U%' THEN 0 ELSE 1 END LIMIT 1")
+                .bind(validPhoneToSave)
+                .first();
+
+              if (existingByPhone) {
+                const existingIsRealLine = /^U[0-9a-f]{16,}$/i.test(existingByPhone.user_id);
+                const incomingIsRealLine = /^U[0-9a-f]{16,}$/i.test(effectiveUserId);
+
+                if (isMockId || (existingIsRealLine && !incomingIsRealLine)) {
+                  // เข้าผ่านคอม/เว็บ -> อัปเดตเข้าบัญชีหลักที่มีอยู่แล้วแทนการสร้างแถวใหม่
+                  effectiveUserId = existingByPhone.user_id;
+                } else if (incomingIsRealLine && !existingIsRealLine && existingByPhone.user_id !== effectiveUserId) {
+                  // เข้าผ่าน LINE จริง แต่เดิมเคยมีแถวสำรองจากหน้าเว็บ -> โอนข้อมูลที่อยู่มาเข้า LINE ID จริง แล้วลบแถวสำรองออก
+                  carryName = carryName || existingByPhone.display_name || '';
+                  if (carryAddrLabel === null && existingByPhone.address_label) carryAddrLabel = existingByPhone.address_label;
+                  if (!carryAddrDetails && existingByPhone.address_details) carryAddrDetails = existingByPhone.address_details;
+                  if (!carryGps && existingByPhone.gps_location) carryGps = existingByPhone.gps_location;
+                  if (!carrySaved && existingByPhone.saved_addresses_json && existingByPhone.saved_addresses_json !== '[]') {
+                    carrySaved = existingByPhone.saved_addresses_json;
+                  }
+                  await db.prepare('DELETE FROM members WHERE user_id = ?').bind(existingByPhone.user_id).run().catch(() => {});
+                }
+              } else if (isMockId) {
+                effectiveUserId = `PHONE_${validPhoneToSave}`;
+              }
+            } else if (isMockId) {
+              return jsonResponse({ status: 'success', skipped: true, message: 'Ignored anonymous web session without phone' });
+            }
+
+            const addressLabelToSave = carryAddrLabel;
+            const addressDetailsToSave = carryAddrDetails;
+            const gpsLocationToSave = carryGps;
+            const savedAddressesToSave = carrySaved;
 
             const query = `
             INSERT INTO members (user_id, display_name, status_message, email, picture_url, phone, address_label, address_details, gps_location, saved_addresses_json, updated_at)
@@ -2581,8 +3023,8 @@ export default {
             await db
               .prepare(query)
               .bind(
-                userId,
-                postData.displayName || '',
+                effectiveUserId,
+                carryName,
                 postData.statusMessage || '',
                 postData.email || '',
                 postData.pictureUrl || '',
@@ -2599,7 +3041,7 @@ export default {
               )
               .run();
 
-            return jsonResponse({ status: 'success', userId, addressLabel: addressLabelToSave });
+            return jsonResponse({ status: 'success', userId: effectiveUserId, addressLabel: addressLabelToSave });
           }
         }
 

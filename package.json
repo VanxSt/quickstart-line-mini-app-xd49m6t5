@@ -5,7 +5,9 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "build": "echo done",
+    "build": "cd admin-app && npm run build",
+    "admin:dev": "cd admin-app && npm run dev -- --port 5174",
+    "admin:build": "cd admin-app && npm run build",
     "cf:login": "npx wrangler login",
     "cf:deploy": "cd cloudflare && npx wrangler deploy",
     "cf:seed": "node cloudflare/scripts/generate-seed.js"
