@@ -231,7 +231,7 @@ export async function fetchOrders() {
 
 export async function fetchProducts() {
   const data = await request(
-    `${API_BASE_URL}?action=getProducts&_t=${Date.now()}`
+    `${API_BASE_URL}?action=getProducts&all=true&_t=${Date.now()}`
   );
   return data.products || data.data || [];
 }

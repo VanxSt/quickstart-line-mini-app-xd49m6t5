@@ -66,6 +66,51 @@ const FULL_OWNER_PERMISSIONS = {
   staff_logs: true,
 };
 
+// ==========================================
+// D1 READ QUOTA OPTIMIZATION (INDEXES + SMART MEMORY CACHE)
+// ==========================================
+let _indexesInitialized = false;
+let _membersDedupedInIsolate = false;
+let _productImagesTableReady = false;
+let _productStatusesTableReady = false;
+
+const _productCache = {
+  activeJson: null,
+  activeExpiresAt: 0,
+  allJson: null,
+  allExpiresAt: 0,
+  inactiveJson: null,
+  inactiveExpiresAt: 0,
+};
+
+function invalidateProductsCache() {
+  _productCache.activeJson = null;
+  _productCache.activeExpiresAt = 0;
+  _productCache.allJson = null;
+  _productCache.allExpiresAt = 0;
+  _productCache.inactiveJson = null;
+  _productCache.inactiveExpiresAt = 0;
+}
+
+async function ensureD1IndexesOnce(db) {
+  if (_indexesInitialized) return;
+  _indexesInitialized = true;
+  const indexQueries = [
+    'CREATE INDEX IF NOT EXISTS idx_products_status ON products(status)',
+    'CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)',
+    'CREATE INDEX IF NOT EXISTS idx_product_statuses_status ON product_statuses(status)',
+    'CREATE INDEX IF NOT EXISTS idx_orders_timestamp ON orders(timestamp DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id)',
+    'CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)',
+    'CREATE INDEX IF NOT EXISTS idx_members_phone ON members(phone)',
+  ];
+  for (const sql of indexQueries) {
+    try {
+      await db.prepare(sql).run();
+    } catch (e) {}
+  }
+}
+
 async function ensureAdminTables(db) {
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS admin_users (
@@ -506,6 +551,14 @@ export default {
         return jsonResponse({ status: 'fallback', products: [], inactiveIds: [], promos: [], message: 'D1 Database binding not found' }, 200);
       }
 
+      if (!_indexesInitialized) {
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(ensureD1IndexesOnce(db));
+        } else {
+          await ensureD1IndexesOnce(db);
+        }
+      }
+
       // ==========================================
       // POSPOS DEVELOPER API (v0.3) INTEGRATION (รองรับทั้ง GET และ POST)
       // ==========================================
@@ -653,6 +706,10 @@ export default {
             }
           }
 
+          if (updatedCount > 0) {
+            invalidateProductsCache();
+          }
+
           return jsonResponse({
             status: 'success',
             message: 'ซิงค์ข้อมูลสต็อกและราคาจาก POSPOS สำหรับสินค้าใน Mini App สำเร็จ',
@@ -733,14 +790,17 @@ export default {
 
         if (productImgId) {
           try {
-            await db.prepare(`
-              CREATE TABLE IF NOT EXISTS product_images (
-                product_id TEXT PRIMARY KEY,
-                mime_type TEXT DEFAULT 'image/jpeg',
-                image_base64 TEXT,
-                created_at TEXT
-              )
-            `).run();
+            if (!_productImagesTableReady) {
+              await db.prepare(`
+                CREATE TABLE IF NOT EXISTS product_images (
+                  product_id TEXT PRIMARY KEY,
+                  mime_type TEXT DEFAULT 'image/jpeg',
+                  image_base64 TEXT,
+                  created_at TEXT
+                )
+              `).run();
+              _productImagesTableReady = true;
+            }
 
             const row = await db.prepare('SELECT image_base64, mime_type FROM product_images WHERE product_id = ?').bind(productImgId).first();
             if (!row || !row.image_base64) {
@@ -776,6 +836,28 @@ export default {
             const includeAll = url.searchParams.get('all') === 'true';
             const category = url.searchParams.get('category');
             const search = url.searchParams.get('search');
+            const isFullUnfiltered = (!category || category === 'ทั้งหมด') && !search;
+            const nowMs = Date.now();
+
+            // ใช้ Memory Cache ใน Worker Isolate (60 วินาที) และล้างทันทีที่มีการแก้สินค้า ช่วยลด rows_read กว่า 98%
+            if (isFullUnfiltered) {
+              const cachedStr = includeAll
+                ? (nowMs < _productCache.allExpiresAt ? _productCache.allJson : null)
+                : (nowMs < _productCache.activeExpiresAt ? _productCache.activeJson : null);
+              if (cachedStr) {
+                return new Response(cachedStr, {
+                  status: 200,
+                  headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+                    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+                    'Cache-Control': 'public, max-age=15, stale-while-revalidate=45',
+                    'X-Product-Cache': 'HIT',
+                  },
+                });
+              }
+            }
 
             let query = 'SELECT * FROM products';
             const conditions = [];
@@ -813,11 +895,33 @@ export default {
               return { ...row, img: cleanImg, stock: cleanStock, status: cleanStatus };
             });
 
-            return jsonResponse({
+            const payloadStr = JSON.stringify({
               status: 'success',
               products: cleanedProducts,
               total: cleanedProducts.length,
-              cachedAt: Date.now(),
+              cachedAt: nowMs,
+            });
+
+            if (isFullUnfiltered) {
+              if (includeAll) {
+                _productCache.allJson = payloadStr;
+                _productCache.allExpiresAt = nowMs + 60000;
+              } else {
+                _productCache.activeJson = payloadStr;
+                _productCache.activeExpiresAt = nowMs + 60000;
+              }
+            }
+
+            return new Response(payloadStr, {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+                'Cache-Control': 'public, max-age=15, stale-while-revalidate=45',
+                'X-Product-Cache': 'MISS',
+              },
             });
           } catch (d1Err) {
             return jsonResponse({
@@ -908,21 +1012,24 @@ export default {
 
           // Action: getAllMembers OR GET /api/members
           if (action === 'getAllMembers' || (url.pathname === '/api/members' && !url.searchParams.get('userId'))) {
-            // ล้างรายการจำลองจากหน้าเว็บ (เช่น web-user) ที่มีเบอร์โทรซ้ำกับบัญชีจริงใน D1 ออกอัตโนมัติ
-            try {
-              await db.prepare(`
-                DELETE FROM members
-                WHERE (user_id IN ('web-user', 'web-test-user', 'guest', 'MEMBER-LINE', 'unknown') OR user_id LIKE 'PHONE_%' OR user_id LIKE 'WEB_%')
-                  AND phone != ''
-                  AND phone IN (
-                    SELECT phone FROM members
-                    WHERE user_id NOT IN ('web-user', 'web-test-user', 'guest', 'MEMBER-LINE', 'unknown')
-                      AND user_id NOT LIKE 'PHONE_%'
-                      AND user_id NOT LIKE 'WEB_%'
-                      AND phone != ''
-                  )
-              `).run();
-            } catch (e) {}
+            // ล้างรายการจำลองจากหน้าเว็บ (เช่น web-user) ที่มีเบอร์โทรซ้ำกับบัญชีจริงใน D1 เพียงครั้งเดียวต่อ Isolate เพื่อประหยัด rows_read
+            if (!_membersDedupedInIsolate) {
+              _membersDedupedInIsolate = true;
+              try {
+                await db.prepare(`
+                  DELETE FROM members
+                  WHERE (user_id IN ('web-user', 'web-test-user', 'guest', 'MEMBER-LINE', 'unknown') OR user_id LIKE 'PHONE_%' OR user_id LIKE 'WEB_%')
+                    AND phone != ''
+                    AND phone IN (
+                      SELECT phone FROM members
+                      WHERE user_id NOT IN ('web-user', 'web-test-user', 'guest', 'MEMBER-LINE', 'unknown')
+                        AND user_id NOT LIKE 'PHONE_%'
+                        AND user_id NOT LIKE 'WEB_%'
+                        AND phone != ''
+                    )
+                `).run();
+              } catch (e) {}
+            }
 
             const { results } = await db.prepare('SELECT * FROM members ORDER BY registered_at DESC').all();
             const dedupByPhone = new Map();
@@ -1122,13 +1229,29 @@ export default {
           // Action: getInactiveProducts OR GET /api/products/inactive (ดึงเฉพาะรหัสสินค้าที่ถูกปิด เพื่อซ่อนจากลูกค้าทันที)
           if (action === 'getInactiveProducts' || url.pathname === '/api/products/inactive') {
             try {
-              await db.prepare(`
-              CREATE TABLE IF NOT EXISTS product_statuses (
-                id TEXT PRIMARY KEY,
-                status TEXT DEFAULT 'active',
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-              )
-            `).run();
+              const nowMs = Date.now();
+              if (_productCache.inactiveJson && nowMs < _productCache.inactiveExpiresAt) {
+                return new Response(_productCache.inactiveJson, {
+                  status: 200,
+                  headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Access-Control-Allow-Origin': '*',
+                    'Cache-Control': 'public, max-age=15, stale-while-revalidate=30',
+                    'X-Product-Cache': 'HIT',
+                  },
+                });
+              }
+
+              if (!_productStatusesTableReady) {
+                await db.prepare(`
+                CREATE TABLE IF NOT EXISTS product_statuses (
+                  id TEXT PRIMARY KEY,
+                  status TEXT DEFAULT 'active',
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+              `).run();
+                _productStatusesTableReady = true;
+              }
 
               const { results: fromStatuses } = await db.prepare("SELECT id FROM product_statuses WHERE status = 'inactive'").all();
               let inactiveIds = (fromStatuses || []).map(r => String(r.id));
@@ -1142,10 +1265,22 @@ export default {
                 }
               } catch (e) { }
 
-              return jsonResponse({
+              const payloadStr = JSON.stringify({
                 status: 'success',
                 inactiveIds: inactiveIds,
                 total: inactiveIds.length
+              });
+              _productCache.inactiveJson = payloadStr;
+              _productCache.inactiveExpiresAt = nowMs + 30000;
+
+              return new Response(payloadStr, {
+                status: 200,
+                headers: {
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Access-Control-Allow-Origin': '*',
+                  'Cache-Control': 'public, max-age=15, stale-while-revalidate=30',
+                  'X-Product-Cache': 'MISS',
+                },
               });
             } catch (d1Err) {
               return jsonResponse({
@@ -1182,6 +1317,7 @@ export default {
                   .bind(newStatus, String(targetId))
                   .run();
               } catch (e) { }
+              invalidateProductsCache();
             }
             return jsonResponse({ status: 'success', id: targetId, productStatus: newStatus });
           }
@@ -1878,6 +2014,7 @@ export default {
                 .bind(imgUrl, String(productId).trim())
                 .run();
             } catch (e) { }
+            invalidateProductsCache();
 
             return jsonResponse({ status: 'success', imageUrl: imgUrl, productId });
           }
@@ -1896,6 +2033,7 @@ export default {
                     .run();
                 }
               } catch (e) { }
+              invalidateProductsCache();
             }
             return jsonResponse({ status: 'success', message: 'ลบรูปภาพและกู้คืนเรียบร้อย', productId });
           }
@@ -1904,7 +2042,9 @@ export default {
           if (postAction === 'clearAllCustomImages' || url.pathname === '/api/products/images/clear') {
             try {
               await db.prepare('DROP TABLE IF EXISTS product_images').run();
+              _productImagesTableReady = false;
             } catch (e) { }
+            invalidateProductsCache();
             return jsonResponse({ status: 'success', message: 'ลบรูปภาพที่ตัดแต่งทั้งหมดเรียบร้อยแล้ว คืนค่าเดิม 100%' });
           }
 
@@ -1982,6 +2122,7 @@ export default {
                   .bind(finalImgUrl, String(productId).trim())
                   .run();
               } catch (e) { }
+              invalidateProductsCache();
 
               return jsonResponse({
                 status: 'success',
@@ -2463,6 +2604,7 @@ export default {
                 .bind(newStatus, String(targetId))
                 .run();
             } catch (e) { }
+            invalidateProductsCache();
 
             return jsonResponse({
               status: 'success',
@@ -2521,6 +2663,7 @@ export default {
                 ON CONFLICT(id) DO UPDATE SET status = excluded.status, updated_at = CURRENT_TIMESTAMP
               `).bind(targetId, newStatus === 'inactive' ? 'inactive' : 'active').run();
             } catch (e) {}
+            invalidateProductsCache();
 
             return jsonResponse({
               status: 'success',
@@ -2586,6 +2729,7 @@ export default {
             if (batch.length > 0) {
               await db.batch(batch);
             }
+            invalidateProductsCache();
 
             return jsonResponse({ status: 'success', imported: batch.length });
           }
@@ -2644,6 +2788,7 @@ export default {
             if (batch.length > 0) {
               await db.batch(batch);
             }
+            invalidateProductsCache();
 
             return jsonResponse({ status: 'success', imported: batch.length });
           }
@@ -2690,6 +2835,7 @@ export default {
             if (batch.length > 0) {
               await db.batch(batch);
             }
+            invalidateProductsCache();
 
             return jsonResponse({ status: 'success', imported: batch.length });
           }
@@ -3049,6 +3195,7 @@ export default {
         if (url.pathname.startsWith('/api/products/') && method === 'DELETE') {
           const id = url.pathname.split('/')[3];
           await db.prepare('DELETE FROM products WHERE id = ?').bind(id).run();
+          invalidateProductsCache();
           return jsonResponse({ status: 'success', message: `Product ${id} deleted` });
         }
 

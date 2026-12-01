@@ -4465,9 +4465,14 @@ if (btnBack) {
 // ===== โหลดสินค้า 3 ชั้น: Cache → Static JSON → GAS =====
 // ชั้น 1: localStorage (0ms) | ชั้น 2: products.json จาก Vercel CDN (~50ms) | ชั้น 3: GAS (~3-10s)
 // ซิงค์และกรองสินค้าที่แอดมินปิดการขาย (inactive) จากเซิร์ฟเวอร์แบบ Real-time (รวดเร็วเพียง ~20-50ms)
-async function syncInactiveProductStatuses() {
+let lastInactiveSyncAt = 0;
+
+async function syncInactiveProductStatuses(force = false) {
+  const now = Date.now();
+  if (!force && now - lastInactiveSyncAt < 30000) return;
+  lastInactiveSyncAt = now;
   try {
-    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getInactiveProducts&_t=${Date.now()}`);
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getInactiveProducts`);
     if (res.ok) {
       const data = await res.json();
       if (data && Array.isArray(data.inactiveIds)) {
@@ -4504,27 +4509,28 @@ async function syncInactiveProductStatuses() {
   }
 }
 
-// ตรวจจับสถานะเปิด/ปิดสินค้าแบบสดๆ (Live Update) ทุก 15 วินาทีขณะที่ลูกค้าเปิดดูแอปอยู่
+// ตรวจจับสถานะเปิด/ปิดสินค้าแบบประหยัดโควตา D1 (ทุก 60 วินาทีเฉพาะตอนเปิดหน้าจออยู่)
 setInterval(() => {
   if (document.visibilityState === 'visible') {
     syncInactiveProductStatuses();
   }
-}, 15000);
+}, 60000);
 
-// ตรวจสอบทันทีเมื่อลูกค้าสลับกลับมาที่หน้าเว็บ/แอป LINE
+// ตรวจสอบเมื่อลูกค้าสลับกลับมาที่หน้าเว็บ/แอป LINE (มี Cooldown ป้องกันการยิงซ้ำ)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     syncInactiveProductStatuses();
   }
 });
-window.addEventListener('focus', () => {
-  syncInactiveProductStatuses();
-});
 
 let catalogRefreshInFlight = null;
 let catalogLoaded = false;
+let lastFullCatalogSyncAt = 0;
 
-async function loadProducts() {
+async function loadProducts(force = false) {
+  if (!force && catalogLoaded && Date.now() - lastFullCatalogSyncAt < 300000) {
+    return;
+  }
   if (catalogRefreshInFlight) return catalogRefreshInFlight;
   catalogRefreshInFlight = doLoadProducts();
   try { return await catalogRefreshInFlight; }
@@ -4592,9 +4598,8 @@ async function doLoadProducts() {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
-    const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getProducts&_t=${Date.now()}`, {
-      signal: controller.signal,
-      cache: 'no-store'
+    const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getProducts`, {
+      signal: controller.signal
     });
     clearTimeout(timeoutId);
 
@@ -4603,6 +4608,7 @@ async function doLoadProducts() {
       if (data && data.status === 'success' && Array.isArray(data.products) && data.products.length > 0) {
         PRODUCTS = sanitizeProductList(data.products);
         catalogLoaded = true;
+        lastFullCatalogSyncAt = Date.now();
         try {
           localStorage.setItem('cached_products_v4', JSON.stringify(PRODUCTS));
         } catch (e) { }
@@ -4655,17 +4661,16 @@ async function doLoadProducts() {
 }
 
 // Export functions to window for global access
-window.loadProducts = loadProducts;
+window.loadProducts = () => loadProducts(true);
 window.renderProducts = renderProducts;
 
-// Refresh live prices and images periodically in the background
+// ซิงค์ราคาและรูปภาพเบื้องหลังแบบประหยัดโควตา D1 (ทุก 5 นาทีเฉพาะตอนเปิดหน้าจออยู่)
 setInterval(() => {
-  if (document.visibilityState === 'visible') loadProducts();
-}, 60000);
+  if (document.visibilityState === 'visible') loadProducts(false);
+}, 300000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') loadProducts();
+  if (document.visibilityState === 'visible') loadProducts(false);
 });
-window.addEventListener('focus', () => loadProducts());
 
 function showProductsError(grid, icon, title, subtitle) {
   if (!grid) return;

@@ -92,6 +92,81 @@ export default function App() {
   const knownOrderIdsRef = useRef(new Set());
   const initialLoadedRef = useRef(false);
 
+  const applyOrdersList = (o) => {
+    if (!Array.isArray(o)) return;
+    let newArrivals = 0;
+    o.forEach((item) => {
+      if (item.orderId && !knownOrderIdsRef.current.has(item.orderId)) {
+        if (initialLoadedRef.current) newArrivals++;
+        knownOrderIdsRef.current.add(item.orderId);
+      }
+    });
+    if (newArrivals > 0 && soundEnabled) {
+      playNotificationChime();
+      message.info(`🔔 มีคำสั่งซื้อใหม่เข้ามา ${newArrivals} รายการ!`);
+    }
+    initialLoadedRef.current = true;
+    setOrders(o);
+    try {
+      localStorage.setItem('cached_admin_orders', JSON.stringify(o));
+    } catch {}
+  };
+
+  // โหลดเฉพาะออเดอร์สำหรับรอบเช็คอัตโนมัติ (ประหยัดโควตา D1 rows_read ไม่ดึงสินค้า 3,742 รายการซ้ำทุกรอบ)
+  const pollOrdersOnly = async (silent = true) => {
+    if (!silent) setLoading(true);
+    try {
+      const o = await fetchOrders().catch(() => null);
+      applyOrdersList(o);
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  };
+
+  const refreshProductsOnly = async () => {
+    setLoading(true);
+    try {
+      const p = await fetchProducts().catch(() => null);
+      if (Array.isArray(p)) {
+        setProducts(p);
+        try {
+          localStorage.setItem('cached_admin_products', JSON.stringify(p));
+        } catch {}
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshMembersOnly = async () => {
+    setLoading(true);
+    try {
+      const [m, o] = await Promise.all([
+        fetchMembers().catch(() => null),
+        fetchOrders().catch(() => null),
+      ]);
+      if (Array.isArray(m)) setMembers(m);
+      applyOrdersList(o);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshPromosOnly = async () => {
+    setLoading(true);
+    try {
+      const pr = await fetchPromos().catch(() => null);
+      if (Array.isArray(pr)) {
+        setPromos(pr);
+        try {
+          localStorage.setItem('cached_admin_promos', JSON.stringify(pr));
+        } catch {}
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const loadAllData = async (silent = false) => {
     if (!silent) setLoading(true);
     try {
@@ -102,24 +177,7 @@ export default function App() {
         fetchPromos().catch(() => null),
       ]);
 
-      if (Array.isArray(o)) {
-        let newArrivals = 0;
-        o.forEach((item) => {
-          if (item.orderId && !knownOrderIdsRef.current.has(item.orderId)) {
-            if (initialLoadedRef.current) newArrivals++;
-            knownOrderIdsRef.current.add(item.orderId);
-          }
-        });
-        if (newArrivals > 0 && soundEnabled) {
-          playNotificationChime();
-          message.info(`🔔 มีคำสั่งซื้อใหม่เข้ามา ${newArrivals} รายการ!`);
-        }
-        initialLoadedRef.current = true;
-        setOrders(o);
-        try {
-          localStorage.setItem('cached_admin_orders', JSON.stringify(o));
-        } catch {}
-      }
+      applyOrdersList(o);
       if (Array.isArray(p)) {
         setProducts(p);
         try {
@@ -143,8 +201,21 @@ export default function App() {
   useEffect(() => {
     if (!currentAdmin) return;
     loadAllData(false);
-    const timer = setInterval(() => loadAllData(true), 25000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pollOrdersOnly(true);
+      }
+    }, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        pollOrdersOnly(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [currentAdmin]);
 
   const urgentOrdersBadge = orders.filter((o) => {
@@ -535,7 +606,13 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => loadAllData(false)}
+                onClick={() => {
+                  if (activeTab === 'orders') pollOrdersOnly(false);
+                  else if (activeTab === 'products') refreshProductsOnly();
+                  else if (activeTab === 'members') refreshMembersOnly();
+                  else if (activeTab === 'promos') refreshPromosOnly();
+                  else loadAllData(false);
+                }}
                 disabled={loading}
                 className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-blue-500/20 cursor-pointer transition"
               >
@@ -568,7 +645,7 @@ export default function App() {
                 readOrderIds={readOrderIds}
                 onOpenOrder={handleOpenOrder}
                 onOpenSlip={(url, orderId) => setSlipPreview({ url, orderId })}
-                onRefresh={() => loadAllData(false)}
+                onRefresh={() => pollOrdersOnly(false)}
               />
             )}
 
@@ -578,7 +655,7 @@ export default function App() {
                 loading={loading}
                 canManageProducts={canManageProducts}
                 onProductUpdated={handleProductUpdated}
-                onRefresh={() => loadAllData(false)}
+                onRefresh={() => refreshProductsOnly()}
               />
             )}
 
@@ -591,7 +668,7 @@ export default function App() {
                   loading={loading}
                   onMemberUpdated={handleMemberUpdated}
                   onOpenOrder={handleOpenOrder}
-                  onRefresh={() => loadAllData(false)}
+                  onRefresh={() => refreshMembersOnly()}
                 />
               )}
 
@@ -601,7 +678,7 @@ export default function App() {
                   promos={promos}
                   loading={loading}
                   onPromosChange={setPromos}
-                  onRefresh={() => loadAllData(false)}
+                  onRefresh={() => refreshPromosOnly()}
                 />
               )}
 
