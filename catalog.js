@@ -4062,52 +4062,86 @@ if (btnApplyCoupon && couponCodeInput) {
   });
 }
 
-// Event Listeners
+// Event Listeners (Sticky Search Bar + Clear Button)
 const navSearchContainer = document.getElementById('navSearchContainer');
 const navSearchInput = document.getElementById('navSearchInput');
 const btnCloseNavSearch = document.getElementById('btnCloseNavSearch');
+const stickySearchSection = document.getElementById('stickySearchSection');
+const catalogSearchForm = document.getElementById('catalogSearchForm') || (searchInput ? searchInput.closest('.search-box') : null);
+const btnClearSearch = document.getElementById('btnClearSearch');
+const catalogNavbarEl = document.querySelector('#viewCatalog .navbar') || document.querySelector('.navbar');
 
-if (document.getElementById('btnSearchNav') && navSearchContainer && navSearchInput) {
-  document.getElementById('btnSearchNav').addEventListener('click', () => {
-    navSearchContainer.style.display = 'block';
-    navSearchInput.focus();
-  });
-
-  if (btnCloseNavSearch) {
-    btnCloseNavSearch.addEventListener('click', () => {
-      navSearchContainer.style.display = 'none';
-      navSearchInput.value = '';
-      if (searchInput) searchInput.value = '';
-      searchQuery = '';
-      visibleLimit = 20;
-      renderProducts();
-    });
+function updateSearchUiState() {
+  const hasVal = Boolean((searchInput && searchInput.value.length > 0) || (searchQuery && searchQuery.length > 0));
+  if (btnClearSearch) {
+    btnClearSearch.style.display = hasVal ? 'flex' : 'none';
   }
+  if (catalogSearchForm) {
+    catalogSearchForm.classList.toggle('has-value', hasVal);
+  }
+}
 
+function syncStickySearchOffset() {
+  if (!stickySearchSection) return;
+  const navH = (catalogNavbarEl && catalogNavbarEl.offsetHeight > 0) ? catalogNavbarEl.offsetHeight : 76;
+  stickySearchSection.style.setProperty('--navbar-height', `${navH}px`);
+  const rect = stickySearchSection.getBoundingClientRect();
+  stickySearchSection.classList.toggle('is-stuck', window.scrollY > 36 && rect.top <= navH + 2);
+}
+
+if (catalogNavbarEl && typeof ResizeObserver !== 'undefined') {
+  const navRo = new ResizeObserver(() => syncStickySearchOffset());
+  navRo.observe(catalogNavbarEl);
+}
+window.addEventListener('scroll', syncStickySearchOffset, { passive: true });
+window.addEventListener('resize', syncStickySearchOffset, { passive: true });
+setTimeout(syncStickySearchOffset, 50);
+
+if (document.getElementById('btnSearchNav')) {
+  document.getElementById('btnSearchNav').addEventListener('click', () => {
+    if (navSearchContainer) navSearchContainer.style.display = 'none';
+    if (searchInput) {
+      syncStickySearchOffset();
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+}
+
+if (btnCloseNavSearch && navSearchContainer) {
+  btnCloseNavSearch.addEventListener('click', () => {
+    navSearchContainer.style.display = 'none';
+    window.clearCatalogSearch();
+  });
+}
+
+if (navSearchInput) {
   navSearchInput.addEventListener('input', (e) => {
     searchQuery = e.target.value;
     resetCategoryForSearch();
     if (searchInput) searchInput.value = e.target.value;
+    updateSearchUiState();
     visibleLimit = 20;
     renderProducts();
   });
 }
-// const btnSearchNav = document.getElementById('btnSearchNav');
-// if (btnSearchNav) {
-//   btnSearchNav.addEventListener('click', () => {
-//     if (typeof searchInput !== 'undefined' && searchInput) {
-//       searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-//       setTimeout(() => { searchInput.focus(); }, 300);
-//     }
-//   });
-// }
-searchInput.addEventListener('input', (e) => {
-  searchQuery = e.target.value;
-  resetCategoryForSearch();
-  if (typeof navSearchInput !== 'undefined' && navSearchInput) navSearchInput.value = e.target.value;
-  visibleLimit = 20; // รีเซ็ตหน้าแรกเมื่อค้นหาใหม่
-  renderProducts();
-});
+
+if (btnClearSearch) {
+  btnClearSearch.addEventListener('click', () => {
+    window.clearCatalogSearch();
+  });
+}
+
+if (searchInput) {
+  searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    resetCategoryForSearch();
+    if (typeof navSearchInput !== 'undefined' && navSearchInput) navSearchInput.value = e.target.value;
+    updateSearchUiState();
+    visibleLimit = 20; // รีเซ็ตหน้าแรกเมื่อค้นหาใหม่
+    renderProducts();
+  });
+}
 
 // เมื่อมีการค้นหาด้วยชื่อสินค้า ให้บังคับหมวดหมู่กลับไปที่ "ทั้งหมด" เพื่อค้นหาจากสินค้าทุกหมวด
 function resetCategoryForSearch() {
@@ -4156,8 +4190,13 @@ window.clearCatalogSearch = function () {
   searchQuery = '';
   if (searchInput) searchInput.value = '';
   if (typeof navSearchInput !== 'undefined' && navSearchInput) navSearchInput.value = '';
+  if (typeof navSearchContainer !== 'undefined' && navSearchContainer) navSearchContainer.style.display = 'none';
+  updateSearchUiState();
   visibleLimit = 20;
   renderProducts();
+  if (window.scrollY > 180) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 };
 
 window.customerConfirmModifiedOrder = async function (orderId) {
