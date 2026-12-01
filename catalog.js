@@ -4566,7 +4566,7 @@ let catalogRefreshInFlight = null;
 let catalogLoaded = false;
 let lastFullCatalogSyncAt = 0;
 
-async function loadProducts(force = false) {
+async function fetchAndLoadCatalog(force = false) {
   if (!force && catalogLoaded && Date.now() - lastFullCatalogSyncAt < 300000) {
     return;
   }
@@ -4574,6 +4574,10 @@ async function loadProducts(force = false) {
   catalogRefreshInFlight = doLoadProducts();
   try { return await catalogRefreshInFlight; }
   finally { catalogRefreshInFlight = null; }
+}
+
+function loadProducts(force = true) {
+  return fetchAndLoadCatalog(force);
 }
 
 // กรองรูปที่ไม่ต้องการ/รูปเทปเก่าออกจากรายการสินค้าทุกรายการ
@@ -4700,15 +4704,15 @@ async function doLoadProducts() {
 }
 
 // Export functions to window for global access
-window.loadProducts = () => loadProducts(true);
+window.loadProducts = loadProducts;
 window.renderProducts = renderProducts;
 
 // ซิงค์ราคาและรูปภาพเบื้องหลังแบบประหยัดโควตา D1 (ทุก 5 นาทีเฉพาะตอนเปิดหน้าจออยู่)
 setInterval(() => {
-  if (document.visibilityState === 'visible') loadProducts(false);
+  if (document.visibilityState === 'visible') fetchAndLoadCatalog(false);
 }, 300000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') loadProducts(false);
+  if (document.visibilityState === 'visible') fetchAndLoadCatalog(false);
 });
 
 function showProductsError(grid, icon, title, subtitle) {
