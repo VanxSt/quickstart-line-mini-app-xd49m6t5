@@ -2470,3 +2470,31 @@ body.no-scroll {
 .cart-item-controls {
   flex-wrap: wrap;
 }
+
+.checkout-shipping-invitation {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 14px;
+}
+
+.checkout-shipping-invitation p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+
+#btnSubmitOrder {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+#btnSubmitPrice {
+  font-size: 14px;
+}
+
+#checkoutTotalText {
+  overflow-wrap: anywhere;
+}

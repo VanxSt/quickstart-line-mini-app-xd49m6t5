@@ -28,7 +28,7 @@ function context() {
     document: { getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); },
       querySelector(selector) { return { value: selector.includes('shippingOption') ? state.shippingOption : state.deliveryType }; },
       createElement: element }, window: {} });
-  for (const name of ['normalizeProductSearch', 'matchesProductSearch', 'productStockLimit', 'renderQuickCouponChips', 'rejectAppliedCoupon', 'checkoutPendingStep', 'updateCheckoutSubmitState', 'isProductInStock', 'bangkokDateParts', 'nextDeliveryRound', 'renderNextRoundBanner', 'renderCartShippingProgress', 'calculateCheckoutTotal', 'setCartItemQty', 'addToCart']) {
+  for (const name of ['renderCheckoutShippingInvitation', 'normalizeProductSearch', 'matchesProductSearch', 'productStockLimit', 'renderQuickCouponChips', 'rejectAppliedCoupon', 'checkoutPendingStep', 'updateCheckoutSubmitState', 'isProductInStock', 'bangkokDateParts', 'nextDeliveryRound', 'renderNextRoundBanner', 'renderCartShippingProgress', 'calculateCheckoutTotal', 'setCartItemQty', 'addToCart']) {
     vm.runInContext(fn(name), ctx);
   }
   return { ctx, elements, state, run: code => vm.runInContext(code, ctx) };
@@ -108,7 +108,7 @@ test('checkout blocks missing pin and round and labels merchandise separately', 
   ctx.document.getElementById('addressLabel').value = 'Home';
   run('calculateCheckoutTotal()');
   assert.equal(elements.get('btnSubmitOrder').disabled, false);
-  assert.equal(elements.get('btnSubmitPrice').textContent, '25 บาท');
+  assert.equal(elements.get('btnSubmitPrice').textContent, '25 บาท · รวมค่าจัดส่งแล้ว');
   elements.get('preorderDate').value = '2000-01-01';
   run('calculateCheckoutTotal()');
   assert.equal(elements.get('btnSubmitOrder').disabled, true);
@@ -157,4 +157,54 @@ test('quantity plus is disabled at stock limit in cart and product detail', () =
   run(source.slice(start, end));
   assert.equal(elements.get('btnQtyPlus').disabled, true);
   assert.match(elements.get('modalStockRemaining').textContent, /เหลือ 1 ถุง/);
+});
+
+test('shipping invitation suggests the exact gap without blocking the current purchase', () => {
+  const { ctx, elements, run } = context();
+  ctx.cart = [{ price: 240, qty: 1 }];
+  ctx.document.getElementById('gpsLocationLink').value = 'pinned';
+  ctx.document.getElementById('deliveryDistance').value = '3';
+  ctx.document.getElementById('checkoutName').value = 'Customer';
+  ctx.document.getElementById('checkoutPhone').value = '0812345678';
+  ctx.document.getElementById('checkoutAddressDetails').value = 'House';
+  ctx.document.getElementById('addressLabel').value = 'Home';
+  const totals = run('calculateCheckoutTotal()');
+  assert.equal(totals.grandTotal, 270);
+  assert.equal(elements.get('checkoutShippingInvitation').hidden, false);
+  assert.match(elements.get('checkoutShippingInvitationText').textContent, /110 บาท ส่งฟรี 5 กม. แรก/);
+  assert.match(elements.get('checkoutShippingInvitationText').textContent, /สั่งยอดนี้ต่อได้เลย/);
+  assert.equal(elements.get('btnSubmitOrder').disabled, false);
+  assert.match(elements.get('btnSubmitPrice').textContent, /270 บาท · รวมค่าจัดส่งแล้ว/);
+  assert.match(elements.get('checkoutTotalText').textContent, /รวมค่าจัดส่งแล้ว/);
+  ctx.appliedCoupon = { type: 'shipping', code: 'FREE' };
+  run('calculateCheckoutTotal()');
+  assert.equal(elements.get('checkoutShippingInvitation').hidden, true);
+  ctx.appliedCoupon = null;
+  ctx.cart[0].price = 350;
+  run('calculateCheckoutTotal()');
+  assert.equal(elements.get('checkoutShippingInvitation').hidden, true);
+  elements.get('deliveryDistance').value = '7';
+  run('calculateCheckoutTotal()');
+  assert.match(elements.get('checkoutShippingInvitationText').textContent, /650 บาท ส่งฟรี 10 กม. แรก/);
+});
+
+test('continue shopping preserves the pinned address and checkout details on return', () => {
+  const { ctx, run } = context();
+  ctx.resumeCheckoutAfterShopping = false;
+  ctx.closeCheckoutModal = () => {};
+  ctx.closeCartModal = () => {};
+  ctx.toggleShippingFields = () => {};
+  ctx.lockBodyScroll = () => {};
+  ctx.initMapPicker = () => {};
+  ctx.setTimeout = handler => handler();
+  ctx.document.getElementById('gpsLocationLink').value = 'pinned';
+  ctx.document.getElementById('checkoutName').value = 'Customer';
+  run(fn('continueShoppingFromCheckout'));
+  run(fn('openCheckoutModal'));
+  run('continueShoppingFromCheckout()');
+  assert.equal(ctx.resumeCheckoutAfterShopping, true);
+  run('openCheckoutModal()');
+  assert.equal(ctx.resumeCheckoutAfterShopping, false);
+  assert.equal(ctx.document.getElementById('gpsLocationLink').value, 'pinned');
+  assert.equal(ctx.document.getElementById('checkoutName').value, 'Customer');
 });

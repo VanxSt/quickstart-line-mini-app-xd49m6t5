@@ -714,6 +714,7 @@ let activeProduct = null;
 let visibleLimit = 20; // จำกัดจำนวนการแสดงผลในครั้งแรกเพื่อความรวดเร็ว (Pagination)
 let cart = [];
 let checkoutSubmitting = false;
+let resumeCheckoutAfterShopping = false;
 let favoriteOrderIds = JSON.parse(localStorage.getItem('favoriteOrderIds') || '[]');
 let currentOrderTab = 'all';
 let currentMemberInfo = { displayName: '', phone: '' };
@@ -1894,6 +1895,7 @@ function removeFromCart(id) {
 
 function clearCart() {
   cart = [];
+  resumeCheckoutAfterShopping = false;
   saveCart();
 }
 
@@ -2638,11 +2640,14 @@ function calculateCheckoutTotal() {
     if (isShippingPendingPin) {
       totalEl.textContent = `ค่าสินค้า ${subtotal.toLocaleString()} บาท (รอคำนวณค่าส่ง)`;
     } else {
-      totalEl.textContent = `${grandTotal.toLocaleString()} บาท`;
+      totalEl.textContent = shippingOption === 'จัดส่ง'
+        ? `${grandTotal.toLocaleString()} บาท (รวมค่าจัดส่งแล้ว)`
+        : `${grandTotal.toLocaleString()} บาท`;
     }
   }
 
   renderNextRoundBanner();
+  renderCheckoutShippingInvitation(subtotal, shippingOption, distKm, hasPinnedLocation);
   renderCartShippingProgress(subtotal, { shippingFee, grandTotal });
   return {
     subtotal: subtotal,
@@ -2658,6 +2663,14 @@ function openCheckoutModal() {
   const snackbar = document.getElementById('cartActionSnackbar');
   if (snackbar) snackbar.classList.remove('show');
   const checkoutModal = document.getElementById('checkoutModal');
+  if (resumeCheckoutAfterShopping) {
+    resumeCheckoutAfterShopping = false;
+    toggleShippingFields();
+    checkoutModal.classList.add('show');
+    lockBodyScroll();
+    setTimeout(() => initMapPicker(), 450);
+    return;
+  }
   renderQuickCouponChips();
   syncActivePromoCodes();
 
@@ -2763,6 +2776,27 @@ function closeCheckoutModal() {
   unlockBodyScroll();
 }
 
+function renderCheckoutShippingInvitation(subtotal, shippingOption, distanceKm, hasPin) {
+  const box = document.getElementById('checkoutShippingInvitation');
+  const message = document.getElementById('checkoutShippingInvitationText');
+  if (!box || !message) return;
+  const target = subtotal < 350 ? 350 : subtotal < 1000 && (!hasPin || distanceKm > 5) ? 1000 : 0;
+  const show = cart.length > 0 && shippingOption === 'จัดส่ง' && appliedCoupon?.type !== 'shipping' && target > 0;
+  box.hidden = !show;
+  if (show) {
+    const freeKm = target === 350 ? 5 : 10;
+    message.textContent = `ซื้อเพิ่มอีก ${(target - subtotal).toLocaleString()} บาท ส่งฟรี ${freeKm} กม. แรก (ส่วนเกิน กม. ละ 10 บาท) หรือสั่งยอดนี้ต่อได้เลย`;
+  }
+}
+
+function continueShoppingFromCheckout() {
+  if (checkoutSubmitting) return;
+  resumeCheckoutAfterShopping = true;
+  closeCheckoutModal();
+  closeCartModal();
+}
+window.continueShoppingFromCheckout = continueShoppingFromCheckout;
+
 function checkoutPendingStep() {
   if (!cart.length) return 'เพิ่มสินค้าลงตะกร้าก่อน';
   const pickup = document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน';
@@ -2801,7 +2835,7 @@ function updateCheckoutSubmitState(subtotal, grandTotal, pendingShipping) {
   const price = document.getElementById('btnSubmitPrice');
   if (price) price.textContent = pendingShipping
     ? `ค่าสินค้า ${subtotal.toLocaleString()} บาท (ยังไม่รวมค่าส่ง)`
-    : pending ? '' : `${grandTotal.toLocaleString()} บาท`;
+    : pending ? '' : `${grandTotal.toLocaleString()} บาท${document.querySelector('input[name="shippingOption"]:checked')?.value === 'จัดส่ง' ? ' · รวมค่าจัดส่งแล้ว' : ''}`;
 }
 
 function validateCheckoutForm() {
