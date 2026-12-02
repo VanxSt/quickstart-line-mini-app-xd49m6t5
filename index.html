@@ -9,7 +9,7 @@
 
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="catalog.css?v=26" />
+  <link rel="stylesheet" href="catalog.css?v=27" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
@@ -487,6 +487,20 @@
         </div>
       </div>
     </div>
+
+    <dialog id="shippingTierDialog" class="shipping-tier-dialog" aria-labelledby="shippingTierTitle" aria-describedby="shippingTierGap shippingTierBenefit shippingTierTerms">
+      <button type="button" id="btnCloseShippingTier" class="shipping-tier-close" aria-label="ปิดและกลับไปตะกร้า">×</button>
+      <h2 id="shippingTierTitle"><span>ซื้อเพิ่มอีกนิด</span> <span>ได้สิทธิ์ส่งฟรี</span></h2>
+      <p id="shippingTierCurrent" class="shipping-tier-current"></p>
+      <p id="shippingTierGap" class="shipping-tier-gap"></p>
+      <p id="shippingTierBenefit" class="shipping-tier-benefit"></p>
+      <p id="shippingTierTerms" class="shipping-tier-terms"></p>
+      <p class="shipping-tier-optional">พอใจกับยอดนี้แล้ว ก็ชำระเงินต่อได้เลย</p>
+      <div class="shipping-tier-actions">
+        <button type="button" id="btnShippingTierShopMore" class="btn-primary">เลือกสินค้าเพิ่ม</button>
+        <button type="button" id="btnShippingTierCheckout" class="btn-outline">ชำระเงินยอดเดิม</button>
+      </div>
+    </dialog>
 
     <!-- Reorder Live Stock & Price Preview Modal -->
     <div class="modal" id="reorderPreviewModal">
@@ -1065,7 +1079,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=50"></script>
+  <script src="catalog.js?v=51"></script>
 </body>
 
 </html>

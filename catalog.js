@@ -1895,6 +1895,7 @@ function removeFromCart(id) {
 
 function clearCart() {
   cart = [];
+  lastShippingTierOfferKey = '';
   resumeCheckoutAfterShopping = false;
   saveCart();
 }
@@ -2021,6 +2022,47 @@ function openCartModal() {
   renderCartItems();
   cartModal.classList.add('show');
   lockBodyScroll();
+  showShippingTierOffer();
+}
+
+let lastShippingTierOfferKey = '';
+function getShippingTierOffer(subtotal) {
+  if (!(subtotal > 0) || subtotal >= 1000) return null;
+  const threshold = subtotal < 350 ? 350 : 1000;
+  return { threshold, remaining: Math.max(0, threshold - subtotal), freeKm: threshold === 350 ? 5 : 10 };
+}
+
+function showShippingTierOffer() {
+  const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
+  const offer = getShippingTierOffer(subtotal);
+  const dialog = document.getElementById('shippingTierDialog');
+  if (!offer || !dialog || dialog.open) return false;
+  if (appliedCoupon?.type === 'shipping' && subtotal >= Number(appliedCoupon.minSpend || 0)) return false;
+  if (resumeCheckoutAfterShopping && document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน') return false;
+  const key = `${subtotal}:${offer.threshold}`;
+  if (key === lastShippingTierOfferKey) return false;
+  document.getElementById('shippingTierCurrent').textContent = `ค่าสินค้าในตะกร้า ${subtotal.toLocaleString()} บาท${subtotal >= 350 ? ' · ได้สิทธิ์ส่งฟรี 5 กม. แรกแล้ว' : ''}`;
+  document.getElementById('shippingTierGap').textContent = `ซื้อเพิ่มอีก ${offer.remaining.toLocaleString()} บาท`;
+  document.getElementById('shippingTierBenefit').textContent = `ส่งฟรี ${offer.freeKm} กม. แรก`;
+  document.getElementById('shippingTierTerms').textContent = `เมื่อค่าสินค้าครบ ${offer.threshold.toLocaleString()} บาท · ส่วนเกิน ${offer.freeKm} กม. คิด กม. ละ 10 บาท`;
+  dialog.showModal();
+  lastShippingTierOfferKey = key;
+  return true;
+}
+
+function closeShippingTierOffer() {
+  document.getElementById('shippingTierDialog')?.close();
+}
+
+function shopMoreFromShippingOffer() {
+  closeShippingTierOffer();
+  closeCartModal();
+}
+
+function checkoutFromShippingOffer() {
+  closeShippingTierOffer();
+  closeCartModal();
+  openCheckoutModal();
 }
 
 function closeCartModal() {
@@ -3214,9 +3256,13 @@ if (btnCart) btnCart.addEventListener('click', openCartModal);
 if (btnCloseCartModal) btnCloseCartModal.addEventListener('click', closeCartModal);
 if (btnContinueShopping) btnContinueShopping.addEventListener('click', closeCartModal);
 if (btnGoToCheckout) btnGoToCheckout.addEventListener('click', () => {
+  if (showShippingTierOffer()) return;
   closeCartModal();
   openCheckoutModal();
 });
+document.getElementById('btnCloseShippingTier')?.addEventListener('click', closeShippingTierOffer);
+document.getElementById('btnShippingTierShopMore')?.addEventListener('click', shopMoreFromShippingOffer);
+document.getElementById('btnShippingTierCheckout')?.addEventListener('click', checkoutFromShippingOffer);
 if (btnCloseCheckoutModal) btnCloseCheckoutModal.addEventListener('click', closeCheckoutModal);
 
 // NEW: Orders Modal

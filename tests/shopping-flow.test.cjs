@@ -208,3 +208,37 @@ test('continue shopping preserves the pinned address and checkout details on ret
   assert.equal(ctx.document.getElementById('gpsLocationLink').value, 'pinned');
   assert.equal(ctx.document.getElementById('checkoutName').value, 'Customer');
 });
+
+test('shipping popup uses the next spending tier at 350 and 1000 baht', () => {
+  const { ctx, run } = context();
+  run(fn('getShippingTierOffer'));
+  for (const [subtotal, remaining, freeKm] of [[240,110,5],[250,100,5],[349,1,5],[350,650,10],[950,50,10],[999,1,10]]) {
+    const offer = ctx.getShippingTierOffer(subtotal);
+    assert.equal(offer.remaining, remaining);
+    assert.equal(offer.freeKm, freeKm);
+  }
+  assert.equal(ctx.getShippingTierOffer(1000), null);
+  assert.equal(ctx.getShippingTierOffer(0), null);
+});
+
+test('shipping popup appears before checkout and does not repeat for unchanged totals', () => {
+  const { ctx, run, elements } = context();
+  ctx.lastShippingTierOfferKey = '';
+  ctx.resumeCheckoutAfterShopping = false;
+  run(fn('getShippingTierOffer'));
+  run(fn('showShippingTierOffer'));
+  const dialog = ctx.document.getElementById('shippingTierDialog');
+  dialog.showModal = () => { dialog.open = true; };
+  ctx.cart = [{ price: 240, qty: 1 }];
+  assert.equal(ctx.showShippingTierOffer(), true);
+  assert.match(elements.get('shippingTierGap').textContent, /110/);
+  dialog.open = false;
+  assert.equal(ctx.showShippingTierOffer(), false);
+  ctx.cart[0].price = 950;
+  assert.equal(ctx.showShippingTierOffer(), true);
+  assert.match(elements.get('shippingTierGap').textContent, /50/);
+  assert.match(elements.get('shippingTierBenefit').textContent, /10/);
+  dialog.open = false;
+  ctx.cart[0].price = 1000;
+  assert.equal(ctx.showShippingTierOffer(), false);
+});
