@@ -16,7 +16,8 @@ function context() {
   const elements = new Map();
   const state = { shippingOption: 'จัดส่ง', deliveryType: 'ทันที' };
   const ctx = vm.createContext({ console, Intl, Date, AbortSignal, Map,
-    PRODUCTS: [], cart: [], appliedCoupon: null, currentMemberInfo: {}, PROMO_CODES: {}, checkoutSubmitting: false, selectedSavedAddressIndex: -1,
+    PRODUCTS: [], cart: [], appliedCoupon: null, currentMemberInfo: {}, PROMO_CODES: {}, checkoutSubmitting: false, couponValidationInFlight: false, selectedSavedAddressIndex: -1,
+    syncActivePromoCodes: async () => true,
     cleanPhoneNumber: value => value.replace(/\D/g, ''), isValidThaiPhone: value => /^0[689]\d{8}$/.test(value),
     renderUpsellSection() {}, btnGoToCheckout: element(),
     DELIVERY_ROUNDS: ['09:00', '13:00', '16:30'],
@@ -299,4 +300,61 @@ test('shipping offer opens on checkout and continuing does not reset the form', 
   run('checkoutFromShippingOffer()');
   assert.equal(closed, true);
   assert.equal(ctx.document.getElementById('checkoutName').value, 'Customer');
+});
+
+test('an empty active coupon response clears old chips and removes an applied deleted coupon', () => {
+  const { ctx, elements, run } = context();
+  ctx.cart = [{ price: 100, qty: 1 }];
+  ctx.PROMO_CODES = { OLD: { code: 'OLD', type: 'fixed', amount: 10 } };
+  ctx.appliedCoupon = ctx.PROMO_CODES.OLD;
+  run(fn('updatePromoCodesMap'));
+  run('renderQuickCouponChips()');
+  assert.match(elements.get('quickCouponChipsContainer').innerHTML, /OLD/);
+  run('updatePromoCodesMap([])');
+  assert.equal(Object.keys(ctx.PROMO_CODES).length, 0);
+  assert.equal(ctx.appliedCoupon, null);
+  assert.equal(elements.get('quickCouponChipsContainer').innerHTML, '');
+  assert.equal(elements.get('quickCouponChipsContainer').style.display, 'none');
+  assert.equal(ctx.calculateCheckoutTotal().grandTotal, 100);
+});
+
+test('disabled and expired coupons are not displayed; updated discounts replace the old value', () => {
+  const { ctx, run } = context();
+  ctx.cart = [{ price: 100, qty: 1 }];
+  ctx.appliedCoupon = { code: 'ACTIVE', type: 'fixed', amount: 50 };
+  run(fn('updatePromoCodesMap'));
+  ctx.updatePromoCodesMap([
+    { code: 'DISABLED', is_active: 0 },
+    { code: 'EXPIRED', is_active: 1, end_date: '2000-01-01' },
+    { code: 'FUTURE', is_active: 1, start_date: '2099-01-01' },
+    { code: 'ACTIVE', is_active: 1, type: 'fixed', amount: 10 }
+  ]);
+  assert.deepEqual(Object.keys(ctx.PROMO_CODES), ['ACTIVE']);
+  assert.equal(ctx.appliedCoupon.amount, 10);
+  assert.equal(ctx.calculateCheckoutTotal().grandTotal, 90);
+});
+
+test('coupon refresh ignores local cache, coalesces requests and fails without stale codes', async () => {
+  const { ctx, run } = context();
+  const removed = [];
+  ctx.localStorage = { removeItem: key => removed.push(key), getItem: () => { throw new Error('Must not use stale cache'); } };
+  ctx.promoSyncInFlight = null;
+  run(fn('updatePromoCodesMap'));
+  run('async ' + fn('fetchActivePromoCodes'));
+  run(fn('syncActivePromoCodes'));
+  let calls = 0;
+  ctx.fetch = async (url, options) => {
+    calls++;
+    assert.match(url, /activeOnly=true/);
+    assert.equal(options.cache, 'no-store');
+    return { ok: true, json: async () => ({ status: 'success', promos: [] }) };
+  };
+  ctx.PROMO_CODES = { OLD: { code: 'OLD' } };
+  assert.deepEqual(await Promise.all([ctx.syncActivePromoCodes(), ctx.syncActivePromoCodes()]), [true, true]);
+  assert.equal(calls, 1);
+  assert.equal(Object.keys(ctx.PROMO_CODES).length, 0);
+  assert.deepEqual(removed, ['cached_active_promos']);
+  ctx.fetch = async () => ({ ok: false });
+  assert.equal(await ctx.syncActivePromoCodes(), false);
+  assert.equal(Object.keys(ctx.PROMO_CODES).length, 0);
 });

@@ -153,17 +153,6 @@ async function ensurePromoTableOnce(db) {
     await db.prepare('ALTER TABLE promo_codes ADD COLUMN max_discount REAL DEFAULT 0').run();
   } catch (e) {}
 
-  const countRow = await db.prepare('SELECT COUNT(*) as cnt FROM promo_codes').first();
-  if (!countRow || countRow.cnt === 0) {
-    await db.prepare(`
-      INSERT OR IGNORE INTO promo_codes (code, type, amount, percent, min_spend, max_discount, description, start_date, end_date, is_active)
-      VALUES 
-        ('WELCOME50', 'fixed', 50, 0, 100, 0, 'ส่วนลด ฿50 เมื่อสั่งซื้อขั้นต่ำ ฿100', '', '', 1),
-        ('FREESHIP', 'shipping', 0, 0, 0, 0, 'ฟรีค่าจัดส่งทุกระยะทาง', '', '', 1),
-        ('KUE10', 'percent', 0, 10, 150, 100, 'ลด 10% (สูงสุด ฿100) เมื่อสั่งซื้อขั้นต่ำ ฿150', '', '', 1),
-        ('BAKERY20', 'fixed', 20, 0, 60, 0, 'ส่วนลด ฿20 สำหรับวัตถุดิบและเบเกอรี่', '', '', 1)
-    `).run();
-  }
   _promoTableReady = true;
 }
 
@@ -1503,15 +1492,15 @@ export default {
             await ensurePromoTableOnce(db);
 
             const nowMs = Date.now();
+            const activeOnly = url.searchParams.get('activeOnly') === 'true';
             let allPromos = _promoCache.rows;
-            if (!allPromos || nowMs >= _promoCache.expiresAt) {
+            if (activeOnly || !allPromos || nowMs >= _promoCache.expiresAt) {
               const { results } = await db.prepare('SELECT * FROM promo_codes ORDER BY id DESC').all();
               allPromos = results || [];
               _promoCache.rows = allPromos;
               _promoCache.expiresAt = nowMs + 300000;
             }
 
-            const activeOnly = url.searchParams.get('activeOnly') === 'true';
             let promos = allPromos;
 
             if (activeOnly) {
@@ -1528,7 +1517,7 @@ export default {
               status: 'success',
               promos: promos,
               total: promos.length
-            });
+            }, 200, { 'Cache-Control': 'no-store' });
           }
 
           // Action: exportDatabase OR GET /api/export (ดึงข้อมูลฐานข้อมูล D1 ทั้งหมดเพื่อสำรองข้อมูล)

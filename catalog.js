@@ -42,89 +42,46 @@ function formatThaiPhoneNumber(raw) {
 // ========================================================
 // 1. PROMO CODE / COUPON SYSTEM
 // ========================================================
-let PROMO_CODES = {
-  'WELCOME50': {
-    code: 'WELCOME50',
-    type: 'fixed',
-    amount: 50,
-    percent: 0,
-    minSpend: 100,
-    maxDiscount: 0,
-    desc: 'ลด 50 บาท เมื่อซื้อครบ 100 บาท',
-    startDate: '',
-    endDate: ''
-  },
-  'FREESHIP': {
-    code: 'FREESHIP',
-    type: 'shipping',
-    amount: 0,
-    percent: 0,
-    minSpend: 0,
-    maxDiscount: 0,
-    desc: 'ฟรีค่าจัดส่งทุกระยะทาง',
-    startDate: '',
-    endDate: ''
-  },
-  'KUE10': {
-    code: 'KUE10',
-    type: 'percent',
-    amount: 0,
-    percent: 10,
-    minSpend: 150,
-    maxDiscount: 100,
-    desc: 'ลด 10% เมื่อซื้อครบ 150 บาท (ลดสูงสุด 100 บาท)',
-    startDate: '',
-    endDate: ''
-  },
-  'BAKERY20': {
-    code: 'BAKERY20',
-    type: 'fixed',
-    amount: 20,
-    percent: 0,
-    minSpend: 60,
-    maxDiscount: 0,
-    desc: 'ลด 20 บาท เมื่อซื้อครบ 60 บาท',
-    startDate: '',
-    endDate: ''
-  }
-};
+let PROMO_CODES = {};
 
 let appliedCoupon = null;
+let couponValidationInFlight = false;
+let promoSyncInFlight = null;
 
-async function syncActivePromoCodes() {
-  // 1. แคชเร็ว 0ms จาก LocalStorage
-  try {
-    const cached = localStorage.getItem('cached_active_promos');
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        updatePromoCodesMap(parsed);
-      }
-    }
-  } catch (e) { }
+function syncActivePromoCodes() {
+  if (!promoSyncInFlight) {
+    promoSyncInFlight = fetchActivePromoCodes().finally(() => { promoSyncInFlight = null; });
+  }
+  return promoSyncInFlight;
+}
 
-  // 2. ดึงข้อมูลล่าสุดจาก Cloudflare D1 Backend (ผ่าน Cache เพื่อประหยัดโควตา D1)
+async function fetchActivePromoCodes() {
+  // ใช้เฉพาะข้อมูลล่าสุดจากหลังบ้าน ไม่แสดงโค้ดเก่าจากเครื่องลูกค้า
+  try { localStorage.removeItem('cached_active_promos'); } catch (e) {}
+  PROMO_CODES = {};
+  renderQuickCouponChips();
   try {
-    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getPromoCodes&activeOnly=true`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.status === 'success' && Array.isArray(data.promos)) {
-        try {
-          localStorage.setItem('cached_active_promos', JSON.stringify(data.promos));
-        } catch (e) { }
-        updatePromoCodesMap(data.promos);
-      }
-    }
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getPromoCodes&activeOnly=true&_t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error('โหลดโค้ดส่วนลดไม่สำเร็จ');
+    const data = await res.json();
+    if (data?.status !== 'success' || !Array.isArray(data.promos)) throw new Error('ข้อมูลโค้ดส่วนลดไม่ถูกต้อง');
+    updatePromoCodesMap(data.promos);
+    return true;
   } catch (err) {
+    updatePromoCodesMap([]);
     console.warn('Sync promo codes error:', err);
+    return false;
   }
 }
 
 function updatePromoCodesMap(promosList) {
-  if (!Array.isArray(promosList) || promosList.length === 0) return;
+  if (!Array.isArray(promosList)) return;
   const newMap = {};
+  const parts = bangkokDateParts();
+  const today = `${parts.year}-${parts.month}-${parts.day}`;
   promosList.forEach(p => {
-    if (!p.code) return;
+    if (!p?.code || (p.is_active !== undefined && Number(p.is_active) !== 1)) return;
+    if ((p.start_date || p.startDate || '') > today || ((p.end_date || p.endDate) && (p.end_date || p.endDate) < today)) return;
     const code = String(p.code).trim().toUpperCase();
     const type = p.type || 'fixed';
     const amount = Number(p.amount) || 0;
@@ -154,10 +111,14 @@ function updatePromoCodesMap(promosList) {
     };
   });
 
-  if (Object.keys(newMap).length > 0) {
-    PROMO_CODES = newMap;
-    renderQuickCouponChips();
+  PROMO_CODES = newMap;
+  if (appliedCoupon) {
+    const refreshed = PROMO_CODES[appliedCoupon.code];
+    if (refreshed) appliedCoupon = refreshed;
+    else rejectAppliedCoupon('โค้ดนี้ถูกปิด ลบ หรือหมดอายุแล้ว ระบบยกเลิกส่วนลดให้แล้ว');
+    calculateCheckoutTotal();
   }
+  renderQuickCouponChips();
 }
 
 function renderQuickCouponChips() {
@@ -168,6 +129,7 @@ function renderQuickCouponChips() {
   const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
   if (codes.length === 0) {
     container.style.display = 'none';
+    container.innerHTML = '';
     return;
   }
   container.style.display = 'flex';
@@ -217,20 +179,12 @@ async function applyPromoCode(inputCode) {
     return;
   }
 
-  let promo = PROMO_CODES[code];
-  if (!promo) {
-    // ถ้ายังไม่พบในแคช ลองดึงจาก API เซิร์ฟเวอร์อีกครั้งทันที
-    try {
-      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getPromoCodes&activeOnly=true&_t=${Date.now()}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.status === 'success' && Array.isArray(data.promos)) {
-          updatePromoCodesMap(data.promos);
-          promo = PROMO_CODES[code];
-        }
-      }
-    } catch (e) { }
+  if (!await syncActivePromoCodes()) {
+    rejectAppliedCoupon('ยังตรวจสอบโค้ดส่วนลดไม่ได้ กรุณาลองใหม่อีกครั้ง');
+    calculateCheckoutTotal();
+    return;
   }
+  const promo = PROMO_CODES[code];
 
   if (!promo) {
     if (msgEl) {
@@ -2702,6 +2656,7 @@ function openCheckoutModal() {
   const snackbar = document.getElementById('cartActionSnackbar');
   if (snackbar) snackbar.classList.remove('show');
   const checkoutModal = document.getElementById('checkoutModal');
+  syncActivePromoCodes();
   if (resumeCheckoutAfterShopping) {
     resumeCheckoutAfterShopping = false;
     toggleShippingFields();
@@ -2712,7 +2667,6 @@ function openCheckoutModal() {
     return;
   }
   renderQuickCouponChips();
-  syncActivePromoCodes();
 
   // รีเซ็ตระยะทางและพิกัดเริ่มต้นก่อนตรวจสอบที่อยู่ เพื่อไม่ให้แสดงส่งฟรี 0 บาททั้งที่ยังไม่ปักหมุด
   const initDistInput = document.getElementById('deliveryDistance');
@@ -2871,7 +2825,7 @@ function checkoutPendingStep() {
 }
 
 function updateCheckoutSubmitState(subtotal, grandTotal, pendingShipping) {
-  if (checkoutSubmitting) return;
+  if (checkoutSubmitting || couponValidationInFlight) return;
   const pending = checkoutPendingStep();
   const button = document.getElementById('btnSubmitOrder');
   if (button) {
@@ -4125,7 +4079,24 @@ function highlightAndScrollToCheckoutField(targetEl) {
 // Submit Order to Cloudflare API / Server
 if (btnSubmitOrder) {
   btnSubmitOrder.addEventListener('click', async () => {
-    if (checkoutSubmitting) return;
+    if (checkoutSubmitting || couponValidationInFlight) return;
+    if (appliedCoupon) {
+      const previousCoupon = JSON.stringify(appliedCoupon);
+      couponValidationInFlight = true;
+      btnSubmitOrder.disabled = true;
+      const label = document.getElementById('btnSubmitText');
+      if (label) label.textContent = 'กำลังตรวจสอบโค้ดส่วนลด...';
+      let synced;
+      try { synced = await syncActivePromoCodes(); }
+      finally {
+        couponValidationInFlight = false;
+        calculateCheckoutTotal();
+      }
+      if (!synced || JSON.stringify(appliedCoupon) !== previousCoupon) {
+        alert('โค้ดส่วนลดมีการเปลี่ยนแปลงหรือยังตรวจสอบไม่ได้ กรุณาตรวจสอบยอดใหม่ก่อนยืนยันอีกครั้ง');
+        return;
+      }
+    }
     if (checkoutPendingStep()) {
       validateCheckoutForm();
       return;
@@ -5186,13 +5157,19 @@ document.querySelectorAll('input[name="deliveryType"], #preorderDate, #preorderT
 setInterval(() => {
   if (document.visibilityState === 'visible') {
     renderNextRoundBanner();
-    if (document.getElementById('checkoutModal')?.classList.contains('show')) calculateCheckoutTotal();
+    if (document.getElementById('checkoutModal')?.classList.contains('show')) {
+      calculateCheckoutTotal();
+      if (!checkoutSubmitting) syncActivePromoCodes();
+    }
   }
 }, 30000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     renderNextRoundBanner();
-    if (document.getElementById('checkoutModal')?.classList.contains('show')) calculateCheckoutTotal();
+    if (document.getElementById('checkoutModal')?.classList.contains('show')) {
+      calculateCheckoutTotal();
+      if (!checkoutSubmitting) syncActivePromoCodes();
+    }
   }
 });
 renderNextRoundBanner();
