@@ -4358,6 +4358,7 @@ function updateCatalogBackToTop() {
   if (!catalogBackToTopButton || !catalogTopAnchor) return;
   const anchorTop = catalogTopAnchor.getBoundingClientRect().top + window.scrollY;
   catalogBackToTopButton.hidden = window.scrollY - anchorTop < window.innerHeight * 0.9;
+  stickySearchSection?.classList.toggle('has-back-to-top', !catalogBackToTopButton.hidden);
 }
 
 function scrollToCatalogTop() {

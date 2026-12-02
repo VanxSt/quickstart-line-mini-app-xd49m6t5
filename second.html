@@ -18,7 +18,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="catalog.css?v=25" />
+  <link rel="stylesheet" href="catalog.css?v=26" />
   <style>
     /* เว้นที่ด้านล่างให้สินค้าแถวล่างสุดเลื่อนพ้นแถบตะกร้าลอย (สูงแถบ ~52px + ระยะห่างล่าง 30px + เผื่อ) */
     body {
@@ -132,7 +132,7 @@
       </button>
       <button type="submit" class="btn-submit-search">ค้นหา</button>
     </form>
-    <button type="button" id="btnScrollToTop" class="catalog-back-to-top" hidden>↑ กลับขึ้นด้านบน</button>
+    <button type="button" id="btnScrollToTop" class="catalog-back-to-top" aria-label="กลับขึ้นด้านบน" hidden><span>↑ กลับขึ้น</span><span>ด้านบน</span></button>
   </div>
 
   <!-- Sort & In-Stock Filter Section -->
@@ -644,7 +644,7 @@
     </div>
   </div>
 
-  <script src="catalog.js?v=49"></script>
+  <script src="catalog.js?v=50"></script>
 </body>
 
 </html>
