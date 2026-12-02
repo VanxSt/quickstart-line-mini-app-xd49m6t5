@@ -2040,7 +2040,7 @@ function showShippingTierOffer() {
   if (document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน') return false;
   const key = `${subtotal}:${offer.threshold}`;
   if (key === lastShippingTierOfferKey) return false;
-  document.getElementById('shippingTierCurrent').textContent = `ค่าสินค้าในตะกร้า ${subtotal.toLocaleString()} บาท${subtotal >= 350 ? ' · ได้สิทธิ์ส่งฟรี 5 กม. แรกแล้ว' : ''}`;
+  document.getElementById('shippingTierCurrent').textContent = `ราคาสินค้า ${subtotal.toLocaleString()} บาท${subtotal >= 350 ? ' · ได้สิทธิ์ส่งฟรี 5 กม. แรกแล้ว' : ''}`;
   document.getElementById('shippingTierGap').textContent = `ซื้อเพิ่มอีก ${offer.remaining.toLocaleString()} บาท`;
   document.getElementById('shippingTierBenefit').textContent = `ส่งฟรี ${offer.freeKm} กม. แรก`;
   document.getElementById('shippingTierTerms').textContent = `เมื่อค่าสินค้าครบ ${offer.threshold.toLocaleString()} บาท · ส่วนเกิน ${offer.freeKm} กม. คิด กม. ละ 10 บาท`;
