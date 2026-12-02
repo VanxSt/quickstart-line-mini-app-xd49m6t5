@@ -22,7 +22,7 @@ function context() {
     DELIVERY_ROUNDS: ['09:00', '13:00', '16:30'],
     getSavedAddresses: () => [], parseCoords: value => value === 'pinned' ? { lat: 1, lng: 1 } : null,
     getProductUnitInfo: () => ({ unit: 'ถุง' }),
-    showCartSnackbar() {}, saveCart() {}, renderCartItems() {},
+    showCartSnackbar() {}, saveCart() {}, renderCartItems() {}, showShippingTierOffer() {},
     closeOrdersModal() {}, openCartModal() {}, sanitizeProductList: items => items,
     GOOGLE_SCRIPT_URL: 'https://example.invalid',
     document: { getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); },
@@ -221,7 +221,7 @@ test('shipping popup uses the next spending tier at 350 and 1000 baht', () => {
   assert.equal(ctx.getShippingTierOffer(0), null);
 });
 
-test('shipping popup appears before checkout and does not repeat for unchanged totals', () => {
+test('shipping popup does not repeat for unchanged totals', () => {
   const { ctx, run, elements } = context();
   ctx.lastShippingTierOfferKey = '';
   ctx.resumeCheckoutAfterShopping = false;
@@ -246,10 +246,10 @@ test('shipping popup appears before checkout and does not repeat for unchanged t
 test('back to cart preserves checkout fields and reuses them after cart changes', () => {
   const { ctx, run } = context();
   let closed = false;
-  let cartOptions;
+  let cartOpened = false;
   ctx.resumeCheckoutAfterShopping = false;
   ctx.closeCheckoutModal = () => { closed = true; };
-  ctx.openCartModal = options => { cartOptions = options; };
+  ctx.openCartModal = () => { cartOpened = true; };
   ctx.toggleShippingFields = () => ctx.calculateCheckoutTotal();
   ctx.lockBodyScroll = () => {};
   ctx.initMapPicker = () => {};
@@ -261,7 +261,7 @@ test('back to cart preserves checkout fields and reuses them after cart changes'
   run(fn('openCheckoutModal'));
   run('backToCartFromCheckout()');
   assert.equal(closed, true);
-  assert.equal(cartOptions.skipShippingOffer, true);
+  assert.equal(cartOpened, true);
   assert.equal(ctx.resumeCheckoutAfterShopping, true);
   ctx.cart[0].qty = 2;
   run('openCheckoutModal()');
@@ -272,4 +272,31 @@ test('back to cart preserves checkout fields and reuses them after cart changes'
   ctx.checkoutSubmitting = true;
   run('backToCartFromCheckout()');
   assert.equal(closed, false);
+});
+
+test('shipping offer opens on checkout and continuing does not reset the form', () => {
+  const { ctx, run } = context();
+  let offers = 0;
+  let checkoutVisible = false;
+  ctx.cartModal = { classList: { add() {} } };
+  ctx.lockBodyScroll = () => {};
+  ctx.toggleShippingFields = () => {};
+  ctx.setTimeout = () => {};
+  ctx.showShippingTierOffer = () => { assert.equal(checkoutVisible, true); offers++; };
+  ctx.document.getElementById('checkoutModal').classList.add = () => { checkoutVisible = true; };
+  ctx.resumeCheckoutAfterShopping = true;
+  run(fn('openCartModal'));
+  run(fn('openCheckoutModal'));
+  run('openCartModal()');
+  assert.equal(offers, 0);
+  run('openCheckoutModal()');
+  assert.equal(offers, 1);
+  ctx.document.getElementById('checkoutName').value = 'Customer';
+  let closed = false;
+  ctx.closeShippingTierOffer = () => { closed = true; };
+  ctx.openCheckoutModal = () => { throw new Error('Should not reopen or reset checkout'); };
+  run(fn('checkoutFromShippingOffer'));
+  run('checkoutFromShippingOffer()');
+  assert.equal(closed, true);
+  assert.equal(ctx.document.getElementById('checkoutName').value, 'Customer');
 });

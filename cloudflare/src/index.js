@@ -259,7 +259,7 @@ async function recordAdminLog(db, entry = {}) {
 }
 
 // Flex Message Builder (ตรงตามระบบเดิม สวยงาม รองรับทุกสถานะ)
-function buildStatusFlexMessage(title, orderId, bodyText, headerBgColor, name, phone, shippingOption, deliveryType, preorderTime, items, totalPrice, paymentMethod = '-') {
+function buildStatusFlexMessage(title, orderId, bodyText, headerBgColor, name, phone, shippingOption, deliveryType, preorderTime, items, totalPrice, paymentMethod = '-', { showItems = false } = {}) {
   const cartItems = Array.isArray(items) ? items : [];
   let calcSubtotal = 0;
   const itemBoxes = [];
@@ -407,16 +407,14 @@ function buildStatusFlexMessage(title, orderId, bodyText, headerBgColor, name, p
               },
             ],
           },
-          { type: 'separator', margin: 'md' },
-          {
+          ...(showItems ? [{ type: 'separator', margin: 'md' }, {
             type: 'text',
             text: '📦 รายการสินค้าที่สั่งซื้อ',
             weight: 'bold',
             size: 'sm',
             color: '#334155',
             margin: 'sm',
-          },
-          ...itemBoxes,
+          }, ...itemBoxes] : []),
           { type: 'separator', margin: 'md' },
           {
             type: 'box',
@@ -1321,7 +1319,8 @@ export default {
                       order.preorder_time,
                       items,
                       order.total_price,
-                      pm
+                      pm,
+                      { showItems: true }
                     ),
                     {
                       type: 'image',
@@ -2044,7 +2043,8 @@ export default {
                           ord.preorder_time,
                           items,
                           ord.total_price,
-                          pm
+                          pm,
+                          { showItems: true }
                         ),
                         {
                           type: 'image',
@@ -2531,7 +2531,8 @@ export default {
                   order.preorder_time,
                   items,
                   order.total_price,
-                  pm
+                  pm,
+                  { showItems: true }
                 )
               );
 
@@ -2726,7 +2727,8 @@ export default {
                 order.preorder_time,
                 newItems,
                 newTotal,
-                order.payment_method
+                order.payment_method,
+                { showItems: true }
               );
 
               const confirmTemplate = {

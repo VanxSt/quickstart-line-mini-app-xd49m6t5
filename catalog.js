@@ -2016,13 +2016,12 @@ window.removeCartItem = function (id) {
   removeFromCart(id);
 };
 
-function openCartModal(options = {}) {
+function openCartModal() {
   const snackbar = document.getElementById('cartActionSnackbar');
   if (snackbar) snackbar.classList.remove('show');
   renderCartItems();
   cartModal.classList.add('show');
   lockBodyScroll();
-  if (!options.skipShippingOffer) showShippingTierOffer();
 }
 
 let lastShippingTierOfferKey = '';
@@ -2038,7 +2037,7 @@ function showShippingTierOffer() {
   const dialog = document.getElementById('shippingTierDialog');
   if (!offer || !dialog || dialog.open) return false;
   if (appliedCoupon?.type === 'shipping' && subtotal >= Number(appliedCoupon.minSpend || 0)) return false;
-  if (resumeCheckoutAfterShopping && document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน') return false;
+  if (document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน') return false;
   const key = `${subtotal}:${offer.threshold}`;
   if (key === lastShippingTierOfferKey) return false;
   document.getElementById('shippingTierCurrent').textContent = `ค่าสินค้าในตะกร้า ${subtotal.toLocaleString()} บาท${subtotal >= 350 ? ' · ได้สิทธิ์ส่งฟรี 5 กม. แรกแล้ว' : ''}`;
@@ -2056,13 +2055,11 @@ function closeShippingTierOffer() {
 
 function shopMoreFromShippingOffer() {
   closeShippingTierOffer();
-  closeCartModal();
+  continueShoppingFromCheckout();
 }
 
 function checkoutFromShippingOffer() {
   closeShippingTierOffer();
-  closeCartModal();
-  openCheckoutModal();
 }
 
 function closeCartModal() {
@@ -2710,6 +2707,7 @@ function openCheckoutModal() {
     toggleShippingFields();
     checkoutModal.classList.add('show');
     lockBodyScroll();
+    showShippingTierOffer();
     setTimeout(() => initMapPicker(), 450);
     return;
   }
@@ -2805,6 +2803,7 @@ function openCheckoutModal() {
   toggleShippingFields();
   checkoutModal.classList.add('show');
   lockBodyScroll();
+  showShippingTierOffer();
 
   // สร้าง/รีเฟรช Map Picker หลังจาก modal แสดงเสร็จ
   setTimeout(() => {
@@ -2822,7 +2821,7 @@ function backToCartFromCheckout() {
   if (checkoutSubmitting) return;
   resumeCheckoutAfterShopping = true;
   closeCheckoutModal();
-  openCartModal({ skipShippingOffer: true });
+  openCartModal();
 }
 
 function renderCheckoutShippingInvitation(subtotal, shippingOption, distanceKm, hasPin) {
@@ -3263,7 +3262,6 @@ if (btnCart) btnCart.addEventListener('click', openCartModal);
 if (btnCloseCartModal) btnCloseCartModal.addEventListener('click', closeCartModal);
 if (btnContinueShopping) btnContinueShopping.addEventListener('click', closeCartModal);
 if (btnGoToCheckout) btnGoToCheckout.addEventListener('click', () => {
-  if (showShippingTierOffer()) return;
   closeCartModal();
   openCheckoutModal();
 });

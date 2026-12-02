@@ -2719,6 +2719,10 @@ body.no-scroll {
 }
 
 .shipping-tier-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   min-height: 48px;
   font: inherit;
   font-weight: 700;
