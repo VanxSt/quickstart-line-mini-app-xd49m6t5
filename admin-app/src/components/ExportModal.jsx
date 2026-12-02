@@ -313,6 +313,22 @@ export default function ExportModal({
       const snapshot = await getTablesSnapshot();
       const t = snapshot.tables;
 
+      if (mode === 'products_json') {
+        const cleanProductsPayload = {
+          status: 'success',
+          total: (t.products || []).length,
+          lastUpdated: snapshot.exportedAt || new Date().toISOString(),
+          products: t.products || [],
+        };
+        triggerDownload(
+          JSON.stringify(cleanProductsPayload, null, 2),
+          'products.json',
+          'application/json;charset=utf-8'
+        );
+        message.success('ดาวน์โหลดไฟล์ products.json (สำหรับวางในโปรเจกต์) สำเร็จ!');
+        return;
+      }
+
       if (mode === 'full_json') {
         const unified = getUnifiedMembersList(members, orders);
         const customerProfilesWithHistory = unified.map((m) => {
@@ -592,7 +608,23 @@ export default function ExportModal({
 
         <div>
           <div className="text-xs font-bold text-slate-700 mb-2">
-            2. ดาวน์โหลดสำรองฐานข้อมูลทั้งหมด (Full Database Backup)
+            2. ดาวน์โหลดสำรองฐานข้อมูล (Backup & อัปเดตไฟล์หน้าร้าน)
+          </div>
+          <div className="mb-2.5">
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={() => handleExport('products_json')}
+              className="w-full p-3 rounded-xl border border-amber-300 bg-amber-50/70 hover:bg-amber-50 text-left transition cursor-pointer"
+            >
+              <div className="font-bold text-xs sm:text-sm text-amber-900 flex items-center justify-between">
+                <span>🛍️ ดาวน์โหลดไฟล์ products.json (เฉพาะรายการสินค้า สำหรับวางทับในโปรเจกต์)</span>
+                <DownloadOutlined />
+              </div>
+              <div className="text-[11px] text-amber-700 mt-0.5">
+                ไม่มีข้อมูลส่วนบุคคลของลูกค้า/ออเดอร์ติดไปด้วย ใช้แทนที่ไฟล์ products.json ได้ทันที
+              </div>
+            </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
