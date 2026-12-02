@@ -4351,6 +4351,22 @@ const stickySearchSection = document.getElementById('stickySearchSection');
 const catalogSearchForm = document.getElementById('catalogSearchForm') || (searchInput ? searchInput.closest('.search-box') : null);
 const btnClearSearch = document.getElementById('btnClearSearch');
 const catalogNavbarEl = document.querySelector('#viewCatalog .navbar') || document.querySelector('.navbar');
+const catalogBackToTopButton = document.getElementById('btnScrollToTop');
+const catalogTopAnchor = document.getElementById('catalogTopAnchor');
+
+function updateCatalogBackToTop() {
+  if (!catalogBackToTopButton || !catalogTopAnchor) return;
+  const anchorTop = catalogTopAnchor.getBoundingClientRect().top + window.scrollY;
+  catalogBackToTopButton.hidden = window.scrollY - anchorTop < window.innerHeight * 0.9;
+}
+
+function scrollToCatalogTop() {
+  if (!catalogTopAnchor) return;
+  const navHeight = catalogNavbarEl?.offsetHeight || 76;
+  const top = Math.max(0, catalogTopAnchor.getBoundingClientRect().top + window.scrollY - navHeight);
+  window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+catalogBackToTopButton?.addEventListener('click', scrollToCatalogTop);
 
 function updateSearchUiState() {
   const hasVal = Boolean((searchInput && searchInput.value.length > 0) || (searchQuery && searchQuery.length > 0));
@@ -4368,6 +4384,7 @@ function syncStickySearchOffset() {
   stickySearchSection.style.setProperty('--navbar-height', `${navH}px`);
   const rect = stickySearchSection.getBoundingClientRect();
   stickySearchSection.classList.toggle('is-stuck', window.scrollY > 36 && rect.top <= navH + 2);
+  updateCatalogBackToTop();
 }
 
 if (catalogNavbarEl && typeof ResizeObserver !== 'undefined') {
@@ -5138,24 +5155,3 @@ if (navbarBrand) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
-
-// Scroll to top functionality (ปุ่มลอยเดิม - ถูกลบออกจาก HTML แล้ว)
-const btnScrollToTop = document.getElementById('btnScrollToTop');
-if (btnScrollToTop) {
-  window.addEventListener('scroll', () => {
-    const scrollPos = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    if (scrollPos > 300) {
-      btnScrollToTop.classList.add('show');
-    } else {
-      btnScrollToTop.classList.remove('show');
-    }
-  });
-
-  btnScrollToTop.addEventListener('click', () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  });
-}
-

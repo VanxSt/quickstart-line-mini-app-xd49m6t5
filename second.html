@@ -18,7 +18,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="catalog.css?v=24" />
+  <link rel="stylesheet" href="catalog.css?v=25" />
   <style>
     /* เว้นที่ด้านล่างให้สินค้าแถวล่างสุดเลื่อนพ้นแถบตะกร้าลอย (สูงแถบ ~52px + ระยะห่างล่าง 30px + เผื่อ) */
     body {
@@ -114,6 +114,7 @@
   </section>
 
   <!-- Sticky Search Bar -->
+  <div id="catalogTopAnchor" aria-hidden="true"></div>
   <div class="sticky-search-section" id="stickySearchSection">
     <form class="search-box" id="catalogSearchForm" style="margin: 0;" onsubmit="event.preventDefault(); document.getElementById('searchInput').blur();">
       <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -131,6 +132,7 @@
       </button>
       <button type="submit" class="btn-submit-search">ค้นหา</button>
     </form>
+    <button type="button" id="btnScrollToTop" class="catalog-back-to-top" hidden>↑ กลับขึ้นด้านบน</button>
   </div>
 
   <!-- Sort & In-Stock Filter Section -->
@@ -642,7 +644,7 @@
     </div>
   </div>
 
-  <script src="catalog.js?v=48"></script>
+  <script src="catalog.js?v=49"></script>
 </body>
 
 </html>

@@ -9,7 +9,7 @@
 
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="catalog.css?v=24" />
+  <link rel="stylesheet" href="catalog.css?v=25" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
@@ -335,6 +335,7 @@
     </section>
 
     <!-- Sticky Search Bar (เลื่อนตามหน้าจอลงมาตลอด กดกาทิ้งได้ทันทีไม่ต้องเลื่อนกลับขึ้นด้านบน) -->
+    <div id="catalogTopAnchor" aria-hidden="true"></div>
     <div class="sticky-search-section" id="stickySearchSection">
       <form class="search-box" id="catalogSearchForm" style="margin: 0;"
         onsubmit="event.preventDefault(); document.getElementById('searchInput').blur();">
@@ -354,6 +355,7 @@
         </button>
         <button type="submit" class="btn-submit-search">ค้นหา</button>
       </form>
+      <button type="button" id="btnScrollToTop" class="catalog-back-to-top" hidden>↑ กลับขึ้นด้านบน</button>
     </div>
 
     <!-- Sort & In-Stock Filter Section -->
@@ -1063,7 +1065,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=48"></script>
+  <script src="catalog.js?v=49"></script>
 </body>
 
 </html>

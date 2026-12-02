@@ -127,12 +127,64 @@ body.no-scroll {
 
 /* Search and Filters (Sticky Search Bar + Clear Button) */
 .sticky-search-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   position: sticky;
   top: var(--navbar-height, 76px);
   z-index: 95;
   padding: 6px 16px 10px 16px;
   background: transparent;
   transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.sticky-search-section .search-box {
+  flex: 1;
+  min-width: 0;
+}
+
+.catalog-back-to-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid #93c5fd;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #172554;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.catalog-back-to-top[hidden] {
+  display: none;
+}
+
+.catalog-back-to-top:hover {
+  background: #bfdbfe;
+}
+
+.catalog-back-to-top:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .sticky-search-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .catalog-back-to-top {
+    align-self: flex-start;
+  }
 }
 
 .sticky-search-section.is-stuck {
