@@ -6,7 +6,7 @@
   <meta name="viewport"
     content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover" />
   <title>ร้านเกื้อกูลกัน - บริการสั่งสินค้าออนไลน์</title>
-  
+
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="style.css?v=32" />
   <link rel="stylesheet" href="catalog.css?v=20" />
@@ -22,9 +22,11 @@
       padding: 24px 20px 40px 20px;
       min-height: 100vh;
     }
+
     body.is-profile-view #floatingCartContainer {
       display: none !important;
     }
+
     body.is-catalog-view {
       background: var(--bg-color, #f8fafc) !important;
       display: block !important;
@@ -34,10 +36,11 @@
     }
 
     /* ซ่อนตะกร้าลอย เมื่อเปิดหน้ารายละเอียดสินค้า / ตะกร้า / ชำระเงิน / ประวัติ / ดูรูป */
-    .modal.show ~ #floatingCartContainer,
-    .lightbox.show ~ #floatingCartContainer {
+    .modal.show~#floatingCartContainer,
+    .lightbox.show~#floatingCartContainer {
       display: none !important;
     }
+
     body:has(.modal.show) #floatingCartContainer,
     body:has(.lightbox.show) #floatingCartContainer {
       display: none !important;
@@ -46,7 +49,7 @@
 
   <!-- Pre-load Cached Profile in 0ms (ทันทีไม่ต้องรอ Network) -->
   <script>
-    (function() {
+    (function () {
       try {
         var raw = localStorage.getItem('kuekoonkan_member_profile') || localStorage.getItem('member_info_cache');
         if (raw) {
@@ -59,7 +62,7 @@
             localStorage.removeItem('member_info_cache');
           }
         }
-      } catch(e){}
+      } catch (e) { }
     })();
   </script>
 
@@ -132,7 +135,8 @@
             </div>
 
             <div class="phone-input-container">
-              <input type="tel" id="phone" class="phone-input" placeholder="กดตรงนี้เพื่อพิมพ์เบอร์ 10 หลัก" maxlength="12" inputmode="numeric" autocomplete="tel" />
+              <input type="tel" id="phone" class="phone-input" placeholder="กดตรงนี้เพื่อพิมพ์เบอร์ 10 หลัก"
+                maxlength="12" inputmode="numeric" autocomplete="tel" />
               <button id="btnSavePhoneInline" class="btn-save-inline" title="บันทึกเบอร์โทรศัพท์">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -145,7 +149,8 @@
             <div id="phoneHelperText" class="phone-helper-text">
               💡 พิมพ์เบอร์มือถือ 10 หลัก (เช่น 081-234-5678) แล้วกดปุ่มสีส้มด้านบน หรือกดปุ่มดูสินค้าด้านล่างได้เลยครับ
             </div>
-            <div id="phoneError" style="display: none; color: #991b1b; background: #fef2f2; border: 2px solid #f87171; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 10px; font-weight: 700; text-align: center; line-height: 1.4;">
+            <div id="phoneError"
+              style="display: none; color: #991b1b; background: #fef2f2; border: 2px solid #f87171; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 10px; font-weight: 700; text-align: center; line-height: 1.4;">
               ⚠️ กรุณาพิมพ์เบอร์โทรศัพท์ 10 หลักให้ครบก่อนนะครับ (เช่น 081-234-5678)
             </div>
           </div>
@@ -159,7 +164,7 @@
 
       <!-- สคริปต์เรนเดอร์ข้อมูลสมาชิกทันทีใน 0ms ป้องกันหน้าจอค้างโหลด -->
       <script>
-        (function() {
+        (function () {
           if (window.__CACHED_MEMBER__) {
             var m = window.__CACHED_MEMBER__;
             var dn = document.getElementById('displayName');
@@ -196,15 +201,20 @@
         </button>
 
         <!-- เช็คแต้มสะสมสมาชิก POSPOS -->
-        <button id="btnCheckMemberPoints" class="btn-premium" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; border: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        <button id="btnCheckMemberPoints" class="btn-premium"
+          style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; border: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+            </polygon>
           </svg>
           <span>⭐ เช็คแต้มสะสมสมาชิก (POSPOS)</span>
         </button>
 
         <!-- ทางลัด: ติดตามสถานะ / ดูประวัติคำสั่งซื้อ (อยู่ในปุ่มเดียวกัน) -->
-        <button id="btnTrackOrders" class="btn-premium" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35); position: relative;">
+        <button id="btnTrackOrders" class="btn-premium"
+          style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35); position: relative;">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="1" y="3" width="15" height="13"></rect>
@@ -213,12 +223,17 @@
             <circle cx="18.5" cy="18.5" r="2.5"></circle>
           </svg>
           <span>🚚 ติดตามสถานะ / ดูประวัติคำสั่งซื้อ</span>
-          <span id="trackOrdersBadge" style="display: none; background: #ef4444; color: white; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 12px; margin-left: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">0</span>
+          <span id="trackOrdersBadge"
+            style="display: none; background: #ef4444; color: white; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 12px; margin-left: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">0</span>
         </button>
 
-        <button id="btnFavoriteOrders" class="btn-premium btn-secondary-outline" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; border: none;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        <button id="btnFavoriteOrders" class="btn-premium btn-secondary-outline"
+          style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; border: none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+            </path>
           </svg>
           ⭐ รายการโปรดที่ถูกใจ
         </button>
@@ -290,16 +305,25 @@
     </header>
 
     <!-- Nav Search Overlay -->
-    <div id="navSearchContainer" style="display: none; position: sticky; top: 60px; z-index: 998; padding: 10px 15px; background: rgba(255, 255, 255, 0.98); border-bottom: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
-      <div style="margin: 0; max-width: 100%; display: flex; align-items: center; border: 1px solid var(--border-color); border-radius: 12px; padding: 0 12px; background: #fff;">
+    <div id="navSearchContainer"
+      style="display: none; position: sticky; top: 60px; z-index: 998; padding: 10px 15px; background: rgba(255, 255, 255, 0.98); border-bottom: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+      <div
+        style="margin: 0; max-width: 100%; display: flex; align-items: center; border: 1px solid var(--border-color); border-radius: 12px; padding: 0 12px; background: #fff;">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #94a3b8; margin-right: 8px;">
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          style="color: #94a3b8; margin-right: 8px;">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="navSearchInput" placeholder="ค้นหาสินค้า" style="flex: 1; border: none; outline: none; padding: 12px 0; font-size: 16px; background: transparent;" />
-        <button id="btnCloseNavSearch" style="background: none; border: none; padding: 8px; cursor: pointer; color: #94a3b8; display: flex; align-items: center; justify-content: center; margin-right: -4px;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <input type="text" id="navSearchInput" placeholder="ค้นหาสินค้า"
+          style="flex: 1; border: none; outline: none; padding: 12px 0; font-size: 16px; background: transparent;" />
+        <button id="btnCloseNavSearch"
+          style="background: none; border: none; padding: 8px; cursor: pointer; color: #94a3b8; display: flex; align-items: center; justify-content: center; margin-right: -4px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
       </div>
     </div>
@@ -312,14 +336,16 @@
 
     <!-- Sticky Search Bar (เลื่อนตามหน้าจอลงมาตลอด กดกาทิ้งได้ทันทีไม่ต้องเลื่อนกลับขึ้นด้านบน) -->
     <div class="sticky-search-section" id="stickySearchSection">
-      <form class="search-box" id="catalogSearchForm" style="margin: 0;" onsubmit="event.preventDefault(); document.getElementById('searchInput').blur();">
-        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <form class="search-box" id="catalogSearchForm" style="margin: 0;"
+        onsubmit="event.preventDefault(); document.getElementById('searchInput').blur();">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
         <input type="search" id="searchInput" placeholder="ค้นหาสินค้า" autocomplete="off" />
-        <button type="button" id="btnClearSearch" class="btn-clear-search" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา" style="display: none;">
+        <button type="button" id="btnClearSearch" class="btn-clear-search" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา"
+          style="display: none;">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -334,7 +360,8 @@
     <section class="search-container">
       <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px;">
         <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">เรียงลำดับ:</span>
-        <select id="sortSelect" style="padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 20px; background-color: var(--card-bg); color: var(--text-dark); font-size: 0.8rem; font-weight: 500; outline: none; box-shadow: var(--shadow-sm); cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234a5568%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; padding-right: 28px;">
+        <select id="sortSelect"
+          style="padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 20px; background-color: var(--card-bg); color: var(--text-dark); font-size: 0.8rem; font-weight: 500; outline: none; box-shadow: var(--shadow-sm); cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234a5568%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; padding-right: 28px;">
           <option value="popular" selected>⭐ แนะนำ / สินค้าขายดี</option>
           <option value="price_asc">ราคา: ถูก - แพง</option>
           <option value="price_desc">ราคา: แพง - ถูก</option>
@@ -361,7 +388,8 @@
           <span>🔄</span>
           <span>สินค้าที่คุณซื้อประจำ (กด + ซื้อซ้ำทันที)</span>
         </div>
-        <button type="button" class="btn-frequent-view-orders" onclick="if(typeof openOrdersModal==='function') openOrdersModal();">
+        <button type="button" class="btn-frequent-view-orders"
+          onclick="if(typeof openOrdersModal==='function') openOrdersModal();">
           ดูบิลเก่าทั้งหมด ›
         </button>
       </div>
@@ -425,7 +453,8 @@
     <div class="modal" id="ordersModal">
       <div class="modal-content">
         <div class="modal-header">
-          <span style="font-weight: 700; color: var(--text-main); font-size: 15px;">📦 ติดตามสถานะ / ดูประวัติคำสั่งซื้อ</span>
+          <span style="font-weight: 700; color: var(--text-main); font-size: 15px;">📦 ติดตามสถานะ /
+            ดูประวัติคำสั่งซื้อ</span>
           <button class="btn-close" id="btnCloseOrdersModal" aria-label="ปิด" type="button">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -436,8 +465,12 @@
         </div>
         <!-- Tabs for Orders -->
         <div class="modal-tabs-header">
-          <button id="tabAllOrders" type="button" style="flex: 1; padding: 12px; border: none; background: none; font-weight: bold; color: var(--primary-color); border-bottom: 2px solid var(--primary-color); cursor: pointer; transition: all 0.2s;">📦 ทั้งหมด</button>
-          <button id="tabFavOrders" type="button" style="flex: 1; padding: 12px; border: none; background: none; font-weight: bold; color: #64748b; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s;">⭐ รายการโปรด</button>
+          <button id="tabAllOrders" type="button"
+            style="flex: 1; padding: 12px; border: none; background: none; font-weight: bold; color: var(--primary-color); border-bottom: 2px solid var(--primary-color); cursor: pointer; transition: all 0.2s;">📦
+            ทั้งหมด</button>
+          <button id="tabFavOrders" type="button"
+            style="flex: 1; padding: 12px; border: none; background: none; font-weight: bold; color: #64748b; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s;">⭐
+            รายการโปรด</button>
         </div>
         <div id="ordersModalBody" class="modal-body-scroll">
           <!-- Orders List will be injected here -->
@@ -471,8 +504,10 @@
             </div>
             <div class="form-group">
               <label for="checkoutPhone">เบอร์โทรศัพท์ติดต่อ *</label>
-              <input type="tel" id="checkoutPhone" placeholder="08X-XXX-XXXX" maxlength="12" inputmode="numeric" autocomplete="tel" required />
-              <small id="checkoutPhoneError" style="display: none; color: #ef4444; font-size: 11.5px; margin-top: 4px; font-weight: 500;">
+              <input type="tel" id="checkoutPhone" placeholder="08X-XXX-XXXX" maxlength="12" inputmode="numeric"
+                autocomplete="tel" required />
+              <small id="checkoutPhoneError"
+                style="display: none; color: #ef4444; font-size: 11.5px; margin-top: 4px; font-weight: 500;">
                 * กรุณากรอกเบอร์โทรศัพท์ 10 หลักให้ถูกต้อง (ขึ้นต้นด้วย 0 เช่น 08X-XXX-XXXX)
               </small>
             </div>
@@ -481,7 +516,8 @@
           <!-- 2. Shipping / Fulfillment Option Section (เลือกวิธีรับสินค้าก่อนวิธีจ่ายเงิน) -->
           <div class="checkout-section">
             <h3>🚚 2. เลือกวิธีรับสินค้า (รับที่ร้าน / ให้ร้านจัดส่ง)</h3>
-            <div class="shipping-option-group shipping-choice-cards" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; margin-bottom: 12px;">
+            <div class="shipping-option-group shipping-choice-cards"
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; margin-bottom: 12px;">
               <label class="shipping-choice-card" id="cardShippingDelivery">
                 <input type="radio" name="shippingOption" value="จัดส่ง" checked />
                 <span class="choice-icon">🛵</span>
@@ -497,14 +533,19 @@
             </div>
 
             <!-- ข้อมูลที่ตั้งร้านเกื้อกูลกัน (แสดงเฉพาะเมื่อเลือก "รับที่ร้าน") -->
-            <div id="storePickupInfoBox" style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px; margin-top: 8px;">
-              <div style="font-size: 14px; font-weight: 700; color: #166534; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div id="storePickupInfoBox"
+              style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px; margin-top: 8px;">
+              <div
+                style="font-size: 14px; font-weight: 700; color: #166534; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
                 <span>🏪 จุดรับสินค้า: ร้านเกื้อกูลกัน (จ.นครสวรรค์)</span>
-                <span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 99px; font-size: 11.5px;">ฟรีค่าจัดส่ง 0 บาท</span>
+                <span
+                  style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 99px; font-size: 11.5px;">ฟรีค่าจัดส่ง
+                  0 บาท</span>
               </div>
               <div style="font-size: 12.5px; color: #15803d; margin-top: 6px; line-height: 1.5;">
                 📍 จำหน่ายวัตถุดิบ อุปกรณ์เบเกอรี่ และสินค้าของใช้ประจำวัน<br>
-                🕒 <strong>เวลารับสินค้า:</strong> เปิดให้บริการทุกวัน 08:00 - 18:00 น. (รับด่วนได้ทันที หรือเลือกรอบเวลารับ 09:00, 13:00, 16:30 น. ด้านล่าง)
+                🕒 <strong>เวลารับสินค้า:</strong> เปิดให้บริการทุกวัน 08:00 - 18:00 น. (รับด่วนได้ทันที
+                หรือเลือกรอบเวลารับ 09:00, 13:00, 16:30 น. ด้านล่าง)
               </div>
               <a href="https://www.google.com/maps?q=15.7256381,100.1131528" target="_blank" rel="noopener noreferrer"
                 style="display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: #16a34a; color: #ffffff; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);">
@@ -522,8 +563,10 @@
               <ul
                 style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-color, #334155); line-height: 1.6;">
                 <li>ยอดไม่ถึง 350 บาท : คำนวณตามระยะทาง (กิโลเมตรละ 10 บาท)</li>
-                <li>ยอดครบ 350 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 5 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)</li>
-                <li>ยอดครบ 1,000 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 10 กิโลเมตรแรก</strong> (ส่วนเกิน กม. ละ 10 บาท)</li>
+                <li>ยอดครบ 350 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 5 กิโลเมตรแรก</strong> (ส่วนเกิน กม.
+                  ละ 10 บาท)</li>
+                <li>ยอดครบ 1,000 บาทขึ้นไป : <strong style="color: #16a34a;">ส่งฟรี 10 กิโลเมตรแรก</strong> (ส่วนเกิน
+                  กม. ละ 10 บาท)</li>
               </ul>
             </div>
           </div>
@@ -531,7 +574,8 @@
           <!-- Order Timing Section (เวลาจัดส่ง / เวลารับสินค้า) -->
           <div class="checkout-section">
             <h3 id="deliveryTimingHeading">🕒 เวลาจัดส่งสินค้า</h3>
-            <div class="delivery-type-group" style="display: flex; gap: 16px; margin-top: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div class="delivery-type-group"
+              style="display: flex; gap: 16px; margin-top: 12px; margin-bottom: 12px; flex-wrap: wrap;">
               <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                 <input type="radio" name="deliveryType" value="ทันที" checked
                   style="width: 18px; height: 18px; accent-color: var(--primary);">
@@ -561,7 +605,8 @@
                   <option value="16:30">รอบเย็น 16:30 น.</option>
                 </select>
               </div>
-              <small id="hintPreorderRounds" style="color: var(--text-light); font-size: 12px; display: block; margin-top: 4px;">ℹ️
+              <small id="hintPreorderRounds"
+                style="color: var(--text-light); font-size: 12px; display: block; margin-top: 4px;">ℹ️
                 ทางร้านจัดส่งสินค้าวันละ 3 รอบ: 09:00 น., 13:00 น. และ 16:30 น.</small>
             </div>
           </div>
@@ -601,8 +646,7 @@
                 <div style="position: relative; flex: 1; display: flex; align-items: center;">
                   <span style="position: absolute; left: 11px; font-size: 15px; pointer-events: none;">🔍</span>
                   <input type="text" id="mapPlaceSearchInput"
-                    placeholder="พิมพ์ชื่อสถานที่, หมู่บ้าน, ซอย, ถนน หรือวางพิกัด..."
-                    autocomplete="off"
+                    placeholder="พิมพ์ชื่อสถานที่, หมู่บ้าน, ซอย, ถนน หรือวางพิกัด..." autocomplete="off"
                     style="width: 100%; padding: 11px 34px 11px 36px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #ffffff; outline: none; box-sizing: border-box;" />
                   <button type="button" id="btnClearMapSearch"
                     style="display: none; position: absolute; right: 8px; background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; padding: 4px; line-height: 1;"
@@ -641,8 +685,14 @@
               <input type="text" id="addressLabel" placeholder="เช่น บ้าน, ที่ทำงาน, คอนโด..." required />
             </div>
 
-            <button type="button" id="btnSaveAddressNow" class="btn-outline" style="width: 100%; margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: bold;">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            <button type="button" id="btnSaveAddressNow" class="btn-outline"
+              style="width: 100%; margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: bold;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
               บันทึกที่อยู่นี้ทันที
             </button>
           </div>
@@ -652,7 +702,8 @@
             style="margin-top: 14px; margin-bottom: 14px; display: block; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 14px;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
               <span style="font-weight: 600; font-size: 13.5px; color: #166534;">🛵 ระยะทางจัดส่งจากร้าน:</span>
-              <span id="deliveryDistanceText" style="font-size: 16px; font-weight: 800; color: #15803d;">ยังไม่ได้ปักหมุด</span>
+              <span id="deliveryDistanceText"
+                style="font-size: 16px; font-weight: 800; color: #15803d;">ยังไม่ได้ปักหมุด</span>
             </div>
             <input type="hidden" id="deliveryDistance" value="0" />
           </div>
@@ -660,44 +711,61 @@
           <!-- 3. Payment Method Section (แสดงเฉพาะวิธีจ่ายที่ใช้ได้กับวิธีรับสินค้าที่เลือก) -->
           <div class="checkout-section">
             <h3>💰 3. เลือกช่องทางการชำระเงิน</h3>
-            <p id="paymentMethodModeHint" style="font-size: 12px; color: #64748b; margin-top: 2px; margin-bottom: 10px;">เฉพาะช่องทางที่ใช้ได้กับวิธีรับสินค้าที่คุณเลือก</p>
-            <div class="payment-method-group" style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px; margin-bottom: 8px;">
-              <label class="radio-label payment-option-all" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="radio" name="paymentMethod" value="โอนจ่าย" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+            <p id="paymentMethodModeHint"
+              style="font-size: 12px; color: #64748b; margin-top: 2px; margin-bottom: 10px;">
+              เฉพาะช่องทางที่ใช้ได้กับวิธีรับสินค้าที่คุณเลือก</p>
+            <div class="payment-method-group"
+              style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px; margin-bottom: 8px;">
+              <label class="radio-label payment-option-all"
+                style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="paymentMethod" value="โอนจ่าย" checked
+                  style="width: 18px; height: 18px; accent-color: var(--primary);">
                 <span style="font-size: 15px;">🏦 โอนเงินผ่านบัญชีธนาคาร (QR PromptPay)</span>
               </label>
 
-              <label class="radio-label payment-option-delivery" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="radio" name="paymentMethod" value="ปลายทาง" style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <label class="radio-label payment-option-delivery"
+                style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="paymentMethod" value="ปลายทาง"
+                  style="width: 18px; height: 18px; accent-color: var(--primary);">
                 <span style="font-size: 15px;">📦 เก็บเงินปลายทางเมื่อของถึง (COD)</span>
               </label>
 
-              <div id="codSubOptions" style="display: none; flex-direction: column; gap: 10px; margin-left: 26px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <div id="codSubOptions"
+                style="display: none; flex-direction: column; gap: 10px; margin-left: 26px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <input type="radio" name="codType" value="ปลายทางโอน" checked style="width: 16px; height: 16px; accent-color: var(--primary);">
+                  <input type="radio" name="codType" value="ปลายทางโอน" checked
+                    style="width: 16px; height: 16px; accent-color: var(--primary);">
                   <span style="font-size: 14px;">📲 ปลายทางโอน (สแกนโอนเมื่อของถึง)</span>
                 </label>
 
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <input type="radio" name="codType" value="ชำระเงินสดเตรียมเงินทอน" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                  <input type="radio" name="codType" value="ชำระเงินสดเตรียมเงินทอน"
+                    style="width: 16px; height: 16px; accent-color: var(--primary);">
                   <span style="font-size: 14px;">💰 ชำระเงินสด (เตรียมเงินทอน)</span>
                 </label>
                 <div id="codCashChangeInput" style="display: none; margin-left: 24px; margin-top: 4px;">
-                  <input type="number" id="codCashAmount" placeholder="ยอดธนบัตรที่จะจ่าย (เช่น 500 หรือ 1000)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+                  <input type="number" id="codCashAmount" placeholder="ยอดธนบัตรที่จะจ่าย (เช่น 500 หรือ 1000)"
+                    style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
                 </div>
 
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <input type="radio" name="codType" value="โอนเงินผสมเงินสด" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                  <input type="radio" name="codType" value="โอนเงินผสมเงินสด"
+                    style="width: 16px; height: 16px; accent-color: var(--primary);">
                   <span style="font-size: 14px;">💵 โอนเงินผสมเงินสด</span>
                 </label>
-                <div id="codMixedInput" style="display: none; margin-left: 24px; margin-top: 4px; flex-direction: column; gap: 8px;">
-                  <input type="number" id="codMixedTransfer" placeholder="ยอดโอน (บาท)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
-                  <input type="number" id="codMixedCash" placeholder="ยอดเงินสด (บาท)" style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+                <div id="codMixedInput"
+                  style="display: none; margin-left: 24px; margin-top: 4px; flex-direction: column; gap: 8px;">
+                  <input type="number" id="codMixedTransfer" placeholder="ยอดโอน (บาท)"
+                    style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
+                  <input type="number" id="codMixedCash" placeholder="ยอดเงินสด (บาท)"
+                    style="width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px;" />
                 </div>
               </div>
 
-              <label class="radio-label payment-option-store" style="display: none; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="radio" name="paymentMethod" value="จ่ายเงินหน้าร้าน" style="width: 18px; height: 18px; accent-color: var(--primary);">
+              <label class="radio-label payment-option-store"
+                style="display: none; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="paymentMethod" value="จ่ายเงินหน้าร้าน"
+                  style="width: 18px; height: 18px; accent-color: var(--primary);">
                 <span style="font-size: 15px;">🏪 ชำระเงินตอนมารับสินค้าที่หน้าร้าน</span>
               </label>
             </div>
@@ -707,8 +775,8 @@
           <div class="checkout-section">
             <h3>📝 หมายเหตุถึงทางร้าน (ถ้ามี)</h3>
             <div class="form-group" style="margin-top: 8px;">
-              <textarea id="checkoutNote"
-                placeholder="ระบุข้อความเพิ่มเติม เช่น ฝากไว้ที่ป้อมยาม, โทรแจ้งก่อนถึง..." rows="2"
+              <textarea id="checkoutNote" placeholder="ระบุข้อความเพิ่มเติม เช่น ฝากไว้ที่ป้อมยาม, โทรแจ้งก่อนถึง..."
+                rows="2"
                 style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; font-size: 0.9rem; resize: vertical; background-color: var(--bg-color);"></textarea>
             </div>
           </div>
@@ -718,22 +786,34 @@
             <h3>🧾 4. สรุปยอดที่ต้องชำระ (ครบจบในจุดเดียว)</h3>
             <div class="promo-code-box" id="promoCodeContainer" style="margin-top: 8px;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                <div style="font-weight: 700; font-size: 13.5px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+                <div
+                  style="font-weight: 700; font-size: 13.5px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
                   <span>🎟️</span> โค้ดคูปองส่วนลด
                 </div>
-                <span id="couponBadge" style="display: none; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: #dcfce7; color: #15803d;">✓ ใช้คูปองแล้ว</span>
+                <span id="couponBadge"
+                  style="display: none; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: #dcfce7; color: #15803d;">✓
+                  ใช้คูปองแล้ว</span>
               </div>
               <div style="display: flex; gap: 8px;">
-                <input type="text" id="couponCodeInput" placeholder="พิมพ์โค้ดส่วนลด..." style="flex: 1; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" />
-                <button type="button" id="btnApplyCoupon" class="btn-primary" style="padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13.5px; white-space: nowrap;">ใช้โค้ด</button>
+                <input type="text" id="couponCodeInput" placeholder="พิมพ์โค้ดส่วนลด..."
+                  style="flex: 1; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" />
+                <button type="button" id="btnApplyCoupon" class="btn-primary"
+                  style="padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13.5px; white-space: nowrap;">ใช้โค้ด</button>
               </div>
               <div id="couponMessage" style="display: none; font-size: 12px; margin-top: 6px; font-weight: 500;"></div>
               <!-- Quick Coupon Recommendations -->
-              <div id="quickCouponChipsContainer" style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+              <div id="quickCouponChipsContainer"
+                style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
                 <span style="font-size: 11.5px; color: #64748b; font-weight: 500;">แนะนำ:</span>
-                <button type="button" class="coupon-chip" onclick="applyPromoChip('WELCOME50')" style="background: #eff6ff; border: 1px dashed #3b82f6; color: #1d4ed8; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">🏷️ WELCOME50 (ลด 50 บาท เมื่อซื้อครบ 100 บาท)</button>
-                <button type="button" class="coupon-chip" onclick="applyPromoChip('FREESHIP')" style="background: #f0fdf4; border: 1px dashed #10b981; color: #047857; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">🚚 FREESHIP (ส่งฟรี ไม่มีขั้นต่ำ)</button>
-                <button type="button" class="coupon-chip" onclick="applyPromoChip('KUE10')" style="background: #fefce8; border: 1px dashed #eab308; color: #854d0e; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">✨ KUE10 (ลด 10% เมื่อซื้อครบ 150 บาท)</button>
+                <button type="button" class="coupon-chip" onclick="applyPromoChip('WELCOME50')"
+                  style="background: #eff6ff; border: 1px dashed #3b82f6; color: #1d4ed8; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">🏷️
+                  WELCOME50 (ลด 50 บาท เมื่อซื้อครบ 100 บาท)</button>
+                <button type="button" class="coupon-chip" onclick="applyPromoChip('FREESHIP')"
+                  style="background: #f0fdf4; border: 1px dashed #10b981; color: #047857; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">🚚
+                  FREESHIP (ส่งฟรี ไม่มีขั้นต่ำ)</button>
+                <button type="button" class="coupon-chip" onclick="applyPromoChip('KUE10')"
+                  style="background: #fefce8; border: 1px dashed #eab308; color: #854d0e; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">✨
+                  KUE10 (ลด 10% เมื่อซื้อครบ 150 บาท)</button>
               </div>
             </div>
 
@@ -741,21 +821,32 @@
             <div class="checkout-total-banner"
               style="padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; margin-top: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);">
               <!-- แถบสรุปวิธีรับและวิธีชำระเงินในจุดเดียว -->
-              <div id="checkoutSummaryMethodPills" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.18); font-size: 12px;">
-                <span id="summaryPillShipping" style="background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); padding: 3px 9px; border-radius: 99px; font-weight: 600;">🛵 ให้ร้านจัดส่ง</span>
-                <span id="summaryPillPayment" style="background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); padding: 3px 9px; border-radius: 99px; font-weight: 600;">🏦 โอนเงินผ่านบัญชี</span>
+              <div id="checkoutSummaryMethodPills"
+                style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.18); font-size: 12px;">
+                <span id="summaryPillShipping"
+                  style="background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); padding: 3px 9px; border-radius: 99px; font-weight: 600;">🛵
+                  ให้ร้านจัดส่ง</span>
+                <span id="summaryPillPayment"
+                  style="background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); padding: 3px 9px; border-radius: 99px; font-weight: 600;">🏦
+                  โอนเงินผ่านบัญชี</span>
               </div>
 
-              <div id="checkoutItemsList" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.15);"></div>
+              <div id="checkoutItemsList"
+                style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.15);">
+              </div>
               <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;">
                 <span style="color: #cbd5e1;">ค่าสินค้า (<span id="checkoutItemCountText">0 ชิ้น</span>):</span>
                 <strong id="checkoutSubtotalText" style="color: #ffffff;">0 บาท</strong>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; margin-bottom: 6px;">
-                <span style="color: #38bdf8; white-space: nowrap;">🚚 ค่าจัดส่ง (<span id="checkoutDistanceLabel">ยังไม่ปักหมุด</span>):</span>
-                <strong id="checkoutShippingFeeText" style="color: #fbbf24; font-size: 12.5px; text-align: right;">รอคำนวณค่าจัดส่ง กรุณาปักหมุด</strong>
+              <div
+                style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; margin-bottom: 6px;">
+                <span style="color: #38bdf8; white-space: nowrap;">🚚 ค่าจัดส่ง (<span
+                    id="checkoutDistanceLabel">ยังไม่ปักหมุด</span>):</span>
+                <strong id="checkoutShippingFeeText"
+                  style="color: #fbbf24; font-size: 12.5px; text-align: right;">รอคำนวณค่าจัดส่ง กรุณาปักหมุด</strong>
               </div>
-              <div id="checkoutCouponRow" style="display: none; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #4ade80;">
+              <div id="checkoutCouponRow"
+                style="display: none; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #4ade80;">
                 <span>🎟️ ส่วนลดคูปอง (<span id="checkoutCouponCodeLabel"></span>):</span>
                 <strong id="checkoutCouponDiscountText">-0 บาท</strong>
               </div>
@@ -771,8 +862,8 @@
         </div>
 
         <div class="checkout-modal-footer">
-          <button class="btn-primary btn-block"
-            id="btnSubmitOrder" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
+          <button class="btn-primary btn-block" id="btnSubmitOrder"
+            style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
             <span id="btnSubmitText">🛒 กดยืนยันการสั่งซื้อ</span>
             <span id="btnSubmitPrice">0 บาท</span>
           </button>
@@ -796,18 +887,32 @@
     </div>
 
     <!-- Bottom Cart Bar -->
-    <div id="floatingCartContainer" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border-color); box-shadow: 0 -4px 20px rgba(0,0,0,0.06);" onclick="if(typeof openCartModal === 'function') openCartModal();">
-      <div style="background-color: var(--primary-color); color: white; border-radius: 16px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(56, 139, 194, 0.3); cursor: pointer; transition: transform 0.2s ease;">
+    <div id="floatingCartContainer"
+      style="display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border-color); box-shadow: 0 -4px 20px rgba(0,0,0,0.06);"
+      onclick="if(typeof openCartModal === 'function') openCartModal();">
+      <div
+        style="background-color: var(--primary-color); color: white; border-radius: 16px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(56, 139, 194, 0.3); cursor: pointer; transition: transform 0.2s ease;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <div style="position: relative;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-            <span style="position: absolute; top: -6px; right: -8px; background: #ff3b30; color: white; font-size: 11px; font-weight: bold; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--primary-color);" id="floatCartQty">0</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span
+              style="position: absolute; top: -6px; right: -8px; background: #ff3b30; color: white; font-size: 11px; font-weight: bold; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--primary-color);"
+              id="floatCartQty">0</span>
           </div>
           <span style="font-weight: 600; font-size: 15px;">ตะกร้าสินค้า</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="font-weight: 700; font-size: 16px;"><span id="floatCartPrice">0</span> บาท</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
         </div>
       </div>
     </div>
@@ -820,7 +925,8 @@
   <div class="modal" id="memberPointsModal">
     <div class="modal-content" style="max-width: 440px;">
       <div class="modal-header">
-        <span style="font-weight: 700; color: var(--text-main); font-size: 15px; display: flex; align-items: center; gap: 6px;">
+        <span
+          style="font-weight: 700; color: var(--text-main); font-size: 15px; display: flex; align-items: center; gap: 6px;">
           <span>⭐</span> บัตรสมาชิก & แต้มสะสม (POSPOS)
         </span>
         <button class="btn-close" id="btnClosePointsModal" aria-label="ปิด" type="button">
@@ -834,7 +940,8 @@
 
       <div id="pointsModalContent" class="modal-body-scroll" style="padding: 16px;">
         <!-- กล่องกรอก/เปลี่ยนเบอร์โทร -->
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
+        <div
+          style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
           <label style="font-size: 12px; font-weight: 600; color: #475569; display: block; margin-bottom: 6px;">
             📱 เบอร์โทรศัพท์สมาชิกที่ลงทะเบียนไว้กับหน้าร้าน:
           </label>
@@ -846,7 +953,8 @@
               ตรวจสอบ
             </button>
           </div>
-          <div id="modalPhoneError" style="display: none; color: #ef4444; font-size: 11.5px; margin-top: 4px; font-weight: 500;">
+          <div id="modalPhoneError"
+            style="display: none; color: #ef4444; font-size: 11.5px; margin-top: 4px; font-weight: 500;">
             * กรุณาระบุเบอร์โทรศัพท์ 10 หลักที่ถูกต้อง
           </div>
         </div>
@@ -854,10 +962,11 @@
         <!-- บัตรสมาชิกจำลอง Digital Member Card -->
         <div id="modalCardLoaded" style="display: none;" class="points-modal-card">
           <div class="points-modal-gold-bar"></div>
-          
+
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <img src="kuekoonkan-logo.jpg" alt="Logo" style="width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #fbbf24;">
+              <img src="kuekoonkan-logo.jpg" alt="Logo"
+                style="width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #fbbf24;">
               <div>
                 <div style="font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.2;">ร้านเกื้อกูลกัน</div>
                 <div style="font-size: 10.5px; color: #94a3b8;">บัตรสมาชิกดิจิทัล (POSPOS)</div>
@@ -866,7 +975,8 @@
             <span id="modalMemberGroup" class="member-group-badge">สมาชิกทั่วไป</span>
           </div>
 
-          <div style="text-align: center; padding: 12px 0; background: rgba(0,0,0,0.25); border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+          <div
+            style="text-align: center; padding: 12px 0; background: rgba(0,0,0,0.25); border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
             <div style="font-size: 11.5px; color: #cbd5e1; margin-bottom: 2px;">แต้มสะสมคงเหลือล่าสุด</div>
             <div style="display: flex; align-items: baseline; justify-content: center; gap: 6px;">
               <span id="modalPointVal" class="points-number">0</span>
@@ -875,7 +985,8 @@
             <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">(ข้อมูลซิงค์ตรงจากระบบ POSPOS หน้าร้าน)</div>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #e2e8f0; background: rgba(255,255,255,0.05); padding: 10px 12px; border-radius: 10px;">
+          <div
+            style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #e2e8f0; background: rgba(255,255,255,0.05); padding: 10px 12px; border-radius: 10px;">
             <div style="display: flex; justify-content: space-between;">
               <span style="color: #94a3b8;">ชื่อสมาชิก:</span>
               <strong id="modalMemberName" style="color: #ffffff;">-</strong>
@@ -902,11 +1013,14 @@
         </div>
 
         <!-- สถานะไม่พบสมาชิก -->
-        <div id="modalCardNotFound" style="display: none; text-align: center; padding: 24px 14px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px; color: #991b1b;">
+        <div id="modalCardNotFound"
+          style="display: none; text-align: center; padding: 24px 14px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px; color: #991b1b;">
           <div style="font-size: 28px; margin-bottom: 6px;">🔍</div>
           <p style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">ไม่พบข้อมูลสมาชิกในระบบ POSPOS</p>
-          <p id="modalNotFoundPhoneText" style="font-size: 12.5px; color: #b91c1c; margin-bottom: 8px;">เบอร์โทรศัพท์นี้ยังไม่ได้ลงทะเบียนสมาชิก</p>
-          <p style="font-size: 12px; color: #7f1d1d; background: #ffffff; padding: 8px 12px; border-radius: 8px; border: 1px dashed #fca5a5;">
+          <p id="modalNotFoundPhoneText" style="font-size: 12.5px; color: #b91c1c; margin-bottom: 8px;">
+            เบอร์โทรศัพท์นี้ยังไม่ได้ลงทะเบียนสมาชิก</p>
+          <p
+            style="font-size: 12px; color: #7f1d1d; background: #ffffff; padding: 8px 12px; border-radius: 8px; border: 1px dashed #fca5a5;">
             🏪 สามารถแจ้งเบอร์โทรศัพท์เพื่อสมัครสมาชิกและสะสมแต้มได้ฟรีทันที ที่เคาน์เตอร์หน้าร้านเกื้อกูลกันนะคะ
           </p>
         </div>
@@ -921,7 +1035,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=43"></script>
+  <script src="catalog.js?v=44"></script>
 </body>
 
 </html>

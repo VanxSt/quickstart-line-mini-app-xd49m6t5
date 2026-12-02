@@ -3,6 +3,7 @@
  * เชื่อมต่อกับ Cloudflare D1 Database (SQLite Edge Database)
  * รองรับทั้ง Modern REST API (/api/...) และ Google Apps Script 100% Compatibility (?action=...)
  */
+import { getPosposFallbackUrl } from './posposFallbackMap.js';
 
 // Helper ส่งข้อความ JSON พร้อม CORS
 function jsonResponse(data, status = 200, headers = {}) {
@@ -67,12 +68,16 @@ const FULL_OWNER_PERMISSIONS = {
 };
 
 // ==========================================
-// D1 READ QUOTA OPTIMIZATION (INDEXES + SMART MEMORY CACHE)
+// D1 READ QUOTA OPTIMIZATION (INDEXES + SMART MEMORY & EDGE CACHE)
 // ==========================================
 let _indexesInitialized = false;
 let _membersDedupedInIsolate = false;
 let _productImagesTableReady = false;
 let _productStatusesTableReady = false;
+let _adminTablesReady = false;
+let _orderSlipsTableReady = false;
+let _orderExtraColsReady = false;
+let _promoTableReady = false;
 
 const _productCache = {
   activeJson: null,
@@ -83,6 +88,16 @@ const _productCache = {
   inactiveExpiresAt: 0,
 };
 
+const _ordersCache = {
+  allJson: null,
+  allExpiresAt: 0,
+};
+
+const _promoCache = {
+  rows: null,
+  expiresAt: 0,
+};
+
 function invalidateProductsCache() {
   _productCache.activeJson = null;
   _productCache.activeExpiresAt = 0;
@@ -90,6 +105,66 @@ function invalidateProductsCache() {
   _productCache.allExpiresAt = 0;
   _productCache.inactiveJson = null;
   _productCache.inactiveExpiresAt = 0;
+}
+
+function invalidateOrdersCache() {
+  _ordersCache.allJson = null;
+  _ordersCache.allExpiresAt = 0;
+}
+
+function invalidatePromosCache() {
+  _promoCache.rows = null;
+  _promoCache.expiresAt = 0;
+}
+
+function buildProductImageCacheKey(origin, rawProductId) {
+  let cleanId = String(rawProductId || '').trim();
+  try { cleanId = decodeURIComponent(cleanId); } catch (e) {}
+  return new Request(`${origin}/__edge_cache/product-image/${encodeURIComponent(cleanId)}`, { method: 'GET' });
+}
+
+function buildSlipImageCacheKey(origin, rawOrderId) {
+  let cleanId = String(rawOrderId || '').trim();
+  try { cleanId = decodeURIComponent(cleanId); } catch (e) {}
+  return new Request(`${origin}/__edge_cache/order-slip/${encodeURIComponent(cleanId)}`, { method: 'GET' });
+}
+
+async function ensurePromoTableOnce(db) {
+  if (_promoTableReady) return;
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS promo_codes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT UNIQUE,
+      type TEXT DEFAULT 'fixed',
+      amount REAL DEFAULT 0,
+      percent REAL DEFAULT 0,
+      min_spend REAL DEFAULT 0,
+      max_discount REAL DEFAULT 0,
+      description TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      is_active INTEGER DEFAULT 1,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+
+  try {
+    await db.prepare('ALTER TABLE promo_codes ADD COLUMN max_discount REAL DEFAULT 0').run();
+  } catch (e) {}
+
+  const countRow = await db.prepare('SELECT COUNT(*) as cnt FROM promo_codes').first();
+  if (!countRow || countRow.cnt === 0) {
+    await db.prepare(`
+      INSERT OR IGNORE INTO promo_codes (code, type, amount, percent, min_spend, max_discount, description, start_date, end_date, is_active)
+      VALUES 
+        ('WELCOME50', 'fixed', 50, 0, 100, 0, 'ส่วนลด ฿50 เมื่อสั่งซื้อขั้นต่ำ ฿100', '', '', 1),
+        ('FREESHIP', 'shipping', 0, 0, 0, 0, 'ฟรีค่าจัดส่งทุกระยะทาง', '', '', 1),
+        ('KUE10', 'percent', 0, 10, 150, 100, 'ลด 10% (สูงสุด ฿100) เมื่อสั่งซื้อขั้นต่ำ ฿150', '', '', 1),
+        ('BAKERY20', 'fixed', 20, 0, 60, 0, 'ส่วนลด ฿20 สำหรับวัตถุดิบและเบเกอรี่', '', '', 1)
+    `).run();
+  }
+  _promoTableReady = true;
 }
 
 async function ensureD1IndexesOnce(db) {
@@ -112,6 +187,7 @@ async function ensureD1IndexesOnce(db) {
 }
 
 async function ensureAdminTables(db) {
+  if (_adminTablesReady) return;
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS admin_users (
       username TEXT PRIMARY KEY,
@@ -156,6 +232,7 @@ async function ensureAdminTables(db) {
       )
       .run();
   }
+  _adminTablesReady = true;
 }
 
 async function recordAdminLog(db, entry = {}) {
@@ -746,15 +823,26 @@ export default {
         const slipOrderId = slipMatch ? slipMatch[1] : (action === 'getSlip' ? url.searchParams.get('orderId') : null);
 
         if (slipOrderId) {
+          const edgeSlipKey = buildSlipImageCacheKey(url.origin, slipOrderId);
           try {
-            await db.prepare(`
-              CREATE TABLE IF NOT EXISTS order_slips (
-                order_id TEXT PRIMARY KEY,
-                mime_type TEXT DEFAULT 'image/jpeg',
-                image_base64 TEXT,
-                created_at TEXT
-              )
-            `).run();
+            if (typeof caches !== 'undefined' && caches.default) {
+              const cachedSlip = await caches.default.match(edgeSlipKey);
+              if (cachedSlip) return cachedSlip;
+            }
+          } catch (e) {}
+
+          try {
+            if (!_orderSlipsTableReady) {
+              await db.prepare(`
+                CREATE TABLE IF NOT EXISTS order_slips (
+                  order_id TEXT PRIMARY KEY,
+                  mime_type TEXT DEFAULT 'image/jpeg',
+                  image_base64 TEXT,
+                  created_at TEXT
+                )
+              `).run();
+              _orderSlipsTableReady = true;
+            }
 
             const row = await db.prepare('SELECT image_base64, mime_type FROM order_slips WHERE order_id = ?').bind(slipOrderId).first();
             if (!row || !row.image_base64) {
@@ -771,7 +859,7 @@ export default {
               bytes[i] = binaryString.charCodeAt(i);
             }
 
-            return new Response(bytes.buffer, {
+            const slipResponse = new Response(bytes.buffer, {
               status: 200,
               headers: {
                 'Content-Type': row.mime_type || 'image/jpeg',
@@ -779,16 +867,41 @@ export default {
                 'Access-Control-Allow-Origin': '*',
               },
             });
+
+            if (typeof caches !== 'undefined' && caches.default) {
+              if (ctx && typeof ctx.waitUntil === 'function') {
+                ctx.waitUntil(caches.default.put(edgeSlipKey, slipResponse.clone()));
+              } else {
+                await caches.default.put(edgeSlipKey, slipResponse.clone());
+              }
+            }
+            return slipResponse;
           } catch (err) {
             return new Response('Error loading slip: ' + err.message, { status: 500 });
           }
         }
 
-        // Endpoint ดูรูปภาพสินค้าพื้นหลังขาว (D1 Storage): GET /api/products/:productId/image หรือ ?action=getProductImage&id=...
+        // Endpoint ดูรูปภาพสินค้าพื้นหลังขาว (D1 Storage + Edge Cache + POSPOS Auto-Fallback): GET /api/products/:productId/image
         const productImgMatch = url.pathname.match(/^\/api\/products\/([^\/]+)\/image$/);
         const productImgId = productImgMatch ? productImgMatch[1] : (action === 'getProductImage' ? (url.searchParams.get('id') || url.searchParams.get('productId')) : null);
 
         if (productImgId) {
+          let decodedProdId = String(productImgId).trim();
+          try { decodedProdId = decodeURIComponent(decodedProdId); } catch (e) {}
+          const edgeImgKey = buildProductImageCacheKey(url.origin, decodedProdId);
+
+          // 1. ตรวจสอบจาก Cloudflare Edge Cache ก่อน (0 D1 rows_read!)
+          try {
+            if (typeof caches !== 'undefined' && caches.default) {
+              const cachedImg = await caches.default.match(edgeImgKey);
+              if (cachedImg) {
+                const hitHeaders = new Headers(cachedImg.headers);
+                hitHeaders.set('X-Image-Cache', 'HIT');
+                return new Response(cachedImg.body, { status: cachedImg.status, headers: hitHeaders });
+              }
+            }
+          } catch (e) {}
+
           try {
             if (!_productImagesTableReady) {
               await db.prepare(`
@@ -802,8 +915,19 @@ export default {
               _productImagesTableReady = true;
             }
 
-            const row = await db.prepare('SELECT image_base64, mime_type FROM product_images WHERE product_id = ?').bind(productImgId).first();
+            const row = await db.prepare('SELECT image_base64, mime_type FROM product_images WHERE product_id = ?').bind(decodedProdId).first();
             if (!row || !row.image_base64) {
+              const fallbackPospos = getPosposFallbackUrl(decodedProdId);
+              if (fallbackPospos) {
+                return new Response(null, {
+                  status: 302,
+                  headers: {
+                    'Location': fallbackPospos,
+                    'Cache-Control': 'public, max-age=3600',
+                    'Access-Control-Allow-Origin': '*',
+                  },
+                });
+              }
               return new Response('ไม่พบรูปภาพสินค้าในระบบ', {
                 status: 404,
                 headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
@@ -817,15 +941,39 @@ export default {
               bytes[i] = binaryString.charCodeAt(i);
             }
 
-            return new Response(bytes.buffer, {
+            const imgResponse = new Response(bytes.buffer, {
               status: 200,
               headers: {
                 'Content-Type': row.mime_type || 'image/jpeg',
                 'Cache-Control': 'public, max-age=31536000, immutable',
                 'Access-Control-Allow-Origin': '*',
+                'X-Image-Cache': 'MISS',
               },
             });
+
+            // บันทึกลง Cloudflare Edge Cache ถาวร (ไม่ต้องอ่าน D1 ซ้ำอีก)
+            if (typeof caches !== 'undefined' && caches.default) {
+              if (ctx && typeof ctx.waitUntil === 'function') {
+                ctx.waitUntil(caches.default.put(edgeImgKey, imgResponse.clone()));
+              } else {
+                await caches.default.put(edgeImgKey, imgResponse.clone());
+              }
+            }
+            return imgResponse;
           } catch (err) {
+            // 2. เมื่อ D1 โควตาเต็มหรือขัดข้อง ให้ Redirect ไปดึงรูปต้นฉบับจาก POSPOS อัตโนมัติทันที (รูปไม่มีวันหาย!)
+            const fallbackPospos = getPosposFallbackUrl(decodedProdId);
+            if (fallbackPospos) {
+              return new Response(null, {
+                status: 302,
+                headers: {
+                  'Location': fallbackPospos,
+                  'Cache-Control': 'public, max-age=300',
+                  'Access-Control-Allow-Origin': '*',
+                  'X-Image-Fallback': 'POSPOS',
+                },
+              });
+            }
             return new Response('Error loading product image: ' + err.message, { status: 500 });
           }
         }
@@ -935,42 +1083,69 @@ export default {
 
         // Action: getAllOrders OR GET /api/orders (Admin)
         if(action === 'getAllOrders' || (url.pathname === '/api/orders' && !url.searchParams.get('userId'))) {
-                const { results } = await db.prepare('SELECT * FROM orders ORDER BY timestamp DESC').all();
-            const orders = (results || []).map((row) => {
-              let items = [];
-              let editHistory = [];
-              try {
-                if (row.items_json) items = JSON.parse(row.items_json);
-              } catch (e) { }
-              try {
-                if (row.edit_history_json) editHistory = JSON.parse(row.edit_history_json);
-              } catch (e) { }
-
-              return {
-                timestamp: row.timestamp,
-                orderId: row.order_id,
-                userId: row.user_id,
-                customerName: row.customer_name,
-                phone: row.phone,
-                gpsLocation: row.gps_location,
-                addressDetails: row.address_details,
-                slipUrl: row.slip_url,
-                totalPrice: Number(row.total_price || 0),
-                status: row.status || 'รอตรวจของ',
-                paymentMethod: row.payment_method || 'ปลายทาง',
-                items,
-                itemsText: row.items_text,
-                deliveryType: row.delivery_type || 'ทันที',
-                preorderTime: row.preorder_time || '',
-                shippingOption: row.shipping_option || 'จัดส่ง',
-                note: row.note || '',
-                staffName: row.staff_name || '',
-                editHistory,
-              };
+          const nowMs = Date.now();
+          if (_ordersCache.allJson && nowMs < _ordersCache.allExpiresAt) {
+            return new Response(_ordersCache.allJson, {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+                'X-Orders-Cache': 'HIT',
+              },
             });
-
-            return jsonResponse({ status: 'success', orders });
           }
+
+          const { results } = await db.prepare('SELECT * FROM orders ORDER BY timestamp DESC').all();
+          const orders = (results || []).map((row) => {
+            let items = [];
+            let editHistory = [];
+            try {
+              if (row.items_json) items = JSON.parse(row.items_json);
+            } catch (e) { }
+            try {
+              if (row.edit_history_json) editHistory = JSON.parse(row.edit_history_json);
+            } catch (e) { }
+
+            return {
+              timestamp: row.timestamp,
+              orderId: row.order_id,
+              userId: row.user_id,
+              customerName: row.customer_name,
+              phone: row.phone,
+              gpsLocation: row.gps_location,
+              addressDetails: row.address_details,
+              slipUrl: row.slip_url,
+              totalPrice: Number(row.total_price || 0),
+              status: row.status || 'รอตรวจของ',
+              paymentMethod: row.payment_method || 'ปลายทาง',
+              items,
+              itemsText: row.items_text,
+              deliveryType: row.delivery_type || 'ทันที',
+              preorderTime: row.preorder_time || '',
+              shippingOption: row.shipping_option || 'จัดส่ง',
+              note: row.note || '',
+              staffName: row.staff_name || '',
+              editHistory,
+            };
+          });
+
+          const ordersPayloadStr = JSON.stringify({ status: 'success', orders });
+          _ordersCache.allJson = ordersPayloadStr;
+          _ordersCache.allExpiresAt = nowMs + 120000;
+
+          return new Response(ordersPayloadStr, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+              'X-Orders-Cache': 'MISS',
+            },
+          });
+        }
 
         // Action: getMyOrders OR GET /api/orders?userId=...
         if (action === 'getMyOrders' || (url.pathname === '/api/orders' && url.searchParams.get('userId'))) {
@@ -1117,6 +1292,7 @@ export default {
                 isTransferOrder = pm.includes('โอน') || pm.includes('บัญชีธนาคาร') || pm.includes('ผสม');
                 const nextStatus = isTransferOrder ? 'ชำระเงิน' : 'ต้องส่งรอบถัดไป';
                 await db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').bind(nextStatus, orderId).run();
+                invalidateOrdersCache();
 
                 qrAmount = Number(order.total_price || 0);
                 if (pm.includes('โอนเงินผสมเงินสด')) {
@@ -1209,6 +1385,7 @@ export default {
             const orderId = url.searchParams.get('orderId');
             if (orderId) {
               await db.prepare("UPDATE orders SET status = 'ยกเลิก' WHERE order_id = ?").bind(orderId).run();
+              invalidateOrdersCache();
             }
             return htmlResponse(`
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1324,45 +1501,19 @@ export default {
 
           // Action: getPromoCodes OR GET /api/promos
           if (action === 'getPromoCodes' || url.pathname === '/api/promos') {
-            await db.prepare(`
-            CREATE TABLE IF NOT EXISTS promo_codes (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              code TEXT UNIQUE,
-              type TEXT DEFAULT 'fixed',
-              amount REAL DEFAULT 0,
-              percent REAL DEFAULT 0,
-              min_spend REAL DEFAULT 0,
-              max_discount REAL DEFAULT 0,
-              description TEXT,
-              start_date TEXT,
-              end_date TEXT,
-              is_active INTEGER DEFAULT 1,
-              created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-              updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-            )
-          `).run();
+            await ensurePromoTableOnce(db);
 
-            try {
-              await db.prepare('ALTER TABLE promo_codes ADD COLUMN max_discount REAL DEFAULT 0').run();
-            } catch (e) {}
-
-            // Auto-seed defaults if table is empty
-            const countRow = await db.prepare('SELECT COUNT(*) as cnt FROM promo_codes').first();
-            if (!countRow || countRow.cnt === 0) {
-              const seedQuery = `
-              INSERT OR IGNORE INTO promo_codes (code, type, amount, percent, min_spend, max_discount, description, start_date, end_date, is_active)
-              VALUES 
-                ('WELCOME50', 'fixed', 50, 0, 100, 0, 'ส่วนลด ฿50 เมื่อสั่งซื้อขั้นต่ำ ฿100', '', '', 1),
-                ('FREESHIP', 'shipping', 0, 0, 0, 0, 'ฟรีค่าจัดส่งทุกระยะทาง', '', '', 1),
-                ('KUE10', 'percent', 0, 10, 150, 100, 'ลด 10% (สูงสุด ฿100) เมื่อสั่งซื้อขั้นต่ำ ฿150', '', '', 1),
-                ('BAKERY20', 'fixed', 20, 0, 60, 0, 'ส่วนลด ฿20 สำหรับวัตถุดิบและเบเกอรี่', '', '', 1)
-            `;
-              await db.prepare(seedQuery).run();
+            const nowMs = Date.now();
+            let allPromos = _promoCache.rows;
+            if (!allPromos || nowMs >= _promoCache.expiresAt) {
+              const { results } = await db.prepare('SELECT * FROM promo_codes ORDER BY id DESC').all();
+              allPromos = results || [];
+              _promoCache.rows = allPromos;
+              _promoCache.expiresAt = nowMs + 300000;
             }
 
             const activeOnly = url.searchParams.get('activeOnly') === 'true';
-            const { results } = await db.prepare('SELECT * FROM promo_codes ORDER BY id DESC').all();
-            let promos = results || [];
+            let promos = allPromos;
 
             if (activeOnly) {
               const todayStr = new Date().toISOString().slice(0, 10);
@@ -1815,6 +1966,12 @@ export default {
                             `)
                               .bind(slipUrl, order.order_id)
                               .run();
+                            invalidateOrdersCache();
+                            try {
+                              if (typeof caches !== 'undefined' && caches.default) {
+                                await caches.default.delete(buildSlipImageCacheKey(url.origin, order.order_id));
+                              }
+                            } catch (e) {}
                           }
                         } catch (err) {
                           console.error('Background slip save error:', err);
@@ -1851,6 +2008,7 @@ export default {
                 if (pbOrderId && (pbAction === 'cancelOrder' || pbAction === 'confirmOrder')) {
                   if (pbAction === 'cancelOrder') {
                     await db.prepare("UPDATE orders SET status = 'ยกเลิก' WHERE order_id = ?").bind(pbOrderId).run();
+                    invalidateOrdersCache();
                     if (ev.replyToken) {
                       await sendLineReply(env, ev.replyToken, [
                         { type: 'text', text: `❌ ยกเลิกออเดอร์ ${pbOrderId} เรียบร้อยแล้วครับ` }
@@ -1862,6 +2020,7 @@ export default {
                     const isTransfer = pm.includes('โอน') || pm.includes('บัญชีธนาคาร') || pm.includes('ผสม');
                     const nextStatus = isTransfer ? 'ชำระเงิน' : 'ต้องส่งรอบถัดไป';
                     await db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').bind(nextStatus, pbOrderId).run();
+                    invalidateOrdersCache();
 
                     if (ord && isTransfer) {
                       let items = [];
@@ -1930,14 +2089,17 @@ export default {
               return jsonResponse({ status: 'error', message: 'Missing orderId' }, 400);
             }
 
-            await db.prepare(`
-            CREATE TABLE IF NOT EXISTS order_slips (
-              order_id TEXT PRIMARY KEY,
-              mime_type TEXT DEFAULT 'image/jpeg',
-              image_base64 TEXT,
-              created_at TEXT
-            )
-          `).run();
+            if (!_orderSlipsTableReady) {
+              await db.prepare(`
+              CREATE TABLE IF NOT EXISTS order_slips (
+                order_id TEXT PRIMARY KEY,
+                mime_type TEXT DEFAULT 'image/jpeg',
+                image_base64 TEXT,
+                created_at TEXT
+              )
+            `).run();
+              _orderSlipsTableReady = true;
+            }
 
             let finalSlipUrl = slipUrlInput;
 
@@ -1969,6 +2131,12 @@ export default {
               `)
                 .bind(finalSlipUrl, orderId)
                 .run();
+              invalidateOrdersCache();
+              try {
+                if (typeof caches !== 'undefined' && caches.default) {
+                  await caches.default.delete(buildSlipImageCacheKey(url.origin, orderId));
+                }
+              } catch (e) {}
 
               return jsonResponse({ status: 'success', slipUrl: finalSlipUrl });
             }
@@ -2015,6 +2183,11 @@ export default {
                 .run();
             } catch (e) { }
             invalidateProductsCache();
+            try {
+              if (typeof caches !== 'undefined' && caches.default) {
+                await caches.default.delete(buildProductImageCacheKey(url.origin, productId));
+              }
+            } catch (e) {}
 
             return jsonResponse({ status: 'success', imageUrl: imgUrl, productId });
           }
@@ -2034,6 +2207,11 @@ export default {
                 }
               } catch (e) { }
               invalidateProductsCache();
+              try {
+                if (typeof caches !== 'undefined' && caches.default) {
+                  await caches.default.delete(buildProductImageCacheKey(url.origin, productId));
+                }
+              } catch (e) {}
             }
             return jsonResponse({ status: 'success', message: 'ลบรูปภาพและกู้คืนเรียบร้อย', productId });
           }
@@ -2123,6 +2301,11 @@ export default {
                   .run();
               } catch (e) { }
               invalidateProductsCache();
+              try {
+                if (typeof caches !== 'undefined' && caches.default) {
+                  await caches.default.delete(buildProductImageCacheKey(url.origin, productId));
+                }
+              } catch (e) {}
 
               return jsonResponse({
                 status: 'success',
@@ -2303,6 +2486,7 @@ export default {
               }
             }
 
+            invalidateOrdersCache();
             return jsonResponse({ status: 'success', orderId });
           }
 
@@ -2319,6 +2503,7 @@ export default {
             }
 
             await db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').bind(status, orderId).run();
+            invalidateOrdersCache();
 
             // ส่ง LINE Message แจ้งเตือนลูกค้า
             let items = [];
@@ -2473,12 +2658,15 @@ export default {
             if (!orderId) {
               return jsonResponse({ status: 'error', message: 'Missing orderId' }, 400);
             }
-            try {
-              await db.prepare('ALTER TABLE orders ADD COLUMN staff_name TEXT DEFAULT ""').run();
-            } catch (e) {}
+            if (!_orderExtraColsReady) {
+              try { await db.prepare('ALTER TABLE orders ADD COLUMN staff_name TEXT DEFAULT ""').run(); } catch (e) {}
+              try { await db.prepare('ALTER TABLE orders ADD COLUMN edit_history_json TEXT DEFAULT "[]"').run(); } catch (e) {}
+              _orderExtraColsReady = true;
+            }
             try {
               await db.prepare('UPDATE orders SET staff_name = ? WHERE order_id = ?').bind(staffName || '', orderId).run();
             } catch (e) {}
+            invalidateOrdersCache();
             return jsonResponse({ status: 'success', orderId, staffName });
           }
 
@@ -2496,12 +2684,11 @@ export default {
             const newTotal = Number(totalPrice || 0);
             const editHistoryJson = Array.isArray(editHistory) ? JSON.stringify(editHistory) : (order.edit_history_json || '[]');
 
-            try {
-              await db.prepare('ALTER TABLE orders ADD COLUMN staff_name TEXT DEFAULT ""').run();
-            } catch (e) {}
-            try {
-              await db.prepare('ALTER TABLE orders ADD COLUMN edit_history_json TEXT DEFAULT "[]"').run();
-            } catch (e) {}
+            if (!_orderExtraColsReady) {
+              try { await db.prepare('ALTER TABLE orders ADD COLUMN staff_name TEXT DEFAULT ""').run(); } catch (e) {}
+              try { await db.prepare('ALTER TABLE orders ADD COLUMN edit_history_json TEXT DEFAULT "[]"').run(); } catch (e) {}
+              _orderExtraColsReady = true;
+            }
 
             try {
               await db
@@ -2518,6 +2705,7 @@ export default {
                 .bind(itemsText, itemsJson, newTotal, orderId)
                 .run();
             }
+            invalidateOrdersCache();
 
             // แจ้งเตือนลูกค้าพร้อมปุ่ม Postback ให้กดยืนยันหรือยกเลิก
             if (order.user_id && order.user_id !== 'unknown' && order.user_id !== 'web-test-user') {
@@ -2788,7 +2976,7 @@ export default {
             if (batch.length > 0) {
               await db.batch(batch);
             }
-            invalidateProductsCache();
+            invalidateOrdersCache();
 
             return jsonResponse({ status: 'success', imported: batch.length });
           }
@@ -2847,27 +3035,7 @@ export default {
               return jsonResponse({ status: 'error', message: 'กรุณาระบุรหัสโค้ดส่วนลด' }, 400);
             }
 
-            await db.prepare(`
-            CREATE TABLE IF NOT EXISTS promo_codes (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              code TEXT UNIQUE,
-              type TEXT DEFAULT 'fixed',
-              amount REAL DEFAULT 0,
-              percent REAL DEFAULT 0,
-              min_spend REAL DEFAULT 0,
-              max_discount REAL DEFAULT 0,
-              description TEXT,
-              start_date TEXT,
-              end_date TEXT,
-              is_active INTEGER DEFAULT 1,
-              created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-              updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-            )
-          `).run();
-
-            try {
-              await db.prepare('ALTER TABLE promo_codes ADD COLUMN max_discount REAL DEFAULT 0').run();
-            } catch (e) {}
+            await ensurePromoTableOnce(db);
 
             const type = postData.type || 'fixed'; // fixed, percent, shipping
             const amount = Number(postData.amount) || 0;
@@ -2896,6 +3064,7 @@ export default {
           `;
 
             await db.prepare(query).bind(rawCode, type, amount, percent, minSpend, maxDiscount, description, startDate, endDate, isActive).run();
+            invalidatePromosCache();
             return jsonResponse({ status: 'success', message: 'บันทึกโค้ดส่วนลดเรียบร้อย', code: rawCode });
           }
 
@@ -2907,26 +3076,12 @@ export default {
               return jsonResponse({ status: 'error', message: 'Missing code' }, 400);
             }
 
-            await db.prepare(`
-            CREATE TABLE IF NOT EXISTS promo_codes (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              code TEXT UNIQUE,
-              type TEXT DEFAULT 'fixed',
-              amount REAL DEFAULT 0,
-              percent REAL DEFAULT 0,
-              min_spend REAL DEFAULT 0,
-              description TEXT,
-              start_date TEXT,
-              end_date TEXT,
-              is_active INTEGER DEFAULT 1,
-              created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-              updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-            )
-          `).run();
+            await ensurePromoTableOnce(db);
 
             await db.prepare('UPDATE promo_codes SET is_active = ?, updated_at = CURRENT_TIMESTAMP WHERE code = ?')
               .bind(isActive, rawCode)
               .run();
+            invalidatePromosCache();
 
             return jsonResponse({ status: 'success', code: rawCode, isActive });
           }
@@ -2941,6 +3096,7 @@ export default {
             await db.prepare('DELETE FROM promo_codes WHERE code = ?')
               .bind(rawCode)
               .run();
+            invalidatePromosCache();
 
             return jsonResponse({ status: 'success', message: 'ลบโค้ดส่วนลดแล้ว', code: rawCode });
           }

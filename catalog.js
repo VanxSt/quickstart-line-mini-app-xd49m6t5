@@ -103,9 +103,9 @@ async function syncActivePromoCodes() {
     }
   } catch (e) { }
 
-  // 2. ดึงข้อมูลล่าสุดจาก Cloudflare D1 Backend
+  // 2. ดึงข้อมูลล่าสุดจาก Cloudflare D1 Backend (ผ่าน Cache เพื่อประหยัดโควตา D1)
   try {
-    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getPromoCodes&activeOnly=true&_t=${Date.now()}`);
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getPromoCodes&activeOnly=true`);
     if (res.ok) {
       const data = await res.json();
       if (data && data.status === 'success' && Array.isArray(data.promos)) {
@@ -381,7 +381,7 @@ function renderUpsellSection(container) {
     return `
         <div class="upsell-card" style="position: relative;">
           <span style="position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);">⭐ ขายดี</span>
-          <img src="${getOptimizedImageUrl(item.img)}" alt="${item.name}" class="upsell-img" onerror="this.onerror=null; this.src='https://placehold.co/200x200/f3f0ec/a88b62?text=Item';" />
+          <img src="${getOptimizedImageUrl(item.img)}" alt="${item.name}" class="upsell-img" onerror="window.handleProductImgError(this, '${item.id}', 'https://placehold.co/200x200/f3f0ec/a88b62?text=Item');" />
           <div class="upsell-title" title="${item.name}">${item.name}</div>
           <div class="upsell-price">${(Number(item.price) || 0).toLocaleString()} บาท <span style="font-size: 10.5px; color: #64748b; font-weight: 500;">/ ${unitInfo.unit}</span></div>
           <button type="button" class="btn-upsell-add" onclick="addUpsellToCart('${item.id}')">
@@ -545,6 +545,44 @@ function getOptimizedImageUrl(url) {
 
   return optimizedUrl;
 }
+
+// ระบบสลับรูปภาพสำรองจาก POSPOS อัตโนมัติ เมื่อรูปบน Cloudflare Worker โหลดไม่สำเร็จ (เช่น โควตาเต็ม)
+let _posposFallbackDataPromise = null;
+function loadPosposFallbackDataOnce() {
+  if (!_posposFallbackDataPromise) {
+    _posposFallbackDataPromise = fetch('pospos-image-fallbacks.json')
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+  return _posposFallbackDataPromise;
+}
+
+window.handleProductImgError = function (imgEl, productId, placeholderUrl) {
+  const fallbackPlaceholder = placeholderUrl || 'https://placehold.co/600x600/f3f0ec/a88b62?text=No+Image';
+  if (!imgEl) return;
+  if (imgEl.dataset.posposFallbackTried === '1') {
+    imgEl.onerror = null;
+    imgEl.src = fallbackPlaceholder;
+    return;
+  }
+  imgEl.dataset.posposFallbackTried = '1';
+  const cleanId = String(productId || '').trim();
+  if (!cleanId) {
+    imgEl.onerror = null;
+    imgEl.src = fallbackPlaceholder;
+    return;
+  }
+  loadPosposFallbackDataOnce().then(data => {
+    const raw = data && data.map ? data.map[cleanId] : null;
+    if (raw) {
+      const fullUrl = raw.startsWith('http') ? raw : (data.prefix || '') + raw;
+      imgEl.src = fullUrl;
+    } else {
+      imgEl.onerror = null;
+      imgEl.src = fallbackPlaceholder;
+    }
+  });
+};
 
 // Mock Product Data for Fallback
 function getMockProducts() {
@@ -1044,7 +1082,7 @@ function renderFrequentPurchasesBar() {
     return `
       <div class="frequent-item-card" onclick="openProductDetail('${product.id}')" style="flex: 0 0 136px; width: 136px; background: #ffffff; border: 1px solid #bae6fd; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); cursor: pointer;">
         <span class="frequent-item-badge" style="position: absolute; top: 6px; left: 6px; background: rgba(2, 132, 199, 0.94); color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; z-index: 2;">🔄 ${badgeTxt}</span>
-        <img src="${imgUrl}" alt="${product.name}" class="frequent-item-img" loading="lazy" style="width: 100%; height: 76px; object-fit: contain; background: #ffffff; border-radius: 8px; margin-bottom: 6px;" onerror="this.onerror=null; this.src='https://placehold.co/200x200/f3f0ec/a88b62?text=Item';" />
+        <img src="${imgUrl}" alt="${product.name}" class="frequent-item-img" loading="lazy" style="width: 100%; height: 76px; object-fit: contain; background: #ffffff; border-radius: 8px; margin-bottom: 6px;" onerror="window.handleProductImgError(this, '${product.id}', 'https://placehold.co/200x200/f3f0ec/a88b62?text=Item');" />
         <div class="frequent-item-name" title="${product.name}" style="font-size: 11.5px; font-weight: 700; color: #0f172a; line-height: 1.3; height: 30px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 4px;">${product.name}</div>
         <div class="frequent-item-footer" style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4px;">
           <div>
@@ -1144,7 +1182,7 @@ function renderProducts() {
     card.className = `product-card animate-fade-in ${isOutOfStock ? 'is-out-of-stock' : ''}`;
     card.innerHTML = `
       <div class="product-img-wrapper">
-        <img class="product-img" src="${productImg}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/600x600/f3f0ec/a88b62?text=No+Image';">
+        <img class="product-img" src="${productImg}" alt="${product.name}" loading="lazy" onerror="window.handleProductImgError(this, '${product.id}');">
         ${isOutOfStock ? `<span class="product-tag tag-out-of-stock" style="background:#ef4444; color:#fff; font-weight:700;">สินค้าหมด</span>` : (displayTag ? `<span class="product-tag">${displayTag}</span>` : '')}
         ${isLowStock ? `<span class="product-tag tag-low-stock" style="background:#f59e0b; color:#fff; font-weight:700; top:auto; bottom:8px;">เหลือ ${cleanStock} ${unitInfo.unit}</span>` : ''}
       </div>
@@ -1253,7 +1291,7 @@ function openProductDetail(productOrId) {
   }
 
   modalContent.innerHTML = `
-    <img class="modal-img" src="${productImg}" alt="${product.name}" onerror="this.onerror=null; this.src='https://placehold.co/600x600/f3f0ec/a88b62?text=No+Image';">
+    <img class="modal-img" src="${productImg}" alt="${product.name}" onerror="window.handleProductImgError(this, '${product.id}');">
     <h2 class="modal-title">${product.name}</h2>
     <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin: 4px 0 10px 0;">
       <span class="modal-tag">${product.tag || 'สินค้าคุณภาพ'}</span>

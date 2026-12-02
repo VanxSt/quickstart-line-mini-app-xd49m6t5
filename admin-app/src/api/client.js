@@ -230,10 +230,25 @@ export async function fetchOrders() {
 }
 
 export async function fetchProducts() {
-  const data = await request(
-    `${API_BASE_URL}?action=getProducts&all=true&_t=${Date.now()}`
-  );
-  return data.products || data.data || [];
+  try {
+    const data = await request(
+      `${API_BASE_URL}?action=getProducts&all=true&_t=${Date.now()}`
+    );
+    const list = data?.products || data?.data || [];
+    if (Array.isArray(list) && list.length > 0) {
+      return list;
+    }
+  } catch {}
+
+  // Fallback ดึงจากไฟล์สำรอง /products.json อัตโนมัติกรณีโควตา D1 เต็ม
+  try {
+    const staticRes = await fetch(`/products.json?v=${Date.now()}`);
+    if (staticRes.ok) {
+      const staticData = await staticRes.json();
+      return Array.isArray(staticData) ? staticData : (staticData?.products || []);
+    }
+  } catch {}
+  return [];
 }
 
 export async function fetchMembers() {
