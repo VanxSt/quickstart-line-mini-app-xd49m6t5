@@ -163,7 +163,9 @@ function updatePromoCodesMap(promosList) {
 function renderQuickCouponChips() {
   const container = document.getElementById('quickCouponChipsContainer');
   if (!container) return;
-  const codes = Object.values(PROMO_CODES);
+  const pickup = document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน';
+  const codes = Object.values(PROMO_CODES).filter(p => !pickup || p.type !== 'shipping');
+  const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
   if (codes.length === 0) {
     container.style.display = 'none';
     return;
@@ -193,7 +195,8 @@ function renderQuickCouponChips() {
       badgeText = `🏷️ ${p.code} (ลด ${p.amount.toLocaleString()} บาท${minTxt})`;
     }
 
-    chipsHtml += `<button type="button" class="coupon-chip" onclick="applyPromoChip('${p.code}')" style="background: ${bg}; border: 1px dashed ${border}; color: ${color}; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">${badgeText}</button>`;
+    const gap = Math.max(0, Number(p.minSpend || 0) - subtotal);
+    chipsHtml += `<button type="button" class="coupon-chip" onclick="applyPromoChip('${p.code}')" style="background: ${bg}; border: 1px dashed ${border}; color: ${color}; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">${badgeText}${gap ? ` · ซื้อเพิ่มอีก ${gap.toLocaleString()} บาทเพื่อใช้โค้ด` : ''}</button>`;
   });
   container.innerHTML = chipsHtml;
 }
@@ -242,6 +245,12 @@ async function applyPromoCode(inputCode) {
     return;
   }
 
+  if (promo.type === 'shipping' && document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน') {
+    rejectAppliedCoupon('โค้ดส่งฟรีใช้ได้เฉพาะจัดส่ง รับหน้าร้านไม่มีค่าจัดส่ง');
+    calculateCheckoutTotal();
+    return;
+  }
+
   // ตรวจสอบวันเริ่มและวันสิ้นสุดโปรโมชั่น
   const today = new Date().toISOString().slice(0, 10);
   if (promo.startDate && promo.startDate.trim() !== '' && today < promo.startDate.trim()) {
@@ -275,7 +284,7 @@ async function applyPromoCode(inputCode) {
     if (msgEl) {
       msgEl.style.display = 'block';
       msgEl.style.color = '#dc2626';
-      msgEl.textContent = `⚠️ โค้ดนี้ต้องมียอดซื้อสินค้าขั้นต่ำ ${promo.minSpend} บาท (ยอดปัจจุบัน ${subtotal} บาท)`;
+      msgEl.textContent = `ซื้อเพิ่มอีก ${(promo.minSpend - subtotal).toLocaleString()} บาทเพื่อใช้โค้ด ${code}`;
     }
     if (container) container.classList.remove('applied');
     if (badgeEl) badgeEl.style.display = 'none';
@@ -298,6 +307,19 @@ async function applyPromoCode(inputCode) {
   }
 
   calculateCheckoutTotal();
+}
+
+function rejectAppliedCoupon(message) {
+  appliedCoupon = null;
+  document.getElementById('promoCodeContainer')?.classList.remove('applied');
+  const badge = document.getElementById('couponBadge');
+  if (badge) badge.style.display = 'none';
+  const msg = document.getElementById('couponMessage');
+  if (msg) {
+    msg.style.display = 'block';
+    msg.style.color = '#dc2626';
+    msg.textContent = message;
+  }
 }
 
 function removePromoCode() {
@@ -650,11 +672,48 @@ const SHOP_PROMPTPAY_ID = '0957579454';
 
 let currentParentCategory = 'all';
 let currentSubCategory = 'all';
+let inStockOnly = localStorage.getItem('filter_in_stock_only') === '1';
+function isProductInStock(p) {
+  if (!p) return false;
+  const st = String(p.status || '').toLowerCase();
+  if (st === 'inactive' || st === 'out_of_stock') return false;
+  if (p.stock === undefined || p.stock === null || p.stock === '') return true;
+  return Math.floor(Number(p.stock) || 0) >= 1;
+}
+function productStockLimit(product) {
+  if (!product || !isProductInStock(product)) return 0;
+  if (product.stock === undefined || product.stock === null || product.stock === '') return Infinity;
+  return Math.max(0, Math.floor(Number(product.stock) || 0));
+}
 let searchQuery = '';
+function normalizeProductSearch(value) {
+  return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
+}
+function matchesProductSearch(product, query) {
+  const q = normalizeProductSearch(query);
+  if (!q) return true;
+  const groups = [
+    ['ไอซิ่ง', 'น้ำตาลป่น', 'icing sugar', 'powdered sugar'],
+    ['แป้งอเนกประสงค์', 'แป้งสาลีอเนกประสงค์', 'all purpose flour'],
+    ['นมข้นหวาน', 'sweetened condensed milk'],
+    ['ผงโกโก้', 'โกโก้ผง', 'cocoa powder'],
+    ['เบกกิ้งโซดา', 'เบคกิ้งโซดา', 'baking soda'],
+    ['วิปปิ้งครีม', 'วิปครีม', 'whipping cream']
+  ];
+  const terms = new Set([q]);
+  groups.forEach(group => {
+    const normalized = group.map(normalizeProductSearch);
+    if (normalized.includes(q)) normalized.forEach(term => terms.add(term));
+  });
+  const fields = [product.id, product.name, product.desc, product.category, product.sku, product.SKU,
+    product.code, product.product_code, product.barcode, product.aliases, product.synonyms, product.keywords];
+  return fields.flat().some(value => [...terms].some(term => normalizeProductSearch(value).includes(term)));
+}
 let currentSort = 'popular';
 let activeProduct = null;
 let visibleLimit = 20; // จำกัดจำนวนการแสดงผลในครั้งแรกเพื่อความรวดเร็ว (Pagination)
 let cart = [];
+let checkoutSubmitting = false;
 let favoriteOrderIds = JSON.parse(localStorage.getItem('favoriteOrderIds') || '[]');
 let currentOrderTab = 'all';
 let currentMemberInfo = { displayName: '', phone: '' };
@@ -1123,13 +1182,8 @@ function renderProducts() {
     const matchesSub = currentSubCategory === 'all' || product._parsedSub === currentSubCategory;
     const matchesCategory = matchesParent && matchesSub;
 
-    const qLower = searchQuery.trim().toLowerCase();
-    const matchesSearch = !qLower ||
-      String(product.id || '').toLowerCase().includes(qLower) ||
-      String(product.name || '').toLowerCase().includes(qLower) ||
-      String(product.desc || '').toLowerCase().includes(qLower) ||
-      String(product.category || '').toLowerCase().includes(qLower);
-    const hasValidPrice = Number(product.price) > 0;
+    const matchesSearch = matchesProductSearch(product, searchQuery);
+    const hasValidPrice = Number(product.price) > 0 && (!inStockOnly || isProductInStock(product));
     return matchesCategory && matchesSearch && hasValidPrice;
   });
 
@@ -1308,6 +1362,7 @@ function openProductDetail(productOrId) {
           <button id="btnQtyMinus" style="width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--primary, #388BC2); color: white; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;">−</button>
           <span id="modalQty" style="font-size: 18px; font-weight: bold; min-width: 28px; text-align: center;">1</span>
           <button id="btnQtyPlus" style="width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--primary, #388BC2); color: white; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;">+</button>
+          <span id="modalStockRemaining" class="quantity-stock-hint"></span>
         </div>
         <div class="modal-buttons">
           <button class="btn-outline" id="btnShareProduct" style="padding: 10px;" title="แชร์">
@@ -1350,17 +1405,26 @@ function openProductDetail(productOrId) {
   // ควบคุมจำนวนสินค้า
   let modalQtyVal = 1;
   const modalQtyEl = document.getElementById('modalQty');
+  const inCartQty = cart.find(item => String(item.id) === String(product.id))?.qty || 0;
+  const remainingQty = Math.max(0, productStockLimit(product) - inCartQty);
+  function syncModalQuantity() {
+    document.getElementById('btnQtyMinus').disabled = modalQtyVal <= 1;
+    document.getElementById('btnQtyPlus').disabled = modalQtyVal >= remainingQty;
+    document.getElementById('btnAddToCart').disabled = remainingQty < 1;
+    document.getElementById('modalStockRemaining').textContent = Number.isFinite(remainingQty)
+      ? `เหลือ ${remainingQty} ${unitInfo.unit}${inCartQty ? ` (ในตะกร้า ${inCartQty})` : ''}` : '';
+  }
+  syncModalQuantity();
   document.getElementById('btnQtyMinus').addEventListener('click', (e) => {
     e.stopPropagation();
     if (modalQtyVal > 1) { modalQtyVal--; modalQtyEl.textContent = modalQtyVal; }
+    syncModalQuantity();
   });
   document.getElementById('btnQtyPlus').addEventListener('click', (e) => {
     e.stopPropagation();
-    if (cleanStock !== null && cleanStock >= 1 && modalQtyVal >= cleanStock) {
-      showCartSnackbar(`⚠️ สินค้านี้มีสต็อกคงเหลือ ${cleanStock} ${unitInfo.unit}ครับ`, 'warning');
-      return;
-    }
+    if (modalQtyVal >= remainingQty) return;
     modalQtyVal++; modalQtyEl.textContent = modalQtyVal;
+    syncModalQuantity();
   });
 
   if (!isOutOfStock) {
@@ -1647,7 +1711,7 @@ function addToCart(product, quantity = 1) {
     return;
   }
 
-  const existingItem = cart.find(item => item.id === product.id);
+  const existingItem = cart.find(item => String(item.id) === String(product.id));
   const currentQty = existingItem ? existingItem.qty : 0;
   const unitInfo = getProductUnitInfo(product);
   if (cleanStock !== null && cleanStock >= 1 && (currentQty + quantity) > cleanStock) {
@@ -1657,6 +1721,7 @@ function addToCart(product, quantity = 1) {
 
   if (existingItem) {
     existingItem.qty += quantity;
+    existingItem.price = product.price;
   } else {
     cart.push({
       id: product.id,
@@ -1729,16 +1794,95 @@ function showCartSnackbar(message, type = 'success', showViewCartLink = false) {
 window.showCartSnackbar = showCartSnackbar;
 
 function updateCartItemQty(id, delta) {
-  const item = cart.find(i => i.id === id);
-  if (item) {
-    item.qty += delta;
-    if (item.qty <= 0) {
-      cart = cart.filter(i => i.id !== id);
-    }
-    saveCart();
+  const item = cart.find(i => String(i.id) === String(id));
+  if (item) setCartItemQty(id, item.qty + delta);
+}
+
+function setCartItemQty(id, value) {
+  const item = cart.find(i => String(i.id) === String(id));
+  if (!item) return;
+  const qty = Number(value);
+  if (String(value).trim() === '' || !Number.isSafeInteger(qty) || qty < 0) {
+    showCartSnackbar('กรุณาระบุจำนวนเต็มตั้งแต่ 0 ขึ้นไป', 'warning');
     renderCartItems();
-    calculateCheckoutTotal();
+    return;
   }
+  const product = PRODUCTS.find(p => String(p.id) === String(id));
+  const max = product && product.stock !== undefined && product.stock !== null && product.stock !== ''
+    ? Math.max(0, Math.floor(Number(product.stock) || 0)) : Infinity;
+  if (qty > 0 && product && (!isProductInStock(product) || qty > max)) {
+    showCartSnackbar(`จำนวนเกินสต็อกปัจจุบัน (${isProductInStock(product) ? max : 0})`, 'warning');
+    renderCartItems();
+    return;
+  }
+  if (qty === 0) cart = cart.filter(i => i !== item);
+  else item.qty = qty;
+  saveCart();
+  renderCartItems();
+  calculateCheckoutTotal();
+}
+window.setCartItemQty = setCartItemQty;
+
+function renderCartShippingProgress(subtotal, totals) {
+  const banner = document.getElementById('cartShippingProgressBanner');
+  const summary = document.getElementById('cartShippingSummaryRow');
+  if (!banner || !summary) return;
+  banner.style.display = summary.style.display = cart.length ? 'block' : 'none';
+  if (!cart.length) return;
+  const freeKm = subtotal >= 1000 ? 10 : subtotal >= 350 ? 5 : 0;
+  banner.textContent = subtotal < 350
+    ? `ซื้อเพิ่มอีก ${(350 - subtotal).toLocaleString()} บาท ส่งฟรี 5 กม. แรก`
+    : subtotal < 1000
+      ? `ส่งฟรี 5 กม. แรก · ซื้อเพิ่มอีก ${(1000 - subtotal).toLocaleString()} บาท ส่งฟรี 10 กม. แรก`
+      : 'ส่งฟรี 10 กม. แรก';
+  const pickup = document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน';
+  const pinned = Boolean(parseCoords(document.getElementById('gpsLocationLink')?.value || '')) || Number(document.getElementById('deliveryDistance')?.value) > 0;
+  const saved = getSavedAddresses()[0];
+  const savedCoords = !pinned && parseCoords(saved?.gpsLocation || currentMemberInfo.gpsLocation || '');
+  if (!pickup && savedCoords) {
+    const rawDistance = calculateHaversineDistance(STORE_LOCATION.lat, STORE_LOCATION.lng, savedCoords.lat, savedCoords.lng);
+    const distance = rawDistance < 0.1 ? 0.1 : Math.round(rawDistance * 10) / 10;
+    const fee = appliedCoupon?.type === 'shipping' ? 0 : Math.ceil(Math.max(0, distance - freeKm) * 10);
+    summary.textContent = `ค่าจัดส่งประมาณ ${fee.toLocaleString()} บาท · ที่อยู่เริ่มต้น ~${distance} กม. (ยืนยันที่หน้าชำระเงิน)`;
+    return;
+  }
+  summary.textContent = pickup ? 'รับหน้าร้าน: ไม่มีค่าจัดส่ง'
+    : totals && (pinned || appliedCoupon?.type === 'shipping')
+      ? `ค่าจัดส่ง ${totals.shippingFee.toLocaleString()} บาท · รวมสุทธิ ${totals.grandTotal.toLocaleString()} บาท`
+      : `ค่าจัดส่ง: รอปักหมุดที่หน้าชำระเงิน · ${freeKm ? `ส่วนเกิน ${freeKm} กม.` : 'ตามระยะทาง'} กม. ละ 10 บาท`;
+}
+
+const DELIVERY_ROUNDS = ['09:00', '13:00', '16:30'];
+function bangkokDateParts(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  return Object.fromEntries(parts.map(p => [p.type, p.value]));
+}
+function nextDeliveryRound(now = new Date()) {
+  const p = bangkokDateParts(now);
+  const date = `${p.year}-${p.month}-${p.day}`;
+  for (const time of DELIVERY_ROUNDS) {
+    const instant = new Date(`${date}T${time}:00+07:00`);
+    if (instant > now) return { date, time, instant };
+  }
+  return nextDeliveryRound(new Date(`${date}T23:59:59+07:00`).getTime() + 1000);
+}
+function renderNextRoundBanner() {
+  const banner = document.getElementById('nextRoundRealtimeBanner');
+  if (!banner) return;
+  const pickup = document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน';
+  const scheduled = document.querySelector('input[name="deliveryType"]:checked')?.value === 'ล่วงหน้า';
+  const round = nextDeliveryRound();
+  const date = scheduled ? document.getElementById('preorderDate')?.value : round.date;
+  const time = scheduled ? document.getElementById('preorderTime')?.value : round.time;
+  const label = document.getElementById('labelDeliveryImmediate');
+  if (label && !pickup) label.textContent = `รอบส่งถัดไป ${round.time} น.`;
+  if (pickup && !scheduled) {
+    banner.textContent = 'รับหน้าร้าน: เปิดทุกวัน 08:00–18:00 น. กรุณารอร้านยืนยันการจัดเตรียมสินค้า';
+    return;
+  }
+  banner.textContent = date && time
+    ? `${pickup ? 'นัดรับสินค้า' : 'รอบจัดส่ง'}: ${new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'full' }).format(new Date(`${date}T${time}:00+07:00`))} เวลา ${time} น.`
+    : 'กรุณาเลือกวันและรอบเวลาเพื่อดูเวลายืนยัน';
 }
 
 function removeFromCart(id) {
@@ -1814,6 +1958,7 @@ function renderCartItems() {
       </div>
     `;
     totalPriceEl.textContent = '0 บาท';
+    if (typeof renderCartShippingProgress === 'function') renderCartShippingProgress(0);
     btnGoToCheckout.disabled = true;
     return;
   }
@@ -1825,6 +1970,8 @@ function renderCartItems() {
     const subtotal = item.price * item.qty;
     total += subtotal;
     const itemUnit = item.unit || getProductUnitInfo(item.name).unit;
+    const product = PRODUCTS.find(p => String(p.id) === String(item.id));
+    const stockLimit = product ? productStockLimit(product) : 0;
 
     const row = document.createElement('div');
     row.className = 'cart-item';
@@ -1835,8 +1982,9 @@ function renderCartItems() {
       </div>
       <div class="cart-item-controls">
         <button class="btn-qty-adjust" onclick="adjustQty('${item.id}', -1)">-</button>
-        <span class="cart-item-qty">${item.qty}</span>
-        <button class="btn-qty-adjust" onclick="adjustQty('${item.id}', 1)">+</button>
+        <input type="number" inputmode="numeric" min="0" step="1" ${Number.isFinite(stockLimit) ? `max="${stockLimit}"` : ''} class="cart-qty-input" value="${item.qty}" onfocus="this.select()" onchange="setCartItemQty('${item.id}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="จำนวน" />
+        <button class="btn-qty-adjust" onclick="adjustQty('${item.id}', 1)" ${item.qty >= stockLimit ? 'disabled' : ''} aria-label="เพิ่มจำนวน">+</button>
+        ${Number.isFinite(stockLimit) ? `<span class="quantity-stock-hint">เหลือ ${stockLimit} ${itemUnit}</span>` : ''}
         <button class="btn-cart-remove" onclick="removeCartItem('${item.id}')" title="ลบรายการ">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="3 6 5 6 21 6"></polyline>
@@ -1849,6 +1997,7 @@ function renderCartItems() {
   });
 
   totalPriceEl.textContent = `${total.toLocaleString()} บาท`;
+  calculateCheckoutTotal();
   btnGoToCheckout.disabled = false;
 
   // แสดงแถบสินค้าแนะนำ (Upselling / Cross-selling)
@@ -2189,6 +2338,7 @@ function setDeliveryDistance(km) {
 
 // ควบคุมการแสดงผลฟิลด์ตามช่องทางการรับสินค้า (เลือกวิธีรับสินค้าก่อน แล้วแสดงเฉพาะวิธีจ่ายและฟิลด์ที่เกี่ยวข้อง)
 function toggleShippingFields() {
+  setTimeout(() => { if (typeof renderNextRoundBanner === 'function') renderNextRoundBanner(); }, 0);
   const shippingOption = document.querySelector('input[name="shippingOption"]:checked')?.value || 'จัดส่ง';
   const savedSection = document.getElementById('savedAddressesSection');
   const newSection = document.getElementById('newAddressSection');
@@ -2295,6 +2445,10 @@ function toggleShippingFields() {
 function calculateCheckoutTotal() {
   const subtotal = cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0);
   const shippingOption = document.querySelector('input[name="shippingOption"]:checked')?.value || 'จัดส่ง';
+  if (shippingOption === 'รับหน้าร้าน' && appliedCoupon?.type === 'shipping') {
+    rejectAppliedCoupon('ยกเลิกโค้ดส่งฟรี เนื่องจากรับหน้าร้านไม่มีค่าจัดส่ง');
+  }
+  renderQuickCouponChips();
 
   // ตรวจสอบคูปองใหม่อัตโนมัติทุกครั้งเมื่อมีการแก้ไขตะกร้าสินค้า (ป้องกันยอดลดลงต่ำกว่าขั้นต่ำแล้วยังลดราคาอยู่)
   if (appliedCoupon && Number(appliedCoupon.minSpend || 0) > 0 && subtotal < Number(appliedCoupon.minSpend || 0)) {
@@ -2309,7 +2463,7 @@ function calculateCheckoutTotal() {
     if (msgEl) {
       msgEl.style.display = 'block';
       msgEl.style.color = '#dc2626';
-      msgEl.textContent = `⚠️ ยอดรวมสินค้าปัจจุบัน (${subtotal.toLocaleString()} บาท) ต่ำกว่าขั้นต่ำ ${reqMin.toLocaleString()} บาท ของโค้ด ${expiredCode} ระบบจึงยกเลิกส่วนลดอัตโนมัติ`;
+      msgEl.textContent = `ซื้อเพิ่มอีก ${(reqMin - subtotal).toLocaleString()} บาทเพื่อใช้โค้ด ${expiredCode} (ยกเลิกส่วนลดเดิมแล้ว)`;
     }
   }
 
@@ -2477,22 +2631,19 @@ function calculateCheckoutTotal() {
     }
   }
 
-  const isShippingPendingPin = shippingOption === 'จัดส่ง' && !hasPinnedLocation && (!appliedCoupon || appliedCoupon.type !== 'shipping');
-  const btnSubmitPrice = document.getElementById('btnSubmitPrice');
-  if (btnSubmitPrice) {
-    btnSubmitPrice.textContent = isShippingPendingPin
-      ? `${grandTotal.toLocaleString()} บาท (ยังไม่รวมค่าส่ง)`
-      : `${grandTotal.toLocaleString()} บาท`;
-  }
+  const isShippingPendingPin = shippingOption === 'จัดส่ง' && !hasPinnedLocation;
+  updateCheckoutSubmitState(subtotal, grandTotal, shippingOption === 'จัดส่ง' && !hasPinnedLocation);
   const totalEl = document.getElementById('checkoutTotalText');
   if (totalEl) {
     if (isShippingPendingPin) {
-      totalEl.innerHTML = `${grandTotal.toLocaleString()} บาท <span style="display: block; font-size: 11.5px; color: #fbbf24; font-weight: 500; text-align: right; margin-top: 2px;">(รอคำนวณค่าจัดส่ง กรุณาปักหมุด)</span>`;
+      totalEl.textContent = `ค่าสินค้า ${subtotal.toLocaleString()} บาท (รอคำนวณค่าส่ง)`;
     } else {
       totalEl.textContent = `${grandTotal.toLocaleString()} บาท`;
     }
   }
 
+  renderNextRoundBanner();
+  renderCartShippingProgress(subtotal, { shippingFee, grandTotal });
   return {
     subtotal: subtotal,
     shippingFee: shippingFee,
@@ -2612,14 +2763,53 @@ function closeCheckoutModal() {
   unlockBodyScroll();
 }
 
+function checkoutPendingStep() {
+  if (!cart.length) return 'เพิ่มสินค้าลงตะกร้าก่อน';
+  const pickup = document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน';
+  if (!pickup) {
+    const pin = document.getElementById('gpsLocationLink')?.value || '';
+    const distance = Number(document.getElementById('deliveryDistance')?.value) || 0;
+    if (!parseCoords(pin) && distance <= 0) return 'ปักหมุดเพื่อคำนวณค่าส่ง';
+  }
+  const deliveryType = document.querySelector('input[name="deliveryType"]:checked')?.value;
+  if (!deliveryType) return 'เลือกรอบเวลารับสินค้า';
+  if (deliveryType === 'ล่วงหน้า') {
+    const date = document.getElementById('preorderDate')?.value;
+    const time = document.getElementById('preorderTime')?.value;
+    if (!date || !DELIVERY_ROUNDS.includes(time)) return 'เลือกวันและรอบเวลา';
+    if (!(new Date(`${date}T${time}:00+07:00`) > new Date())) return 'เลือกรอบเวลาใหม่ รอบเดิมผ่านแล้ว';
+  }
+  if (!document.getElementById('checkoutName')?.value.trim()) return 'กรอกชื่อผู้รับสินค้า';
+  if (!isValidThaiPhone(cleanPhoneNumber(document.getElementById('checkoutPhone')?.value || ''))) return 'กรอกเบอร์โทรศัพท์ให้ถูกต้อง';
+  if (!pickup) {
+    if (!document.getElementById('checkoutAddressDetails')?.value.trim()) return 'กรอกรายละเอียดที่อยู่';
+    if (selectedSavedAddressIndex === -1 && !document.getElementById('addressLabel')?.value.trim()) return 'ตั้งชื่อที่อยู่จัดส่ง';
+  }
+  return '';
+}
+
+function updateCheckoutSubmitState(subtotal, grandTotal, pendingShipping) {
+  if (checkoutSubmitting) return;
+  const pending = checkoutPendingStep();
+  const button = document.getElementById('btnSubmitOrder');
+  if (button) {
+    button.disabled = Boolean(pending);
+    button.classList.toggle('btn-gray-disabled', Boolean(pending));
+  }
+  const label = document.getElementById('btnSubmitText');
+  if (label) label.textContent = pending || 'ยืนยันการสั่งซื้อ';
+  const price = document.getElementById('btnSubmitPrice');
+  if (price) price.textContent = pendingShipping
+    ? `ค่าสินค้า ${subtotal.toLocaleString()} บาท (ยังไม่รวมค่าส่ง)`
+    : pending ? '' : `${grandTotal.toLocaleString()} บาท`;
+}
+
 function validateCheckoutForm() {
-  const name = document.getElementById('checkoutName')?.value.trim() || '';
   const rawPhone = document.getElementById('checkoutPhone')?.value.trim() || '';
   const cleanPhone = cleanPhoneNumber(rawPhone);
   const isPhoneValid = isValidThaiPhone(cleanPhone);
   const phoneInputEl = document.getElementById('checkoutPhone');
   const phoneErrorEl = document.getElementById('checkoutPhoneError');
-  const btnSubmitOrder = document.getElementById('btnSubmitOrder');
 
   // ตรวจสอบและแสดงแจ้งเตือนสถานะเบอร์โทร
   if (phoneInputEl) {
@@ -2635,36 +2825,7 @@ function validateCheckoutForm() {
     }
   }
 
-  // ตรวจสอบการสั่งล่วงหน้า
-  const deliveryType = document.querySelector('input[name="deliveryType"]:checked')?.value || 'ทันที';
-  let isPreorderValid = true;
-  if (deliveryType === 'ล่วงหน้า') {
-    const preorderDate = document.getElementById('preorderDate')?.value || '';
-    const preorderTime = document.getElementById('preorderTime')?.value || '';
-    isPreorderValid = preorderDate !== "" && preorderTime !== null && preorderTime !== "";
-  }
-
-  // ตรวจสอบข้อมูลจัดส่งกรณีเลือก "จัดส่งตามที่อยู่"
-  const shippingOption = document.querySelector('input[name="shippingOption"]:checked')?.value || 'จัดส่ง';
-  let isShippingValid = true;
-  if (shippingOption === 'จัดส่ง') {
-    const addressDetails = document.getElementById('checkoutAddressDetails')?.value.trim() || '';
-    const addressLabel = document.getElementById('addressLabel')?.value.trim() || '';
-
-    if (typeof selectedSavedAddressIndex !== 'undefined' && selectedSavedAddressIndex !== -1) {
-      isShippingValid = addressDetails !== "";
-    } else {
-      // บังคับกรอกทั้ง รายละเอียดที่อยู่ และ ตั้งชื่อที่อยู่
-      isShippingValid = addressDetails !== "" && addressLabel !== "";
-    }
-  }
-
-  // ตรวจสอบว่าข้อมูลครบถ้วนหรือยัง (แต่ไม่ทำปุ่มเป็นสีเทา เพื่อให้ลูกค้ารู้ว่ากดปุ่มได้ และถ้ายืนยันทั้งที่ยังไม่ครบ ระบบจะแจ้งเตือนแล้วเลื่อนพาไปจุดที่ต้องกรอกทันที)
-  const isValid = name !== "" && isPhoneValid && isPreorderValid && isShippingValid;
-  if (btnSubmitOrder) {
-    btnSubmitOrder.removeAttribute('disabled');
-    btnSubmitOrder.classList.remove('btn-gray-disabled');
-  }
+  calculateCheckoutTotal();
 }
 
 async function fetchMemberInfo(userId) {
@@ -3274,35 +3435,72 @@ window.toggleFavoriteOrder = function (orderId) {
   }
 };
 
-window.reorderItems = function (itemsJsonStr) {
+let reorderPreviewItems = [];
+let reorderPreviewLoading = false;
+window.reorderItems = async function (itemsJsonStr) {
+  if (reorderPreviewLoading) return;
+  const modal = document.getElementById('reorderPreviewModal');
+  const body = document.getElementById('reorderPreviewBody');
+  const footer = document.getElementById('reorderPreviewFooter');
+  if (!modal || !body || !footer) return;
+  modal.classList.add('show');
+  body.textContent = 'กำลังตรวจสอบราคาและสต็อกล่าสุด...';
+  footer.replaceChildren();
+  reorderPreviewItems = [];
+  reorderPreviewLoading = true;
   try {
     const items = JSON.parse(decodeURIComponent(itemsJsonStr));
-    if (!items || items.length === 0) return;
-
-    // เคลียร์ตะกร้าเดิม แล้วนำของใหม่ใส่
-    cart = [];
+    if (!Array.isArray(items) || items.length === 0) throw new Error('ไม่พบรายการสินค้า');
+    const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getProducts`, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ');
+    const data = await response.json();
+    if (data.status !== 'success' || !Array.isArray(data.products) || !data.products.length) throw new Error('ไม่พบข้อมูลล่าสุด');
+    PRODUCTS = sanitizeProductList(data.products);
+    body.replaceChildren();
+    const requests = new Map();
     items.forEach(item => {
-      cart.push({
-        id: item.id || Date.now(),
-        name: item.name,
-        price: Number(item.price || 0),
-        qty: Number(item.qty || 1),
-        img: item.img || ''
-      });
+      const key = String(item.id);
+      const previous = requests.get(key);
+      const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+      requests.set(key, { ...item, qty: qty + (previous?.qty || 0) });
     });
-
-    // ปิด Modal ประวัติ แล้วอัปเดต Badge และเปิด Cart Modal
-    closeOrdersModal();
-    if (typeof updateCartBadge === 'function') {
-      updateCartBadge();
-    } else {
-      const badge = document.getElementById('cartBadge');
-      if (badge) badge.textContent = cart.reduce((sum, it) => sum + it.qty, 0);
-    }
-    openCartModal();
+    let total = 0;
+    requests.forEach(item => {
+      const product = PRODUCTS.find(p => String(p.id) === String(item.id));
+      const existing = cart.find(p => String(p.id) === String(item.id));
+      const stock = product?.stock === undefined || product?.stock === null || product?.stock === '' ? null : Math.max(0, Math.floor(Number(product.stock) || 0));
+      const available = product && isProductInStock(product) && Number(product.price) > 0;
+      const qty = available ? Math.min(item.qty, stock === null ? item.qty : Math.max(0, stock - (existing?.qty || 0))) : 0;
+      const row = document.createElement('div');
+      row.className = 'reorder-preview-item';
+      row.textContent = `${product?.name || item.name} — ${available ? `${Number(product.price).toLocaleString()} บาท · ${stock === null ? 'พร้อมขาย (ไม่ระบุจำนวนสต็อก)' : `สต็อก ${stock}`}` : 'ไม่พร้อมขาย'} · เพิ่ม ${qty} จากที่สั่งเดิม ${item.qty}${qty < item.qty && available ? ' (จำกัดตามสต็อกและจำนวนในตะกร้า)' : ''}`;
+      body.appendChild(row);
+      if (qty > 0) {
+        reorderPreviewItems.push({ product, qty });
+        total += Number(product.price) * qty;
+      }
+    });
+    const note = document.createElement('p');
+    note.textContent = `เพิ่มรายการรวม ${total.toLocaleString()} บาท (ยังไม่รวมค่าจัดส่ง) · เก็บสินค้าเดิมในตะกร้าไว้`;
+    footer.appendChild(note);
+    const confirm = document.createElement('button');
+    confirm.className = 'btn-primary';
+    confirm.textContent = 'ยืนยันเพิ่มลงตะกร้า';
+    confirm.disabled = !reorderPreviewItems.length;
+    confirm.onclick = () => {
+      confirm.disabled = true;
+      reorderPreviewItems.forEach(({ product, qty }) => addToCart(product, qty));
+      reorderPreviewItems = [];
+      modal.classList.remove('show');
+      closeOrdersModal();
+      openCartModal();
+    };
+    footer.appendChild(confirm);
   } catch (e) {
     console.error("Reorder failed:", e);
-    alert('เกิดข้อผิดพลาดในการนำเข้ารายการสินค้า');
+    body.textContent = 'ตรวจสอบราคาและสต็อกล่าสุดไม่ได้ กรุณาปิดแล้วลองสั่งซ้ำอีกครั้ง';
+  } finally {
+    reorderPreviewLoading = false;
   }
 };
 
@@ -3840,6 +4038,11 @@ function highlightAndScrollToCheckoutField(targetEl) {
 // Submit Order to Cloudflare API / Server
 if (btnSubmitOrder) {
   btnSubmitOrder.addEventListener('click', async () => {
+    if (checkoutSubmitting) return;
+    if (checkoutPendingStep()) {
+      validateCheckoutForm();
+      return;
+    }
     const name = checkoutName.value.trim();
     const rawPhone = checkoutPhone.value.trim();
     const cleanPhone = cleanPhoneNumber(rawPhone);
@@ -3879,6 +4082,9 @@ if (btnSubmitOrder) {
       }
       if (!pTime) {
         missingFields.push('รอบเวลาจัดส่ง (09:00, 13:00 หรือ 16:30 น.)');
+        if (!firstMissingEl) firstMissingEl = pTimeEl;
+      } else if (pDate && (!DELIVERY_ROUNDS.includes(pTime) || !(new Date(`${pDate}T${pTime}:00+07:00`) > new Date()))) {
+        missingFields.push('กรุณาเลือกรอบเวลาในอนาคต รอบที่เลือกผ่านไปแล้ว');
         if (!firstMissingEl) firstMissingEl = pTimeEl;
       }
     }
@@ -3960,6 +4166,7 @@ if (btnSubmitOrder) {
     const totals = calculateCheckoutTotal();
     const totalAmount = totals.grandTotal;
 
+    checkoutSubmitting = true;
     btnSubmitOrder.disabled = true;
     const btnSubmitText = document.getElementById('btnSubmitText'); if (btnSubmitText) btnSubmitText.textContent = '⏳ กำลังบันทึกคำสั่งซื้อ...'; else btnSubmitOrder.textContent = '⏳ กำลังบันทึกคำสั่งซื้อ...';
 
@@ -3983,12 +4190,16 @@ if (btnSubmitOrder) {
     const randomNum = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
     const orderId = `ORD-${dateStr}-${randomNum}`;
 
-    const deliveryType = document.querySelector('input[name="deliveryType"]:checked')?.value || 'ทันที';
+    let deliveryType = document.querySelector('input[name="deliveryType"]:checked')?.value || 'ทันที';
     let preorderTimeStr = '';
     if (deliveryType === 'ล่วงหน้า') {
       const pDate = document.getElementById('preorderDate').value;
       const pTime = document.getElementById('preorderTime').value;
       preorderTimeStr = `${pDate} ${pTime}`;
+    } else if (shippingOption === 'จัดส่ง') {
+      const round = nextDeliveryRound();
+      deliveryType = 'ล่วงหน้า';
+      preorderTimeStr = `${round.date} ${round.time}`;
     }
 
     const note = document.getElementById('checkoutNote')?.value.trim() || '';
@@ -4068,9 +4279,6 @@ if (btnSubmitOrder) {
       closeCheckoutModal();
       closeCartModal();
 
-      btnSubmitOrder.disabled = false;
-      const btnSubmitText = document.getElementById('btnSubmitText'); if (btnSubmitText) btnSubmitText.textContent = 'ยืนยันการสั่งซื้อ'; else btnSubmitOrder.textContent = 'ยืนยันการสั่งซื้อและส่งข้อมูล';
-
       // เปิดหน้าต่างประวัติคำสั่งซื้ออัตโนมัติ (หน่วงเวลาเล็กน้อยเพื่อให้ระบบส่งข้อมูลเสร็จก่อน)
       setTimeout(() => {
         openOrdersModal();
@@ -4079,8 +4287,9 @@ if (btnSubmitOrder) {
     } catch (error) {
       console.error('Checkout error:', error);
       alert('❌ เกิดข้อผิดพลาดในระบบแอปพลิเคชัน กรุณาลองใหม่อีกครั้ง');
-      btnSubmitOrder.disabled = false;
-      const btnSubmitText = document.getElementById('btnSubmitText'); if (btnSubmitText) btnSubmitText.textContent = 'ยืนยันการสั่งซื้อ'; else btnSubmitOrder.textContent = 'ยืนยันการสั่งซื้อและส่งข้อมูล';
+    } finally {
+      checkoutSubmitting = false;
+      calculateCheckoutTotal();
     }
   });
 }
@@ -4847,6 +5056,41 @@ async function start() {
     }
   }
 }
+
+const inStockFilterButton = document.getElementById('btnFilterInStock');
+function syncInStockFilterButton() {
+  if (!inStockFilterButton) return;
+  inStockFilterButton.setAttribute('aria-pressed', String(inStockOnly));
+  inStockFilterButton.classList.toggle('active', inStockOnly);
+}
+syncInStockFilterButton();
+inStockFilterButton?.addEventListener('click', () => {
+  inStockOnly = !inStockOnly;
+  localStorage.setItem('filter_in_stock_only', inStockOnly ? '1' : '0');
+  syncInStockFilterButton();
+  visibleLimit = 20;
+  renderProducts();
+});
+
+const reorderModal = document.getElementById('reorderPreviewModal');
+document.getElementById('btnCloseReorderModal')?.addEventListener('click', () => reorderModal?.classList.remove('show'));
+setupSafeModalBackdrop(reorderModal, () => reorderModal?.classList.remove('show'));
+document.querySelectorAll('input[name="deliveryType"], #preorderDate, #preorderTime').forEach(el => {
+  el.addEventListener('change', renderNextRoundBanner);
+});
+setInterval(() => {
+  if (document.visibilityState === 'visible') {
+    renderNextRoundBanner();
+    if (document.getElementById('checkoutModal')?.classList.contains('show')) calculateCheckoutTotal();
+  }
+}, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    renderNextRoundBanner();
+    if (document.getElementById('checkoutModal')?.classList.contains('show')) calculateCheckoutTotal();
+  }
+});
+renderNextRoundBanner();
 
 start();
 

@@ -2264,3 +2264,209 @@ body.no-scroll {
 .btn-frequent-quick-add:active {
   transform: scale(0.92);
 }
+
+/* =========================================================
+   4 NEW UX ENHANCEMENTS:
+   1) In-Stock Quick Filter Chip
+   2) Cart Free-Shipping Progress + Direct Qty Input
+   3) Real-Time Next Delivery Round Banner
+   4) Smart Reorder Preview Modal (Live Price & Stock)
+   ========================================================= */
+
+.catalog-quick-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+  flex-wrap: wrap;
+}
+
+.filter-instock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  border: 1.5px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filter-instock-chip .instock-check-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: transparent;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.filter-instock-chip.active {
+  background-color: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.16);
+}
+
+.filter-instock-chip.active .instock-check-box {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+/* Cart Free-Shipping Progress & Next Round Banner */
+.cart-shipping-progress-banner {
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.cart-shipping-progress-banner.is-unlocked {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-bottom-color: #bbf7d0;
+}
+
+.shipping-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 6px 0 5px 0;
+}
+
+.shipping-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #388BC2 0%, #0ea5e9 100%);
+  transition: width 0.35s ease;
+}
+
+.shipping-progress-fill.unlocked {
+  background: linear-gradient(90deg, #16a34a 0%, #10b981 100%);
+}
+
+.cart-shipping-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #475569;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+/* Direct Quantity Input in Cart & Product Modal */
+.cart-qty-input,
+.modal-qty-input,
+.reorder-qty-input {
+  width: 48px;
+  height: 30px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  padding: 0 2px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.cart-qty-input::-webkit-outer-spin-button,
+.cart-qty-input::-webkit-inner-spin-button,
+.modal-qty-input::-webkit-outer-spin-button,
+.modal-qty-input::-webkit-inner-spin-button,
+.reorder-qty-input::-webkit-outer-spin-button,
+.reorder-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cart-qty-input:focus,
+.modal-qty-input:focus,
+.reorder-qty-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(56, 139, 194, 0.18);
+}
+
+/* Real-Time Next Delivery Round Banner */
+.next-round-realtime-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+  border: 1.5px solid #93c5fd;
+  color: #1e3a8a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.next-round-realtime-banner.is-pickup {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-color: #86efac;
+  color: #14532d;
+}
+
+/* Reorder Preview Modal Items */
+.reorder-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  margin-bottom: 8px;
+}
+
+.reorder-preview-item.is-out {
+  background: #f8fafc;
+  border-color: #fecaca;
+  opacity: 0.72;
+}
+
+.reorder-preview-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  flex-shrink: 0;
+}
+
+.quantity-stock-hint {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.btn-qty-adjust:disabled,
+#btnQtyPlus:disabled,
+#btnQtyMinus:disabled {
+  opacity: 0.4;
+  cursor: not-allowed !important;
+  box-shadow: none;
+}
+
+.cart-item-controls {
+  flex-wrap: wrap;
+}

@@ -1,0 +1,160 @@
+﻿const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('catalog.js', 'utf8');
+function fn(name) {
+  const start = source.indexOf(`function ${name}(`);
+  assert.ok(start >= 0, name);
+  return source.slice(start, source.indexOf('\n}', start) + 2);
+}
+function element() {
+  return { value: '', textContent: '', style: {}, children: [], classList: { add() {}, remove() {}, toggle() {} }, listeners: {}, addEventListener(event, handler) { this.listeners[event] = handler; },
+    appendChild(child) { this.children.push(child); }, replaceChildren() { this.children = []; } };
+}
+function context() {
+  const elements = new Map();
+  const state = { shippingOption: 'จัดส่ง', deliveryType: 'ทันที' };
+  const ctx = vm.createContext({ console, Intl, Date, AbortSignal, Map,
+    PRODUCTS: [], cart: [], appliedCoupon: null, currentMemberInfo: {}, PROMO_CODES: {}, checkoutSubmitting: false, selectedSavedAddressIndex: -1,
+    cleanPhoneNumber: value => value.replace(/\D/g, ''), isValidThaiPhone: value => /^0[689]\d{8}$/.test(value),
+    renderUpsellSection() {}, btnGoToCheckout: element(),
+    DELIVERY_ROUNDS: ['09:00', '13:00', '16:30'],
+    getSavedAddresses: () => [], parseCoords: value => value === 'pinned' ? { lat: 1, lng: 1 } : null,
+    getProductUnitInfo: () => ({ unit: 'ถุง' }),
+    showCartSnackbar() {}, saveCart() {}, renderCartItems() {},
+    closeOrdersModal() {}, openCartModal() {}, sanitizeProductList: items => items,
+    GOOGLE_SCRIPT_URL: 'https://example.invalid',
+    document: { getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); },
+      querySelector(selector) { return { value: selector.includes('shippingOption') ? state.shippingOption : state.deliveryType }; },
+      createElement: element }, window: {} });
+  for (const name of ['normalizeProductSearch', 'matchesProductSearch', 'productStockLimit', 'renderQuickCouponChips', 'rejectAppliedCoupon', 'checkoutPendingStep', 'updateCheckoutSubmitState', 'isProductInStock', 'bangkokDateParts', 'nextDeliveryRound', 'renderNextRoundBanner', 'renderCartShippingProgress', 'calculateCheckoutTotal', 'setCartItemQty', 'addToCart']) {
+    vm.runInContext(fn(name), ctx);
+  }
+  return { ctx, elements, state, run: code => vm.runInContext(code, ctx) };
+}
+test('next delivery uses Bangkok time, round boundaries and next day/year', () => {
+  const { run } = context();
+  for (const [now, date, time] of [
+    ['2026-12-02T01:59:59Z', '2026-12-02', '09:00'],
+    ['2026-12-02T02:00:00Z', '2026-12-02', '13:00'],
+    ['2026-12-02T06:00:00Z', '2026-12-02', '16:30'],
+    ['2026-12-02T09:30:00Z', '2026-12-03', '09:00'],
+    ['2026-12-31T17:30:00Z', '2027-01-01', '09:00']]) {
+    const round = run(`nextDeliveryRound(new Date('${now}'))`);
+    assert.equal(round.date, date); assert.equal(round.time, time);
+  }
+});
+test('shipping boundaries, distance surcharge, pickup, coupon and missing pin', () => {
+  const { ctx, state, elements, run } = context();
+  ctx.document.getElementById('deliveryDistance').value = '7';
+  for (const [subtotal, fee] of [[25, 70], [349, 70], [350, 20], [999, 20], [1000, 0]]) {
+    ctx.cart = [{ price: subtotal, qty: 1 }];
+    assert.equal(run('calculateCheckoutTotal()').shippingFee, fee);
+  }
+  ctx.cart = [{ price: 25, qty: 1 }];
+  run('calculateCheckoutTotal()');
+  assert.match(elements.get('cartShippingProgressBanner').textContent, /325/);
+  ctx.appliedCoupon = { code: 'FREE', type: 'shipping' };
+  assert.equal(run('calculateCheckoutTotal()').shippingFee, 0);
+  ctx.appliedCoupon = null; state.shippingOption = 'รับหน้าร้าน';
+  assert.equal(run('calculateCheckoutTotal()').shippingFee, 0);
+  state.shippingOption = 'จัดส่ง'; elements.get('deliveryDistance').value = '';
+  run('calculateCheckoutTotal()');
+  assert.match(elements.get('cartShippingSummaryRow').textContent, /รอปักหมุด/);
+});
+test('typed and button quantities reject fractions, negatives and excess stock; zero removes', () => {
+  const { ctx, run } = context();
+  ctx.PRODUCTS = [{ id: 10, price: 50, stock: 8 }]; ctx.cart = [{ id: 10, price: 50, qty: 2 }];
+  for (const bad of ['', -1, 1.5, 9]) { ctx.setCartItemQty('10', bad); assert.equal(ctx.cart[0].qty, 2); }
+  ctx.setCartItemQty('10', '8'); assert.equal(ctx.cart[0].qty, 8);
+  assert.equal(run('isProductInStock({stock: 0})'), false);
+  assert.equal(run('isProductInStock({stock: 10, status: "inactive"})'), false);
+  ctx.setCartItemQty('10', 0); assert.equal(ctx.cart.length, 0);
+});
+test('reorder previews live prices, limits stock including existing cart, confirms and persists', async () => {
+  const { ctx, elements, run } = context();
+  ctx.cart = [{ id: 1, price: 10, qty: 2 }];
+  ctx.fetch = async () => ({ ok: true, json: async () => ({ status: 'success', products: [{ id: 1, name: 'Flour', price: 30, stock: 5 }, { id: 2, name: 'Butter', price: 50, stock: 0 }] }) });
+  const start = source.indexOf('let reorderPreviewItems =');
+  run(source.slice(start, source.indexOf('const tabAllOrders', start)));
+  await ctx.window.reorderItems(encodeURIComponent(JSON.stringify([{ id: 1, qty: 6 }, { id: 2, qty: 1 }])));
+  assert.equal(ctx.cart[0].qty, 2);
+  assert.match(elements.get('reorderPreviewBody').children[0].textContent, /30/);
+  elements.get('reorderPreviewFooter').children[1].onclick();
+  assert.equal(ctx.cart.length, 1); assert.equal(ctx.cart[0].qty, 5); assert.equal(ctx.cart[0].price, 30);
+  ctx.fetch = async () => { throw new Error('offline'); };
+  await ctx.window.reorderItems(encodeURIComponent('[{"id":1,"qty":1}]'));
+  assert.equal(elements.get('reorderPreviewFooter').children.length, 0);
+  assert.equal(ctx.cart[0].qty, 5);
+});
+
+test('checkout blocks missing pin and round and labels merchandise separately', () => {
+  const { ctx, state, elements, run } = context();
+  ctx.cart = [{ price: 25, qty: 1 }];
+  state.deliveryType = 'ล่วงหน้า';
+  run('calculateCheckoutTotal()');
+  assert.equal(elements.get('btnSubmitOrder').disabled, true);
+  assert.match(elements.get('btnSubmitText').textContent, /ปักหมุด/);
+  assert.match(elements.get('btnSubmitPrice').textContent, /ค่าสินค้า 25 บาท/);
+  ctx.document.getElementById('gpsLocationLink').value = 'pinned';
+  run('calculateCheckoutTotal()');
+  assert.match(elements.get('btnSubmitText').textContent, /เลือกวันและรอบเวลา/);
+  ctx.document.getElementById('preorderDate').value = '2099-12-02';
+  ctx.document.getElementById('preorderTime').value = '13:00';
+  ctx.document.getElementById('checkoutName').value = 'Customer';
+  ctx.document.getElementById('checkoutPhone').value = '0812345678';
+  ctx.document.getElementById('checkoutAddressDetails').value = 'House';
+  ctx.document.getElementById('addressLabel').value = 'Home';
+  run('calculateCheckoutTotal()');
+  assert.equal(elements.get('btnSubmitOrder').disabled, false);
+  assert.equal(elements.get('btnSubmitPrice').textContent, '25 บาท');
+  elements.get('preorderDate').value = '2000-01-01';
+  run('calculateCheckoutTotal()');
+  assert.equal(elements.get('btnSubmitOrder').disabled, true);
+});
+test('shipping coupon is hidden and rejected for pickup; minimum spend shows the gap', async () => {
+  const { ctx, state, elements, run } = context();
+  ctx.cart = [{ price: 25, qty: 1 }];
+  ctx.PROMO_CODES = { FREESHIP: { code: 'FREESHIP', type: 'shipping', minSpend: 0 }, SAVE: { code: 'SAVE', type: 'fixed', amount: 5, minSpend: 100 } };
+  run('async ' + fn('applyPromoCode'));
+  await ctx.applyPromoCode('FREESHIP');
+  assert.equal(ctx.appliedCoupon.type, 'shipping');
+  state.shippingOption = 'รับหน้าร้าน';
+  run('calculateCheckoutTotal()');
+  assert.equal(ctx.appliedCoupon, null);
+  assert.doesNotMatch(elements.get('quickCouponChipsContainer').innerHTML, /FREESHIP/);
+  assert.match(elements.get('quickCouponChipsContainer').innerHTML, /ซื้อเพิ่มอีก 75 บาท/);
+  await ctx.applyPromoCode('FREESHIP');
+  assert.equal(ctx.appliedCoupon, null);
+  assert.match(elements.get('couponMessage').textContent, /เฉพาะจัดส่ง/);
+  state.shippingOption = 'จัดส่ง'; run('calculateCheckoutTotal()');
+  assert.match(elements.get('quickCouponChipsContainer').innerHTML, /FREESHIP/);
+  assert.equal(ctx.appliedCoupon, null);
+  await ctx.applyPromoCode('SAVE');
+  assert.match(elements.get('couponMessage').textContent, /ซื้อเพิ่มอีก 75 บาท/);
+});
+test('search ignores whitespace and finds SKU, aliases and common ingredient names', () => {
+  const { ctx } = context();
+  const p = { name: 'น้ำตาลทรายขาว', sku: 'SUGAR-001', aliases: ['น้ำตาลขาว'] };
+  for (const query of ['น้ำตาลทรายขาว', 'น้ำตาล ทรายขาว', 'sugar-001', 'น้ำตาลขาว']) assert.equal(ctx.matchesProductSearch(p, query), true);
+  assert.equal(ctx.matchesProductSearch({ name: 'น้ำตาลไอซิ่ง' }, 'น้ำตาลป่น'), true);
+  assert.equal(ctx.matchesProductSearch({ name: 'ผงโกโก้' }, 'cocoa powder'), true);
+  assert.equal(ctx.matchesProductSearch(p, 'เกลือ'), false);
+});
+test('quantity plus is disabled at stock limit in cart and product detail', () => {
+  const { ctx, elements, run } = context();
+  ctx.PRODUCTS = [{ id: 1, name: 'Flour', price: 25, stock: 1 }];
+  ctx.cart = [{ id: 1, name: 'Flour', price: 25, qty: 1 }];
+  run(fn('renderCartItems'));
+  run('renderCartItems()');
+  const html = elements.get('cartModalBody').children[0].innerHTML;
+  assert.match(html, /disabled aria-label="เพิ่มจำนวน"/);
+  assert.match(html, /เหลือ 1 ถุง/);
+  ctx.product = ctx.PRODUCTS[0]; ctx.unitInfo = { unit: 'ถุง' }; ctx.cart = [];
+  const start = source.indexOf('  let modalQtyVal = 1;');
+  const end = source.indexOf('  if (!isOutOfStock)', start);
+  run(source.slice(start, end));
+  assert.equal(elements.get('btnQtyPlus').disabled, true);
+  assert.match(elements.get('modalStockRemaining').textContent, /เหลือ 1 ถุง/);
+});

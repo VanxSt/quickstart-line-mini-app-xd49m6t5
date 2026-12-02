@@ -9,7 +9,7 @@
 
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="catalog.css?v=20" />
+  <link rel="stylesheet" href="catalog.css?v=23" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
@@ -356,10 +356,13 @@
       </form>
     </div>
 
-    <!-- Sort Filter Section -->
+    <!-- Sort & In-Stock Filter Section -->
     <section class="search-container">
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px;">
-        <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">เรียงลำดับ:</span>
+      <div class="catalog-quick-toolbar">
+        <button type="button" id="btnFilterInStock" class="filter-instock-chip" aria-pressed="false">
+          <span class="instock-check-box" id="inStockCheckIcon">✓</span>
+          <span id="filterInStockLabel">เฉพาะสินค้าพร้อมขาย</span>
+        </button>
         <select id="sortSelect"
           style="padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 20px; background-color: var(--card-bg); color: var(--text-dark); font-size: 0.8rem; font-weight: 500; outline: none; box-shadow: var(--shadow-sm); cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234a5568%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; padding-right: 28px;">
           <option value="popular" selected>⭐ แนะนำ / สินค้าขายดี</option>
@@ -433,12 +436,14 @@
             </svg>
           </button>
         </div>
+        <div id="cartShippingProgressBanner" class="cart-shipping-progress-banner" style="display: none;"></div>
         <div id="cartModalBody" class="modal-body-scroll">
           <!-- Cart Items List will be injected here -->
         </div>
         <div class="cart-modal-footer">
+          <div id="cartShippingSummaryRow" class="cart-shipping-summary-row" style="display: none;"></div>
           <div class="cart-summary-total">
-            <span>ยอดรวมทั้งหมด:</span>
+            <span>ยอดค่าสินค้า:</span>
             <span id="cartTotalPrice">0 บาท</span>
           </div>
           <div class="cart-footer-buttons">
@@ -478,6 +483,24 @@
             กำลังโหลดประวัติการสั่งซื้อ...
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Reorder Live Stock & Price Preview Modal -->
+    <div class="modal" id="reorderPreviewModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span style="font-weight: 700; color: var(--text-main); font-size: 15px;">🔄 ตรวจสอบรายการสั่งซ้ำ (ราคา & สต็อกปัจจุบัน)</span>
+          <button class="btn-close" id="btnCloseReorderModal" aria-label="ปิด" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="reorderPreviewBody" class="modal-body-scroll"></div>
+        <div id="reorderPreviewFooter" class="cart-modal-footer"></div>
       </div>
     </div>
 
@@ -574,6 +597,7 @@
           <!-- Order Timing Section (เวลาจัดส่ง / เวลารับสินค้า) -->
           <div class="checkout-section">
             <h3 id="deliveryTimingHeading">🕒 เวลาจัดส่งสินค้า</h3>
+            <div id="nextRoundRealtimeBanner" class="next-round-realtime-banner"></div>
             <div class="delivery-type-group"
               style="display: flex; gap: 16px; margin-top: 12px; margin-bottom: 12px; flex-wrap: wrap;">
               <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
@@ -1035,7 +1059,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=44"></script>
+  <script src="catalog.js?v=47"></script>
 </body>
 
 </html>
