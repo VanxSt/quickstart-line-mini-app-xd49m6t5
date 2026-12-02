@@ -2016,13 +2016,13 @@ window.removeCartItem = function (id) {
   removeFromCart(id);
 };
 
-function openCartModal() {
+function openCartModal(options = {}) {
   const snackbar = document.getElementById('cartActionSnackbar');
   if (snackbar) snackbar.classList.remove('show');
   renderCartItems();
   cartModal.classList.add('show');
   lockBodyScroll();
-  showShippingTierOffer();
+  if (!options.skipShippingOffer) showShippingTierOffer();
 }
 
 let lastShippingTierOfferKey = '';
@@ -2818,6 +2818,13 @@ function closeCheckoutModal() {
   unlockBodyScroll();
 }
 
+function backToCartFromCheckout() {
+  if (checkoutSubmitting) return;
+  resumeCheckoutAfterShopping = true;
+  closeCheckoutModal();
+  openCartModal({ skipShippingOffer: true });
+}
+
 function renderCheckoutShippingInvitation(subtotal, shippingOption, distanceKm, hasPin) {
   const box = document.getElementById('checkoutShippingInvitation');
   const message = document.getElementById('checkoutShippingInvitationText');
@@ -3264,6 +3271,8 @@ document.getElementById('btnCloseShippingTier')?.addEventListener('click', close
 document.getElementById('btnShippingTierShopMore')?.addEventListener('click', shopMoreFromShippingOffer);
 document.getElementById('btnShippingTierCheckout')?.addEventListener('click', checkoutFromShippingOffer);
 if (btnCloseCheckoutModal) btnCloseCheckoutModal.addEventListener('click', closeCheckoutModal);
+document.getElementById('btnBackToCart')?.addEventListener('click', backToCartFromCheckout);
+document.getElementById('btnBackToCartFooter')?.addEventListener('click', backToCartFromCheckout);
 
 // NEW: Orders Modal
 const btnOrders = document.getElementById('btnOrders');

@@ -242,3 +242,34 @@ test('shipping popup appears before checkout and does not repeat for unchanged t
   ctx.cart[0].price = 1000;
   assert.equal(ctx.showShippingTierOffer(), false);
 });
+
+test('back to cart preserves checkout fields and reuses them after cart changes', () => {
+  const { ctx, run } = context();
+  let closed = false;
+  let cartOptions;
+  ctx.resumeCheckoutAfterShopping = false;
+  ctx.closeCheckoutModal = () => { closed = true; };
+  ctx.openCartModal = options => { cartOptions = options; };
+  ctx.toggleShippingFields = () => ctx.calculateCheckoutTotal();
+  ctx.lockBodyScroll = () => {};
+  ctx.initMapPicker = () => {};
+  ctx.setTimeout = handler => handler();
+  ctx.cart = [{ price: 240, qty: 1 }];
+  const fields = { gpsLocationLink: 'pinned', deliveryDistance: '7', checkoutName: 'Customer', checkoutPhone: '0812345678', checkoutAddressDetails: 'House', addressLabel: 'Home', preorderDate: '2099-12-02', preorderTime: '13:00', checkoutNote: 'Please call' };
+  for (const [id, value] of Object.entries(fields)) ctx.document.getElementById(id).value = value;
+  run(fn('backToCartFromCheckout'));
+  run(fn('openCheckoutModal'));
+  run('backToCartFromCheckout()');
+  assert.equal(closed, true);
+  assert.equal(cartOptions.skipShippingOffer, true);
+  assert.equal(ctx.resumeCheckoutAfterShopping, true);
+  ctx.cart[0].qty = 2;
+  run('openCheckoutModal()');
+  for (const [id, value] of Object.entries(fields)) assert.equal(ctx.document.getElementById(id).value, value);
+  assert.equal(ctx.calculateCheckoutTotal().subtotal, 480);
+  assert.equal(ctx.calculateCheckoutTotal().shippingFee, 20);
+  closed = false;
+  ctx.checkoutSubmitting = true;
+  run('backToCartFromCheckout()');
+  assert.equal(closed, false);
+});

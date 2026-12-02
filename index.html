@@ -9,7 +9,7 @@
 
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="catalog.css?v=27" />
+  <link rel="stylesheet" href="catalog.css?v=30" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
@@ -524,7 +524,12 @@
     <div class="modal" id="checkoutModal">
       <div class="modal-content">
         <div class="modal-header">
-          <span style="font-weight: 600; color: var(--text-light);">ข้อมูลจัดส่งและชำระเงิน</span>
+          <div class="checkout-heading">
+            <button type="button" id="btnBackToCart" class="checkout-back-arrow" aria-label="กลับไปตะกร้า" title="กลับไปตะกร้า">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14" /></svg>
+            </button>
+            <span style="font-weight: 600; color: var(--text-light);">ข้อมูลจัดส่งและชำระเงิน</span>
+          </div>
           <button class="btn-close" id="btnCloseCheckoutModal" aria-label="ปิด">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -906,6 +911,7 @@
         </div>
 
         <div class="checkout-modal-footer">
+          <button type="button" id="btnBackToCartFooter" class="checkout-back-to-cart">← กลับไปแก้ไขตะกร้า</button>
           <button class="btn-primary btn-block" id="btnSubmitOrder"
             style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
             <span id="btnSubmitText">🛒 กดยืนยันการสั่งซื้อ</span>
@@ -1079,7 +1085,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=51"></script>
+  <script src="catalog.js?v=54"></script>
 </body>
 
 </html>
