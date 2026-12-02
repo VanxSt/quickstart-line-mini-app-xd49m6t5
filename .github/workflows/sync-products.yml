@@ -1,0 +1,41 @@
+name: Auto Sync Products JSON
+
+on:
+  # รันอัตโนมัติทุกวัน เวลา 02:00 น. ตามเวลาประเทศไทย (19:00 UTC)
+  schedule:
+    - cron: '0 19 * * *'
+  # สามารถกดปุ่ม Run workflow ด้วยตัวเองบนหน้าเว็บ GitHub ได้ทุกเมื่อ
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-products:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync products.json from Cloudflare D1
+        run: node sync.js
+
+      - name: Commit and push if products.json changed
+        run: |
+          if git diff --quiet products.json; then
+            echo "No changes in products.json — skipping commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add products.json
+            git commit -m "chore: auto-sync products.json from Cloudflare D1"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

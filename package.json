@@ -10,7 +10,8 @@
     "admin:build": "cd admin-app && npm run build",
     "cf:login": "npx wrangler login",
     "cf:deploy": "cd cloudflare && npx wrangler deploy",
-    "cf:seed": "node cloudflare/scripts/generate-seed.js"
+    "cf:seed": "node cloudflare/scripts/generate-seed.js",
+    "sync:products": "node sync.js"
   },
   "dependencies": {
     "@imgly/background-removal-node": "^1.4.5"

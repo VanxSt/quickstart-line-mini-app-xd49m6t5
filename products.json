@@ -1,7 +1,7 @@
 {
   "status": "success",
   "total": 3742,
-  "lastUpdated": "2026-12-02T06:52:30.986Z",
+  "lastUpdated": "2026-12-02T07:07:29.612Z",
   "products": [
     {
       "id": "1-502861",
@@ -2315,7 +2315,7 @@
       "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-06 12:11:31",
-      "stock": -39.083333333333336
+      "stock": 0
     },
     {
       "id": "12-8859615300355",
@@ -2832,10 +2832,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.4
+      "stock": 0
     },
     {
       "id": "17612100061234",
@@ -4239,7 +4239,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.6666666666666667
+      "stock": 1
     },
     {
       "id": "18850370791119",
@@ -10229,10 +10229,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": -10
+      "stock": 0
     },
     {
       "id": "49800144682",
@@ -12400,10 +12400,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.4166666666666667
+      "stock": 0
     },
     {
       "id": "8810000001500",
@@ -12598,7 +12598,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.59375
+      "stock": 1
     },
     {
       "id": "8850002016163",
@@ -13365,7 +13365,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.2666666666666666
+      "stock": 1
     },
     {
       "id": "8850014991236",
@@ -14259,10 +14259,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.18
+      "stock": 0
     },
     {
       "id": "8850088652453",
@@ -14272,10 +14272,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.03
+      "stock": 0
     },
     {
       "id": "8850090112105",
@@ -14925,7 +14925,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.6666666666666667
+      "stock": 1
     },
     {
       "id": "8850124006011",
@@ -14948,10 +14948,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.6666666666666666
+      "stock": 0
     },
     {
       "id": "8850124006103",
@@ -15003,7 +15003,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 10.9375
+      "stock": 10
     },
     {
       "id": "8850124021991",
@@ -15039,10 +15039,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.1875
+      "stock": 0
     },
     {
       "id": "8850124022981",
@@ -15065,10 +15065,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.4583333333333333
+      "stock": 0
     },
     {
       "id": "8850124023612",
@@ -15156,10 +15156,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.125
+      "stock": 0
     },
     {
       "id": "8850124065407",
@@ -15234,10 +15234,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": -60.4375
+      "stock": 0
     },
     {
       "id": "8850124075901",
@@ -15260,10 +15260,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.2777777777777778
+      "stock": 0
     },
     {
       "id": "8850124082862",
@@ -15299,10 +15299,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.46944444444444444
+      "stock": 0
     },
     {
       "id": "8850124083111",
@@ -15325,10 +15325,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 07:38:34",
-      "stock": 0.3111111111111111
+      "stock": 0
     },
     {
       "id": "8850124093585",
@@ -15338,7 +15338,7 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
       "stock": 0
@@ -15377,10 +15377,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.9583333333333334
+      "stock": 0
     },
     {
       "id": "8850125078949",
@@ -15403,10 +15403,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.6666666666666666
+      "stock": 0
     },
     {
       "id": "8850125081895",
@@ -15429,7 +15429,7 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
       "stock": 0
@@ -15455,10 +15455,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": -0.08333333333333333
+      "stock": 0
     },
     {
       "id": "8850125094055",
@@ -15523,7 +15523,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.4166666666666667
+      "stock": 1
     },
     {
       "id": "8850127004410",
@@ -15546,10 +15546,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.6666666666666666
+      "stock": 0
     },
     {
       "id": "8850127010077",
@@ -15598,10 +15598,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.08333333333333333
+      "stock": 0
     },
     {
       "id": "8850128000114",
@@ -15624,10 +15624,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.2708333333333333
+      "stock": 0
     },
     {
       "id": "8850128030111",
@@ -19745,7 +19745,7 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
       "stock": 0
@@ -22894,7 +22894,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.2333333333333334
+      "stock": 1
     },
     {
       "id": "8851123237031",
@@ -22930,10 +22930,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.5666666666666667
+      "stock": 0
     },
     {
       "id": "8851123237062",
@@ -23853,10 +23853,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.8888888888888888
+      "stock": 0
     },
     {
       "id": "8851613101378",
@@ -23983,10 +23983,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.8611111111111112
+      "stock": 0
     },
     {
       "id": "8851613106915",
@@ -23999,7 +23999,7 @@
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 1.9166666666666667
+      "stock": 1
     },
     {
       "id": "8851668002019",
@@ -24787,7 +24787,7 @@
       "category": "อุปกรณ์และสินค้าเบ็ดเตล็ด",
       "price": 20,
       "desc": "",
-      "img": "https://go.pospos.co/api/v1/images/1667224712787/product/1779018898541-98193691087.jpg",
+      "img": "",
       "tag": "",
       "status": "active",
       "created_at": "2026-10-21 16:46:07",
@@ -35137,10 +35137,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": -1.875
+      "stock": 0
     },
     {
       "id": "8858705601679",
@@ -35813,10 +35813,10 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
-      "stock": 0.75
+      "stock": 0
     },
     {
       "id": "8858732820456",
@@ -39687,7 +39687,7 @@
       "desc": "",
       "img": "",
       "tag": "",
-      "status": "active",
+      "status": "out_of_stock",
       "created_at": "2026-10-21 16:46:07",
       "updated_at": "2026-11-02 14:46:12",
       "stock": 0
