@@ -403,7 +403,7 @@ function buildStatusFlexMessage(title, orderId, bodyText, headerBgColor, name, p
             size: 'sm',
             color: '#334155',
             margin: 'sm',
-          }, ...itemBoxes] : []),
+          }, ...itemBoxes,
           { type: 'separator', margin: 'md' },
           {
             type: 'box',
@@ -428,7 +428,7 @@ function buildStatusFlexMessage(title, orderId, bodyText, headerBgColor, name, p
                 flex: 3,
               },
             ],
-          },
+          }] : []),
           { type: 'separator', margin: 'sm' },
           {
             type: 'box',
@@ -2575,7 +2575,8 @@ export default {
                   order.preorder_time,
                   items,
                   order.total_price,
-                  pm
+                  pm,
+                  false
                 )
               );
             } else if (status === 'กำลังจัดส่ง') {
@@ -2592,7 +2593,8 @@ export default {
                   order.preorder_time,
                   items,
                   order.total_price,
-                  pm
+                  pm,
+                  false
                 )
               );
             } else if (status === 'จัดส่งสำเร็จ' || status === 'ยืนยันแล้ว') {
@@ -2609,7 +2611,8 @@ export default {
                   order.preorder_time,
                   items,
                   order.total_price,
-                  pm
+                  pm,
+                  false
                 )
               );
             } else if (status === 'ยกเลิก') {
