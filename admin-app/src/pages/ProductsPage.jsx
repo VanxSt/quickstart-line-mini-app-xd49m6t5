@@ -9,7 +9,9 @@ import {
   UploadOutlined,
   ScissorOutlined,
   UndoOutlined,
+  DownloadOutlined,
 } from '@ant-design/icons';
+import { exportProductsWithoutImagesCsv } from '../components/ExportModal';
 import {
   isPointRedemptionProduct,
   getProductUnitInfo,
@@ -63,6 +65,7 @@ export default function ProductsPage({
   products,
   loading,
   canManageProducts = true,
+  canExportProducts = false,
   onProductUpdated,
   onRefresh,
 }) {
@@ -490,6 +493,19 @@ export default function ProductsPage({
 
       {/* Filters Toolbar */}
       <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3.5">
+        {canExportProducts && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => exportProductsWithoutImagesCsv(products)}
+              title="ดาวน์โหลดสินค้าที่ยังไม่มีรูปทั้งหมด โดยไม่จำกัดตัวกรองหรือหน้าที่แสดง"
+              className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <DownloadOutlined /> Export สินค้าที่ยังไม่มีรูป (.CSV)
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           {statusPills.map((pill) => {
             const active = statusFilter === pill.key;

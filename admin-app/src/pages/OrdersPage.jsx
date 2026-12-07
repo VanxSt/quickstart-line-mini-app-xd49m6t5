@@ -5,6 +5,7 @@ import {
   getStatusMeta,
   getOrderDeliveryRoundInfo,
   getOrderWaitingTimeInfo,
+  parseDbTimestamp,
   getOrderStaffName,
   getOrderEditHistory,
 } from '../utils/helpers';
@@ -248,8 +249,9 @@ export default function OrdersPage({
                   const isTransfer = String(order.paymentMethod || 'โอนจ่าย').includes(
                     'โอน'
                   );
-                  const dateStr = order.timestamp
-                    ? new Date(order.timestamp).toLocaleString('th-TH', {
+                  const parsedTs = parseDbTimestamp(order.timestamp);
+                  const dateStr = parsedTs
+                    ? parsedTs.toLocaleString('th-TH', {
                         dateStyle: 'short',
                         timeStyle: 'short',
                       })

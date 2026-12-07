@@ -166,14 +166,28 @@ export function getStatusMeta(status, order) {
   };
 }
 
+export function parseDbTimestamp(ts) {
+  if (!ts) return null;
+  if (ts instanceof Date) return isNaN(ts.getTime()) ? null : ts;
+  const s = String(ts).trim();
+  // D1 CURRENT_TIMESTAMP formats as "YYYY-MM-DD HH:MM:SS" in UTC without Z
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+    const d = new Date(s.replace(' ', 'T') + 'Z');
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 export function getOrderWaitingTimeInfo(order) {
   if (!order || !order.timestamp) return { text: '-', tone: 'muted' };
   const meta = getStatusMeta(order.status, order);
   if (meta.name === 'จัดส่งสำเร็จ' || meta.name === 'ยกเลิก') {
     return { text: 'เสร็จสิ้นแล้ว', tone: 'done' };
   }
-  const created = new Date(order.timestamp).getTime();
-  if (isNaN(created)) return { text: '-', tone: 'muted' };
+  const parsed = parseDbTimestamp(order.timestamp);
+  if (!parsed) return { text: '-', tone: 'muted' };
+  const created = parsed.getTime();
   const diffMins = Math.max(0, Math.floor((Date.now() - created) / 60000));
   let label = '';
   if (diffMins < 1) label = 'เพิ่งสั่งเมื่อสักครู่';
@@ -203,8 +217,8 @@ export function getOrderDeliveryRoundInfo(order) {
   }
   let roundLabel = 'ส่งด่วน / รอบถัดไป';
   if (order.timestamp) {
-    const d = new Date(order.timestamp);
-    if (!isNaN(d.getTime())) {
+    const d = parseDbTimestamp(order.timestamp);
+    if (d) {
       const hm = d.getHours() * 60 + d.getMinutes();
       if (hm <= 9 * 60) roundLabel = 'รอบ 09:00 น.';
       else if (hm <= 13 * 60) roundLabel = 'รอบ 13:00 น.';

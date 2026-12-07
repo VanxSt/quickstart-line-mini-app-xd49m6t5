@@ -10,6 +10,7 @@ import {
   getMemberShopName,
   formatThaiPhoneNumber,
   parseOrderItems,
+  hasValidProductImage,
 } from '../utils/helpers';
 
 export function triggerDownload(content, filename, mimeType) {
@@ -47,6 +48,27 @@ export function toCsv(rows, columns) {
     )
     .join('\n');
   return '\uFEFF' + header + '\n' + body;
+}
+
+export function exportProductsWithoutImagesCsv(products) {
+  const missingImages = products.filter((product) => !hasValidProductImage(product));
+  if (missingImages.length === 0) {
+    message.info('ไม่มีสินค้าที่ยังไม่มีรูปภาพ');
+    return;
+  }
+  const csv = toCsv(missingImages, [
+    { label: 'รหัสสินค้า (SKU)', key: 'id' },
+    { label: 'ชื่อสินค้า', key: 'name' },
+    { label: 'หมวดหมู่', key: 'category' },
+    { label: 'ราคาขาย (บาท)', key: 'price' },
+    { label: 'สต็อกคงเหลือ', get: (r) => r.stock ?? 0 },
+    { label: 'สถานะ', key: 'status' },
+    { label: 'ป้ายกำกับ (Tag)', key: 'tag' },
+    { label: 'คำอธิบาย', key: 'desc' },
+  ]);
+  const dateStamp = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+  triggerDownload(csv, `kuekoonkan-products-no-image-${dateStamp}.csv`, 'text/csv;charset=utf-8');
+  message.success(`Export สินค้าที่ยังไม่มีรูปภาพ ${missingImages.length.toLocaleString()} รายการสำเร็จ`);
 }
 
 function formatOrderSummaryLine(o, idx) {
@@ -497,6 +519,8 @@ export default function ExportModal({
         ]);
         triggerDownload(csv, `kuekoonkan-orders-${dateStamp}.csv`, 'text/csv;charset=utf-8');
         message.success('ดาวน์โหลด orders.csv สำเร็จ!');
+      } else if (mode === 'csv_products_no_image') {
+        exportProductsWithoutImagesCsv(t.products || products);
       } else if (mode === 'csv_products') {
         const csv = toCsv(t.products || products, [
           { label: 'รหัสสินค้า (SKU)', get: (r) => r.id },
@@ -667,6 +691,7 @@ export default function ExportModal({
             {[
               { mode: 'csv_orders', icon: '🛒', label: 'คำสั่งซื้อ (orders.csv)' },
               { mode: 'csv_products', icon: '🏷️', label: 'สินค้า (products.csv)' },
+              { mode: 'csv_products_no_image', icon: '🖼️', label: 'สินค้าที่ยังไม่มีรูป (.csv)' },
               { mode: 'csv_promos', icon: '🎟️', label: 'คูปอง (promos.csv)' },
             ].map((item) => (
               <button

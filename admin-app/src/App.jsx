@@ -654,6 +654,7 @@ export default function App() {
                 products={products}
                 loading={loading}
                 canManageProducts={canManageProducts}
+                canExportProducts={canExportDb}
                 onProductUpdated={handleProductUpdated}
                 onRefresh={() => refreshProductsOnly()}
               />
