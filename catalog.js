@@ -158,7 +158,8 @@ function renderQuickCouponChips() {
     }
 
     const gap = Math.max(0, Number(p.minSpend || 0) - subtotal);
-    chipsHtml += `<button type="button" class="coupon-chip" onclick="applyPromoChip('${p.code}')" style="background: ${bg}; border: 1px dashed ${border}; color: ${color}; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">${badgeText}${gap ? ` · ซื้อเพิ่มอีก ${gap.toLocaleString()} บาทเพื่อใช้โค้ด` : ''}</button>`;
+    const exclShippingNote = Number(p.minSpend || 0) > 0 ? ` <span style="color: #dc2626; font-weight: 700;">(ไม่รวมค่าส่ง)</span>` : '';
+    chipsHtml += `<button type="button" class="coupon-chip" onclick="applyPromoChip('${p.code}')" style="background: ${bg}; border: 1px dashed ${border}; color: ${color}; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">${badgeText}${gap ? ` · ซื้อเพิ่มอีก ${gap.toLocaleString()} บาทเพื่อใช้โค้ด` : ''}${exclShippingNote}</button>`;
   });
   container.innerHTML = chipsHtml;
 }
