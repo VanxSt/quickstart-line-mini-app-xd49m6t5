@@ -268,34 +268,6 @@ export default function DashboardPage({
 
   return (
     <div className="space-y-6">
-      {/* Urgent Banner */}
-      {(stats.checkingCount > 0 || stats.slipCheckCount > 0) && (
-        <div className="relative overflow-hidden rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-sm shadow-amber-500/30 shrink-0">
-              ⚡
-            </div>
-            <div>
-              <div className="font-bold text-amber-950 text-sm sm:text-base">
-                มีรายการรอตรวจของ {stats.checkingCount} รายการ และรอตรวจสลิป{' '}
-                {stats.slipCheckCount} รายการ
-                {stats.waitingCount > 0 && ` (รอลูกค้ายืนยัน ${stats.waitingCount} รายการ)`}
-              </div>
-              <div className="text-xs text-amber-800/80 mt-0.5">
-                กรุณาตรวจสอบความถูกต้องและยืนยันออเดอร์เพื่อจัดเตรียมและแพ็คสินค้าลงกล่องให้ลูกค้า
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('orders', 'รอตรวจของ')}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer"
-          >
-            ⚡ จัดการออเดอร์รอตรวจสอบ →
-          </button>
-        </div>
-      )}
-
       {/* 6 Modern KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {/* Card 1: Total Sales */}
