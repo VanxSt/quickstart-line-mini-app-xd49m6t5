@@ -238,7 +238,7 @@ async function applyPromoCode(inputCode) {
     if (msgEl) {
       msgEl.style.display = 'block';
       msgEl.style.color = '#dc2626';
-      msgEl.textContent = `ซื้อเพิ่มอีก ${(promo.minSpend - subtotal).toLocaleString()} บาทเพื่อใช้โค้ด ${code}`;
+      msgEl.textContent = `⚠️ ยอดค่าสินค้าปัจจุบัน ${subtotal.toLocaleString()} บาท (ไม่รวมค่าจัดส่ง) — ซื้อสินค้าเพิ่มอีก ${(promo.minSpend - subtotal).toLocaleString()} บาท เพื่อใช้โค้ด ${code}`;
     }
     if (container) container.classList.remove('applied');
     if (badgeEl) badgeEl.style.display = 'none';
