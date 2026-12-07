@@ -140,7 +140,7 @@ function renderQuickCouponChips() {
     let bg = '#eff6ff';
     let border = '#3b82f6';
     let color = '#1d4ed8';
-    const minTxt = p.minSpend > 0 ? ` เมื่อซื้อครบ ${p.minSpend.toLocaleString()} บาท` : ' ไม่มีขั้นต่ำ';
+    const minTxt = p.minSpend > 0 ? ` เมื่อซื้อครบ ${p.minSpend.toLocaleString()} บาท <span style="color: #dc2626; font-weight: 700;">ไม่รวมค่าจัดส่ง</span>` : ' ไม่มีขั้นต่ำ';
     const maxTxt = (p.type === 'percent' && p.maxDiscount > 0) ? ` สูงสุด ${p.maxDiscount.toLocaleString()} บาท` : '';
 
     if (p.type === 'percent') {
@@ -158,8 +158,7 @@ function renderQuickCouponChips() {
     }
 
     const gap = Math.max(0, Number(p.minSpend || 0) - subtotal);
-    const exclShippingNote = Number(p.minSpend || 0) > 0 ? ` <span style="color: #dc2626; font-weight: 700;">(ไม่รวมค่าส่ง)</span>` : '';
-    chipsHtml += `<button type="button" class="coupon-chip" onclick="applyPromoChip('${p.code}')" style="background: ${bg}; border: 1px dashed ${border}; color: ${color}; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">${badgeText}${gap ? ` · ซื้อเพิ่มอีก ${gap.toLocaleString()} บาทเพื่อใช้โค้ด` : ''}${exclShippingNote}</button>`;
+    chipsHtml += `<button type="button" class="coupon-chip" onclick="applyPromoChip('${p.code}')" style="background: ${bg}; border: 1px dashed ${border}; color: ${color}; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">${badgeText}${gap ? ` · ซื้อเพิ่มอีก ${gap.toLocaleString()} บาทเพื่อใช้โค้ด` : ''}</button>`;
   });
   container.innerHTML = chipsHtml;
 }
