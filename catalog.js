@@ -4980,17 +4980,31 @@ async function syncInactiveProductStatuses(force = false) {
   }
 }
 
-// ตรวจจับสถานะเปิด/ปิดสินค้าแบบประหยัดโควตา D1 (ทุก 60 วินาทีเฉพาะตอนเปิดหน้าจออยู่)
+// ตรวจจับสถานะเปิด/ปิดสินค้า และอัปเดตสถานะออเดอร์ของลูกค้าเมื่อเปิดหน้าต่างประวัติ
 setInterval(() => {
   if (document.visibilityState === 'visible') {
     syncInactiveProductStatuses();
+    const om = document.getElementById('ordersModal');
+    if (om && om.classList.contains('show') && typeof loadMyOrders === 'function') {
+      loadMyOrders();
+    }
   }
-}, 60000);
+}, 15000);
 
-// ตรวจสอบเมื่อลูกค้าสลับกลับมาที่หน้าเว็บ/แอป LINE (มี Cooldown ป้องกันการยิงซ้ำ)
+// ตรวจสอบเมื่อลูกค้าสลับกลับมาที่หน้าเว็บ/แอป LINE
+let _lastCustomerOrderFocusSyncAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     syncInactiveProductStatuses();
+    if (Date.now() - _lastCustomerOrderFocusSyncAt >= 15000) {
+      _lastCustomerOrderFocusSyncAt = Date.now();
+      const om = document.getElementById('ordersModal');
+      if (om && om.classList.contains('show') && typeof loadMyOrders === 'function') {
+        loadMyOrders();
+      } else if (typeof syncCustomerOrdersInBackground === 'function') {
+        syncCustomerOrdersInBackground();
+      }
+    }
   }
 });
 
