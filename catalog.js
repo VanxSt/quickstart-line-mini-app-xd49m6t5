@@ -339,24 +339,64 @@ function renderUpsellSection(container) {
     return getProductPopularityScore(b) - getProductPopularityScore(a);
   });
 
-  const upsellItems = sortedBestSellers.slice(0, 6);
-  if (upsellItems.length === 0) return;
+  // ดึงสินค้าจากประวัติการสั่งซื้อของลูกค้า (myOrdersCache) มาแสดงก่อนเป็นอันดับแรก
+  const historyFreqMap = new Map();
+  try {
+    const cachedOrders = JSON.parse(localStorage.getItem('myOrdersCache') || '[]');
+    if (Array.isArray(cachedOrders)) {
+      cachedOrders.forEach(ord => {
+        if (!ord || String(ord.status || '').trim() === 'ยกเลิก') return;
+        const ts = new Date(ord.timestamp || 0).getTime() || 0;
+        const ordItems = Array.isArray(ord.items) ? ord.items : [];
+        ordItems.forEach(it => {
+          const id = String(it.id || '').trim();
+          if (!id || cartIds.has(id)) return;
+          const prod = candidates.find(c => String(c.id).trim() === id);
+          if (!prod) return;
+          const prev = historyFreqMap.get(id) || { product: prod, orderCount: 0, lastTs: 0 };
+          prev.orderCount += 1;
+          if (ts > prev.lastTs) prev.lastTs = ts;
+          historyFreqMap.set(id, prev);
+        });
+      });
+    }
+  } catch (e) {}
+
+  const historySorted = Array.from(historyFreqMap.values())
+    .sort((a, b) => (b.orderCount - a.orderCount) || (b.lastTs - a.lastTs))
+    .map(x => ({ product: x.product, fromHistory: true, orderCount: x.orderCount }));
+
+  const historyIds = new Set(historySorted.map(x => String(x.product.id).trim()));
+  const bestSellerRest = sortedBestSellers
+    .filter(p => !historyIds.has(String(p.id).trim()))
+    .map(p => ({ product: p, fromHistory: false, orderCount: 0 }));
+
+  const upsellEntries = [...historySorted, ...bestSellerRest].slice(0, 6);
+  if (upsellEntries.length === 0) return;
+
+  const hasHistory = historySorted.length > 0;
+  const upsellHeading = hasHistory
+    ? '<span>🔄</span> สินค้าที่คุณเคยสั่งซื้อ (ซื้อเพิ่มสะดวก)'
+    : '<span>⭐</span> สินค้าขายดีแนะนำซื้อคู่กัน (วัตถุดิบยอดนิยม)';
 
   const upsellWrapper = document.createElement('div');
   upsellWrapper.className = 'cart-upsell-wrapper';
   upsellWrapper.innerHTML = `
     <div style="font-weight: 700; font-size: 13.5px; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
       <span style="display: flex; align-items: center; gap: 6px;">
-        <span>⭐</span> สินค้าขายดีแนะนำซื้อคู่กัน (วัตถุดิบยอดนิยม)
+        ${upsellHeading}
       </span>
       <span style="font-size: 11px; color: #64748b; font-weight: 500;">เลื่อนดู · แตะเพื่อเพิ่ม</span>
     </div>
     <div class="upsell-items-scroll">
-      ${upsellItems.map(item => {
+      ${upsellEntries.map(({ product: item, fromHistory, orderCount }) => {
     const unitInfo = getProductUnitInfo(item);
+    const badgeHtml = fromHistory
+      ? `<span style="position: absolute; top: 6px; left: 6px; background: #0284c7; color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.3);">🔄 เคยสั่ง${orderCount > 1 ? ` ${orderCount} ครั้ง` : ''}</span>`
+      : `<span style="position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);">⭐ ขายดี</span>`;
     return `
         <div class="upsell-card" style="position: relative;">
-          <span style="position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #ffffff; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);">⭐ ขายดี</span>
+          ${badgeHtml}
           <img src="${getOptimizedImageUrl(item.img)}" alt="${item.name}" class="upsell-img" onerror="window.handleProductImgError(this, '${item.id}', 'https://placehold.co/200x200/f3f0ec/a88b62?text=Item');" />
           <div class="upsell-title" title="${item.name}">${item.name}</div>
           <div class="upsell-price">${(Number(item.price) || 0).toLocaleString()} บาท <span style="font-size: 10.5px; color: #64748b; font-weight: 500;">/ ${unitInfo.unit}</span></div>
@@ -3326,8 +3366,12 @@ async function loadMyOrders() {
           paymentActionBoxHtml = `
             <div style="width: 100%; margin-top: 12px; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 12px; text-align: center;">
               <div style="font-weight: 700; font-size: 14px; color: #1d4ed8; margin-bottom: 4px;">💳 ยอดโอนชำระสุทธิ: <span style="font-size: 18px; color: #dc2626;">${totalNum.toLocaleString()} บาท</span></div>
-              <div style="font-size: 12px; color: #475569; margin-bottom: 8px;">สแกน QR PromptPay (${SHOP_PROMPTPAY_ID}) แล้วส่งสลิปในแชท LINE ร้านได้เลยครับ</div>
-              <img src="${qrImgUrl}" alt="PromptPay QR" style="width: 150px; height: 150px; object-fit: contain; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; padding: 6px; margin: 0 auto; display: block;" />
+              <div style="font-size: 12px; color: #475569; margin-bottom: 8px;">สแกน QR PromptPay (${SHOP_PROMPTPAY_ID}) แล้วแนบสลิปที่นี่หรือส่งในแชท LINE ได้เลยครับ</div>
+              <img src="${qrImgUrl}" alt="PromptPay QR" style="width: 150px; height: 150px; object-fit: contain; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; padding: 6px; margin: 0 auto 10px auto; display: block;" />
+              <input type="file" accept="image/*" id="slipFileInput_${order.orderId}" style="display: none;" onchange="window.uploadOrderSlipFromHistory('${order.orderId}', this)" />
+              <button type="button" id="btnUploadSlip_${order.orderId}" onclick="document.getElementById('slipFileInput_${order.orderId}').click()" style="width: 100%; padding: 9px 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);">
+                📸 แนบสลิปโอนเงินที่นี่ได้เลย
+              </button>
             </div>
           `;
         }
@@ -4519,6 +4563,71 @@ window.clearCatalogSearch = function () {
   renderProducts();
   if (window.scrollY > 180) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};
+
+window.uploadOrderSlipFromHistory = async function (orderId, inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file || !orderId) return;
+  const btn = document.getElementById(`btnUploadSlip_${orderId}`);
+  const origText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ กำลังอัปโหลดสลิป...';
+  }
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 900;
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width >= height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}/api/orders/upload-slip`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'uploadSlip', orderId, base64 })
+    });
+    const data = await res.json();
+    if (data && data.status === 'success') {
+      showCartSnackbar('✅ แนบสลิปโอนเงินเรียบร้อยแล้ว รอแอดมินตรวจสอบครับ', 'success');
+      if (typeof loadMyOrders === 'function') await loadMyOrders();
+    } else {
+      throw new Error(data?.message || 'อัปโหลดไม่สำเร็จ');
+    }
+  } catch (err) {
+    alert(`❌ แนบสลิปไม่สำเร็จ: ${err.message}\nสามารถส่งรูปสลิปในแชท LINE ร้านแทนได้ครับ`);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  } finally {
+    if (inputEl) inputEl.value = '';
   }
 };
 
