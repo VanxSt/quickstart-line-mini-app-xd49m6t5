@@ -79,9 +79,9 @@ export default function OrdersPage({
 
   const filterPills = [
     { key: 'all', label: 'ทั้งหมด', count: counts.all },
-    { key: 'รอตรวจของ', label: '⏳ รอตรวจของ', count: counts['รอตรวจของ'] },
+    { key: 'รอตรวจของ', label: '⏳ รอพนักงานยืนยันสินค้า', count: counts['รอตรวจของ'] },
     { key: 'รอลูกค้ายืนยัน', label: '🗣️ รอลูกค้ายืนยัน', count: counts['รอลูกค้ายืนยัน'] },
-    { key: 'รอชำระ', label: '💳 รอชำระ', count: counts['รอชำระ'] },
+    { key: 'รอชำระ', label: '💳 รอลูกค้าชำระเงิน', count: counts['รอชำระ'] },
     { key: 'รอตรวจสลิป', label: '🧾 รอตรวจสลิป', count: counts['รอตรวจสลิป'] },
     { key: 'ต้องส่งรอบถัดไป', label: '📦 ต้องส่งรอบถัดไป', count: counts['ต้องส่งรอบถัดไป'] },
     { key: 'กำลังจัดส่ง', label: '🚚 กำลังจัดส่ง', count: counts['กำลังจัดส่ง'] },
@@ -98,7 +98,7 @@ export default function OrdersPage({
             ⏳
           </div>
           <div>
-            <div className="text-xs text-slate-500 font-medium">รอตรวจของ</div>
+            <div className="text-xs text-slate-500 font-medium">รอพนักงานยืนยันสินค้า</div>
             <div className="text-2xl font-extrabold text-slate-900">
               {counts['รอตรวจของ']}
               {counts['รอลูกค้ายืนยัน'] > 0 && (
@@ -389,6 +389,19 @@ export default function OrdersPage({
                 })
               )}
             </tbody>
+            {filtered.length > 0 && (
+              <tfoot>
+                <tr className="bg-slate-50/95 border-t-2 border-slate-200 font-bold">
+                  <td colSpan={3} className="py-3.5 px-4 text-right text-xs sm:text-sm text-slate-600">
+                    รวมทั้งหมด ({filtered.length.toLocaleString()} รายการที่แสดง):
+                  </td>
+                  <td className="py-3.5 px-4 text-right text-base sm:text-lg font-extrabold text-emerald-600">
+                    ฿{filtered.reduce((sum, o) => sum + Number(o.totalPrice || 0), 0).toLocaleString()}
+                  </td>
+                  <td colSpan={2} className="py-3.5 px-4" />
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>
