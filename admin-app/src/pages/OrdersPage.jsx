@@ -13,7 +13,7 @@ import {
 export default function OrdersPage({
   orders,
   loading,
-  initialStatusFilter = 'all',
+  initialStatusFilter = 'รอตรวจของ',
   readOrderIds = [],
   onOpenOrder,
   onOpenSlip,

@@ -46,7 +46,7 @@ export default function App() {
   const [changePwdOpen, setChangePwdOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [ordersFilterPreset, setOrdersFilterPreset] = useState('all');
+  const [ordersFilterPreset, setOrdersFilterPreset] = useState('รอตรวจของ');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [orders, setOrders] = useState(() => {
@@ -435,7 +435,7 @@ export default function App() {
               <button
                 key={item.key}
                 type="button"
-                onClick={() => handleNavigate(item.key, 'all')}
+                onClick={() => handleNavigate(item.key, item.key === 'orders' ? 'รอตรวจของ' : 'all')}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left transition cursor-pointer ${
                   active
                     ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/20'
@@ -732,6 +732,7 @@ export default function App() {
           onCancel={() => setSlipPreview(null)}
           footer={null}
           width={480}
+          zIndex={1200}
           title={`🧾 สลิปการโอนเงิน — ${slipPreview?.orderId || ''}`}
         >
           {slipPreview && (
