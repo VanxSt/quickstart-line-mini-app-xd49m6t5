@@ -2641,6 +2641,9 @@ function calculateCheckoutTotal() {
 
   const fSub = document.getElementById('footerSubtotalText');
   const fShip = document.getElementById('footerShippingText');
+  const fDiscRow = document.getElementById('footerDiscountRow');
+  const fDiscText = document.getElementById('footerDiscountText');
+  const fGrandLabel = document.getElementById('footerGrandTotalLabel');
   const fGrand = document.getElementById('footerGrandTotalText');
   if (fSub) fSub.textContent = `${subtotal.toLocaleString()} บาท`;
   if (fShip) {
@@ -2651,6 +2654,17 @@ function calculateCheckoutTotal() {
     } else {
       fShip.textContent = `${shippingFee.toLocaleString()} บาท`;
     }
+  }
+  if (fDiscRow && fDiscText) {
+    if (appliedCoupon && discountAmount > 0) {
+      fDiscRow.style.display = 'flex';
+      fDiscText.textContent = `-${discountAmount.toLocaleString()} บาท`;
+    } else {
+      fDiscRow.style.display = 'none';
+    }
+  }
+  if (fGrandLabel) {
+    fGrandLabel.textContent = (appliedCoupon && discountAmount > 0) ? 'ราคาหลังหักส่วนลด' : 'ยอดรวมสุทธิ';
   }
   if (fGrand) {
     fGrand.textContent = (shippingOption === 'จัดส่ง' && !hasPinnedLocation && (!appliedCoupon || appliedCoupon.type !== 'shipping'))
