@@ -330,6 +330,7 @@ export async function updateOrderItemsApi({
       changeNote,
       staffName,
       editHistory,
+      diffSummary,
       _audit: buildAudit(
         'ORDER',
         'แก้ไขรายการสินค้าในบิล',

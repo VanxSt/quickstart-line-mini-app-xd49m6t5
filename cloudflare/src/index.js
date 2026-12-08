@@ -2665,7 +2665,7 @@ export default {
 
           // 4. Action: updateOrderItems OR POST /api/orders/items
           if (postAction === 'updateOrderItems' || url.pathname === '/api/orders/items') {
-            const { orderId, items, totalPrice, changeNote, staffName, editHistory } = postData;
+            const { orderId, items, totalPrice, changeNote, staffName, editHistory, diffSummary } = postData;
             const order = await db.prepare('SELECT * FROM orders WHERE order_id = ?').bind(orderId).first();
             if (!order) {
               return jsonResponse({ status: 'error', message: 'Order not found' }, 404);
@@ -2703,8 +2703,11 @@ export default {
             // แจ้งเตือนลูกค้าพร้อมปุ่ม Postback ให้กดยืนยันหรือยกเลิก
             if (order.user_id && order.user_id !== 'unknown' && order.user_id !== 'web-test-user') {
               let bodyText = 'ทางร้านได้อัปเดตรายการสินค้า/จำนวนเรียบร้อยแล้วครับ กรุณาตรวจสอบและกดยืนยันรับออเดอร์เพื่อดำเนินการชำระเงินต่อครับ';
+              if (diffSummary && diffSummary.trim()) {
+                bodyText += `\nรายการที่แก้ไข: ${diffSummary.trim()}`;
+              }
               if (changeNote && changeNote.trim()) {
-                bodyText += ` (เหตุผล: ${changeNote.trim()})`;
+                bodyText += `\n(เหตุผล: ${changeNote.trim()})`;
               }
 
               const flexMsg = buildStatusFlexMessage(
