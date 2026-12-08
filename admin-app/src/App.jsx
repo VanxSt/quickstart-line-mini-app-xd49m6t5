@@ -202,19 +202,20 @@ export default function App() {
     if (!currentAdmin) return;
     loadAllData(false);
     const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        pollOrdersOnly(true);
-      }
-    }, 30000);
+      pollOrdersOnly(true);
+    }, 8000);
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
         pollOrdersOnly(true);
       }
     };
+    const onFocus = () => pollOrdersOnly(true);
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
     return () => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
     };
   }, [currentAdmin]);
 

@@ -2703,13 +2703,18 @@ export default {
             let linePushResult = { skipped: true, reason: 'No valid LINE user_id' };
             // แจ้งเตือนลูกค้าพร้อมปุ่ม Postback ให้กดยืนยันหรือยกเลิก
             if (order.user_id && order.user_id !== 'unknown' && order.user_id !== 'web-test-user') {
-              let bodyText = 'ทางร้านได้อัปเดตรายการสินค้า/จำนวนเรียบร้อยแล้วครับ กรุณาตรวจสอบและกดยืนยันรับออเดอร์เพื่อดำเนินการชำระเงินต่อครับ';
+              const cleanReason = (changeNote || '').replace(/\s*\[ผู้ดูแล:[^\]]*\]/g, '').trim();
+              const summaryLines = [];
               if (diffSummary && diffSummary.trim()) {
-                bodyText += `\nรายการที่แก้ไข: ${diffSummary.trim()}`;
+                summaryLines.push(`📝 แก้ไข: ${diffSummary.trim()}`);
+              } else {
+                summaryLines.push('📝 ทางร้านได้ปรับรายการ/จำนวนสินค้าแล้ว');
               }
-              if (changeNote && changeNote.trim()) {
-                bodyText += `\n(เหตุผล: ${changeNote.trim()})`;
+              if (cleanReason) {
+                summaryLines.push(`เหตุผล: ${cleanReason}`);
               }
+              summaryLines.push('กรุณาตรวจสอบและกดยืนยันด้านล่างครับ');
+              const bodyText = summaryLines.join('\n');
 
               const flexMsg = buildStatusFlexMessage(
                 '✏️ แจ้งปรับเปลี่ยนออเดอร์ (รอลูกค้ายืนยัน)',

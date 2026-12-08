@@ -80,7 +80,7 @@ export default function OrdersPage({
   const filterPills = [
     { key: 'all', label: 'ทั้งหมด', count: counts.all },
     { key: 'รอตรวจของ', label: '⏳ รอพนักงานยืนยันสินค้า', count: counts['รอตรวจของ'] },
-    { key: 'รอลูกค้ายืนยัน', label: '🗣️ รอลูกค้ายืนยัน', count: counts['รอลูกค้ายืนยัน'] },
+    { key: 'รอลูกค้ายืนยัน', label: '🗣️ รอลูกค้ายืนยันการแก้ไข', count: counts['รอลูกค้ายืนยัน'] },
     { key: 'รอชำระ', label: '💳 รอลูกค้าชำระเงิน', count: counts['รอชำระ'] },
     { key: 'รอตรวจสลิป', label: '🧾 รอตรวจสลิป', count: counts['รอตรวจสลิป'] },
     { key: 'ต้องส่งรอบถัดไป', label: '📦 ต้องส่งรอบถัดไป', count: counts['ต้องส่งรอบถัดไป'] },

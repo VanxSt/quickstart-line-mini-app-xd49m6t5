@@ -220,14 +220,19 @@ export default function OrderDetailModal({
         (n) => String(n.id) === String(oldIt.id) && n.name === oldIt.name
       );
       if (!matchNew) {
-        diffs.push(`ลบรายการ: "${oldIt.name}" (เดิม x${oldIt.qty})`);
+        diffs.push(`ลบ "${oldIt.name}" (x${oldIt.qty})`);
       } else if (
         Number(matchNew.qty) !== Number(oldIt.qty) ||
         Number(matchNew.price) !== Number(oldIt.price)
       ) {
-        diffs.push(
-          `แก้ไข "${oldIt.name}": x${oldIt.qty} (฿${oldIt.price}) ➔ x${matchNew.qty} (฿${matchNew.price})`
-        );
+        const parts = [];
+        if (Number(matchNew.qty) !== Number(oldIt.qty)) {
+          parts.push(`จำนวน ${oldIt.qty} ➔ ${matchNew.qty}`);
+        }
+        if (Number(matchNew.price) !== Number(oldIt.price)) {
+          parts.push(`ราคา ฿${oldIt.price} ➔ ฿${matchNew.price}`);
+        }
+        diffs.push(`"${oldIt.name}": ${parts.join(', ')}`);
       }
     });
     updatedItems.forEach((newIt) => {
@@ -235,7 +240,7 @@ export default function OrderDetailModal({
         (o) => String(o.id) === String(newIt.id) && o.name === newIt.name
       );
       if (!matchOld) {
-        diffs.push(`เพิ่มสินค้าใหม่: "${newIt.name}" x${newIt.qty} (฿${newIt.price})`);
+        diffs.push(`เพิ่ม "${newIt.name}" x${newIt.qty} (฿${newIt.price})`);
       }
     });
 
