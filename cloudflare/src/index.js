@@ -2736,7 +2736,7 @@ export default {
                   actions: [
                     {
                       type: 'postback',
-                      label: '✅ ยืนยัน & รับ QR โอนเงิน',
+                      label: '✅ ยืนยัน & รับ QR',
                       data: `action=confirmOrder&orderId=${orderId}`,
                       displayText: 'ลูกค้ายืนยันรับออเดอร์ที่แก้ไขนี้ครับ',
                     },
