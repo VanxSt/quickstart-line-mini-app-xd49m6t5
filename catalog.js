@@ -2029,7 +2029,7 @@ function showShippingTierOffer() {
   const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
   const offer = getShippingTierOffer(subtotal);
   const dialog = document.getElementById('shippingTierDialog');
-  if (!offer || !dialog || dialog.open) return false;
+  if (!offer || offer.remaining > 100 || !dialog || dialog.open) return false;
   if (appliedCoupon?.type === 'shipping' && subtotal >= Number(appliedCoupon.minSpend || 0)) return false;
   if (document.querySelector('input[name="shippingOption"]:checked')?.value === 'รับหน้าร้าน') return false;
   const key = `${subtotal}:${offer.threshold}`;
