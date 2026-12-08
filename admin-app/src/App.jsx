@@ -45,7 +45,7 @@ export default function App() {
   );
   const [changePwdOpen, setChangePwdOpen] = useState(false);
 
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState('orders');
   const [ordersFilterPreset, setOrdersFilterPreset] = useState('รอตรวจของ');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

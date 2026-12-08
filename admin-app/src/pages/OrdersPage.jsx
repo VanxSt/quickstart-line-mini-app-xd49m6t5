@@ -132,9 +132,9 @@ export default function OrdersPage({
             🚚
           </div>
           <div>
-            <div className="text-xs text-slate-500 font-medium">เตรียมแพ็ค & จัดส่งสำเร็จ</div>
+            <div className="text-xs text-slate-500 font-medium">จัดส่งสำเร็จ</div>
             <div className="text-2xl font-extrabold text-slate-900">
-              {counts['ต้องส่งรอบถัดไป'] + counts['กำลังจัดส่ง'] + counts['จัดส่งสำเร็จ']}
+              {counts['จัดส่งสำเร็จ']}
             </div>
           </div>
         </div>
