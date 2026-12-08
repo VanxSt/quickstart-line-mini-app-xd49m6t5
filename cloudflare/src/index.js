@@ -2700,6 +2700,7 @@ export default {
             }
             invalidateOrdersCache();
 
+            let linePushResult = { skipped: true, reason: 'No valid LINE user_id' };
             // แจ้งเตือนลูกค้าพร้อมปุ่ม Postback ให้กดยืนยันหรือยกเลิก
             if (order.user_id && order.user_id !== 'unknown' && order.user_id !== 'web-test-user') {
               let bodyText = 'ทางร้านได้อัปเดตรายการสินค้า/จำนวนเรียบร้อยแล้วครับ กรุณาตรวจสอบและกดยืนยันรับออเดอร์เพื่อดำเนินการชำระเงินต่อครับ';
@@ -2749,14 +2750,10 @@ export default {
                 },
               };
 
-              if (ctx && typeof ctx.waitUntil === 'function') {
-                ctx.waitUntil(sendLinePush(env, order.user_id, [flexMsg, confirmTemplate]));
-              } else {
-                await sendLinePush(env, order.user_id, [flexMsg, confirmTemplate]);
-              }
+              linePushResult = await sendLinePush(env, order.user_id, [flexMsg, confirmTemplate]);
             }
 
-            return jsonResponse({ status: 'success', message: 'Order items updated' });
+            return jsonResponse({ status: 'success', message: 'Order items updated', linePush: linePushResult });
           }
 
           // 4.1 Action: updateProductStatus OR POST /api/products/status

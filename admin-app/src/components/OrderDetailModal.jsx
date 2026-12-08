@@ -261,9 +261,19 @@ export default function OrderDetailModal({
         diffSummary: diffs.join(', '),
       });
       if (res.status === 'success') {
-        message.success(
-          'บันทึกการแก้ไขและส่งแจ้งเตือนให้ลูกค้ากดยืนยันทาง LINE แล้ว!'
-        );
+        if (res.linePush?.skipped) {
+          message.warning(
+            'บันทึกการแก้ไขในระบบแล้ว แต่ไม่ได้ส่งแชท LINE (ออเดอร์นี้ไม่มี LINE User ID)'
+          );
+        } else if (res.linePush && res.linePush.ok === false) {
+          message.warning(
+            `บันทึกการแก้ไขแล้ว แต่ส่งแชท LINE ไม่สำเร็จ (${res.linePush.status || res.linePush.error || 'error'})`
+          );
+        } else {
+          message.success(
+            'บันทึกการแก้ไขและส่งแจ้งเตือนให้ลูกค้ากดยืนยันทาง LINE แล้ว!'
+          );
+        }
         try {
           const hMap = JSON.parse(
             localStorage.getItem('admin_order_edit_history_map') || '{}'
