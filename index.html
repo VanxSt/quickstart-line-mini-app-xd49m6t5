@@ -899,7 +899,20 @@
         </div>
 
         <div class="checkout-modal-footer">
-          <button type="button" id="btnBackToCartFooter" class="checkout-back-to-cart">← กลับไปแก้ไขตะกร้า</button>
+          <div id="checkoutFooterSummary" style="margin-bottom: 10px; font-size: 13px; line-height: 1.55;">
+            <div style="display: flex; justify-content: space-between; color: #475569;">
+              <span>ราคารวม (ค่าสินค้า)</span>
+              <span id="footerSubtotalText">0 บาท</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; color: #475569;">
+              <span>ค่าจัดส่ง</span>
+              <span id="footerShippingText">รอคำนวณ</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #cbd5e1;">
+              <span style="font-weight: 700; font-size: 15px; color: #0f172a;">ยอดรวมสุทธิ</span>
+              <span id="footerGrandTotalText" style="font-weight: 800; font-size: 18px; color: #ea580c;">0 บาท</span>
+            </div>
+          </div>
           <button class="btn-primary btn-block" id="btnSubmitOrder"
             style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
             <span id="btnSubmitText">🛒 กดยืนยันการสั่งซื้อ</span>
@@ -1073,7 +1086,7 @@
   </div>
 
   <!-- Catalog Logic Script -->
-  <script src="catalog.js?v=57"></script>
+  <script src="catalog.js?v=58"></script>
 </body>
 
 </html>

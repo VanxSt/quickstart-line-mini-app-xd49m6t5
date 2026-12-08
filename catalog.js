@@ -2639,6 +2639,25 @@ function calculateCheckoutTotal() {
     }
   }
 
+  const fSub = document.getElementById('footerSubtotalText');
+  const fShip = document.getElementById('footerShippingText');
+  const fGrand = document.getElementById('footerGrandTotalText');
+  if (fSub) fSub.textContent = `${subtotal.toLocaleString()} บาท`;
+  if (fShip) {
+    if (shippingOption === 'จัดส่ง' && !hasPinnedLocation && (!appliedCoupon || appliedCoupon.type !== 'shipping')) {
+      fShip.innerHTML = '<span style="color: #d97706;">รอคำนวณค่าส่ง (กรุณาปักหมุด)</span>';
+    } else if (shippingFee === 0) {
+      fShip.innerHTML = '<span style="color: #16a34a; font-weight: 700;">ฟรี 0 บาท</span>';
+    } else {
+      fShip.textContent = `${shippingFee.toLocaleString()} บาท`;
+    }
+  }
+  if (fGrand) {
+    fGrand.textContent = (shippingOption === 'จัดส่ง' && !hasPinnedLocation && (!appliedCoupon || appliedCoupon.type !== 'shipping'))
+      ? `${Math.max(0, subtotal - discountAmount).toLocaleString()} บาท`
+      : `${grandTotal.toLocaleString()} บาท`;
+  }
+
   const discountEl = document.getElementById('checkoutDiscountNote');
   if (discountEl) {
     discountEl.textContent = discountNote;
